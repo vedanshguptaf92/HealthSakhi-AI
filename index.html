@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#087f75" />
+  <meta name="description" content="HealthSakhi AI is a bilingual health awareness and intelligent companion web application." />
+  <title>HealthSakhi AI — Everyday health awareness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="sidebar-top-row">
+        <a class="brand" href="#overview" data-go="overview" aria-label="HealthSakhi AI home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" role="img">
+              <path d="M22 38S5.5 28.2 5.5 16.9A8.7 8.7 0 0 1 22 12.4a8.7 8.7 0 0 1 16.5 4.5C38.5 28.2 22 38 22 38Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+              <path class="brand-ecg" d="M9.5 22h7l3.2-6.2 4.8 12 3.2-6h6.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>HealthSakhi</strong>
+            <small data-i18n="brandSubtitle">AI · Health companion</small>
+          </span>
+        </a>
+        <button class="mobile-close-btn" id="mobileCloseBtn" type="button" aria-label="Close menu">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-label" data-i18n="workspace">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          </span>
+          <span data-i18n="navOverview">Overview</span>
+        </button>
+        <button class="nav-item" data-view="assistant" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/><path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z"/><path d="M19 14l.7 1.6L21.3 16l-1.6.7L19 18.3l-.7-1.6-1.6-.7 1.6-.7L19 14z"/></svg>
+          </span>
+          <span data-i18n="navAssistant">AI Assistant</span>
+          <span class="nav-dot" aria-hidden="true"></span>
+        </button>
+        <button class="nav-item" data-view="library" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
+          </span>
+          <span data-i18n="navLibrary">Health library</span>
+        </button>
+        <button class="nav-item" data-view="firstaid" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 5V3h6v2"/><path d="M12 10v6M9 13h6"/></svg>
+          </span>
+          <span data-i18n="navFirstAid">First-aid guide</span>
+        </button>
+        <button class="nav-item" data-view="reminders" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
+          </span>
+          <span data-i18n="navReminders">Medicine reminders</span>
+          <span class="nav-badge" id="navReminderBadge" hidden>0</span>
+        </button>
+        <button class="nav-item emergency-nav" data-view="emergency" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 8v4M10 10h4"/></svg>
+          </span>
+          <span data-i18n="navEmergency">Emergency help</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="side-note">
+          <div class="side-note-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <strong data-i18n="sideNoteTitle">Small steps, healthier days.</strong>
+          <p data-i18n="sideNoteText">Explore reliable awareness tips and build healthy habits.</p>
+        </div>
+        <div class="sidebar-footer">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span id="sidebarAiStatus" data-i18n="prototypeStatus">Smart AI · Awareness</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span data-i18n="breadcrumbHome">Home</span>
+          <span class="crumb-slash" aria-hidden="true">/</span>
+          <strong id="breadcrumbCurrent">Overview</strong>
+        </div>
+        <div class="topbar-actions">
+          <span class="privacy-chip">
+            <span class="privacy-dot" aria-hidden="true"></span>
+            <span data-i18n="privateOnDevice">Private · on this device</span>
+          </span>
+          <label class="language-select-wrap" for="languageSelect">
+            <span class="language-symbol" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </span>
+            <select id="languageSelect" aria-label="Choose language">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+            </select>
+          </label>
+          <button class="avatar" id="topbarAiBtn" type="button" data-go="assistant" title="Open HealthSakhi AI" aria-label="Open HealthSakhi AI">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.4L18.2 9l-4.4 1.8L12 15.2l-1.8-4.4L5.8 9l4.4-1.6L12 3z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="welcomeEyebrow">YOUR EVERYDAY HEALTH COMPANION</span></div>
+              <h1 data-i18n="welcomeTitle">A healthier you, <em>one step at a time.</em></h1>
+              <p class="lead" data-i18n="welcomeLead">Simple health awareness, helpful reminders and first-aid basics — in the language you’re comfortable with.</p>
+            </div>
+            <div class="date-pill">
+              <span class="date-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </span>
+              <span id="todayDate">Today</span>
+            </div>
+          </div>
+
+          <div class="hero-banner">
+            <div class="hero-copy">
+              <span class="hero-kicker" data-i18n="heroKicker">A LITTLE CARE GOES A LONG WAY</span>
+              <h2 data-i18n="heroTitle">Your health deserves<br>everyday attention.</h2>
+              <p data-i18n="heroText">Ask a general health-awareness question, explore simple habits or set a reminder for a schedule you already follow.</p>
+              <div class="hero-cta-row">
+                <button class="btn btn-light" data-go="assistant" type="button">
+                  <span data-i18n="askAssistant">Ask HealthSakhi</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                </button>
+                <button class="btn btn-ghost-light" data-go="library" type="button">
+                  <span data-i18n="exploreGuidesBtn">Explore guides</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-art" aria-hidden="true">
+              <div class="pulse-ring pulse-ring-1"></div>
+              <div class="pulse-ring pulse-ring-2"></div>
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+
+              <div class="hero-circle">
+                <svg class="hero-heart-svg" viewBox="0 0 180 180">
+                  <defs>
+                    <linearGradient id="ecgGlow" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#0a9487" stop-opacity="0.25"/>
+                      <stop offset="50%" stop-color="#079487" stop-opacity="1"/>
+                      <stop offset="100%" stop-color="#28c7b2" stop-opacity="1"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="hero-heart-shape" d="M90 148S30 112 30 69a31 31 0 0 1 60-12 31 31 0 0 1 60 12c0 43-60 79-60 79Z" fill="#ffffff" opacity=".96"/>
+                  <path class="hero-ecg-bg" d="M40 91h29l10-22 14 46 13-28 9 4h25" fill="none" stroke="#d5f1eb" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path class="hero-ecg-line" d="M40 91h29l10-22 14 46 13-28 9 4h25" fill="none" stroke="url(#ecgGlow)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <span class="orbit-node node-a">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M9 12h6M12 9v6"/></svg>
+              </span>
+              <span class="orbit-node node-b">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </span>
+              <span class="orbit-node node-c">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </span>
+            </div>
+            <div class="hero-watermark">HEALTHSAKHI</div>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker" data-i18n="quickAccess">QUICK ACCESS</span>
+              <h2 data-i18n="makeItEasy">What would you like to do?</h2>
+            </div>
+            <span class="muted-caption" data-i18n="chooseAction">Choose an action to get started</span>
+          </div>
+
+          <div class="quick-grid">
+            <button class="quick-card quick-ai" data-go="assistant" type="button">
+              <span class="quick-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/><path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z"/></svg>
+              </span>
+              <span class="quick-title" data-i18n="quickAskTitle">Ask a health question</span>
+              <span class="quick-desc" data-i18n="quickAskDesc">Get simple awareness information</span>
+              <span class="quick-arrow" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </span>
+            </button>
+
+            <button class="quick-card" data-go="library" type="button">
+              <span class="quick-icon icon-mint" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
+              </span>
+              <span class="quick-title" data-i18n="quickLearnTitle">Learn healthy habits</span>
+              <span class="quick-desc" data-i18n="quickLearnDesc">Nutrition, hygiene and prevention</span>
+              <span class="quick-arrow" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </span>
+            </button>
+
+            <button class="quick-card" data-go="reminders" type="button">
+              <span class="quick-icon icon-peach" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
+              </span>
+              <span class="quick-title" data-i18n="quickReminderTitle">Set a reminder</span>
+              <span class="quick-desc" data-i18n="quickReminderDesc">Remember a schedule you enter</span>
+              <span class="quick-arrow" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </span>
+            </button>
+
+            <button class="quick-card" data-go="firstaid" type="button">
+              <span class="quick-icon icon-blue" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 5V3h6v2"/><path d="M12 10v6M9 13h6"/></svg>
+              </span>
+              <span class="quick-title" data-i18n="quickFirstAidTitle">First-aid basics</span>
+              <span class="quick-desc" data-i18n="quickFirstAidDesc">Know some important first steps</span>
+              <span class="quick-arrow" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="lower-grid">
+            <div class="panel habit-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="dailyAwareness">DAILY AWARENESS</span>
+                  <h3 data-i18n="tinyHabits">Tiny habits matter</h3>
+                </div>
+                <div class="habit-ring-wrap" title="Daily habit check-in">
+                  <svg class="habit-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle class="habit-ring-track" cx="24" cy="24" r="19"/>
+                    <circle class="habit-ring-fill" id="habitRingFill" cx="24" cy="24" r="19"/>
+                  </svg>
+                  <span class="habit-ring-text" id="habitRingText">0/3</span>
+                </div>
+              </div>
+
+              <div class="habit-list" id="habitList">
+                <button class="habit-row" type="button" data-habit="water" aria-pressed="false">
+                  <span class="habit-icon-box" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </span>
+                  <div class="habit-copy">
+                    <strong data-i18n="habitWater">Drink water regularly</strong>
+                    <p data-i18n="habitWaterDesc">Keep water nearby and drink throughout the day.</p>
+                  </div>
+                  <span class="habit-check" aria-hidden="true">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                </button>
+
+                <button class="habit-row" type="button" data-habit="hands" aria-pressed="false">
+                  <span class="habit-icon-box" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                  </span>
+                  <div class="habit-copy">
+                    <strong data-i18n="habitHands">Wash your hands</strong>
+                    <p data-i18n="habitHandsDesc">Clean hands help reduce the spread of germs.</p>
+                  </div>
+                  <span class="habit-check" aria-hidden="true">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                </button>
+
+                <button class="habit-row" type="button" data-habit="move" aria-pressed="false">
+                  <span class="habit-icon-box" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  </span>
+                  <div class="habit-copy">
+                    <strong data-i18n="habitMove">Make time to move</strong>
+                    <p data-i18n="habitMoveDesc">Add comfortable movement to your routine.</p>
+                  </div>
+                  <span class="habit-check" aria-hidden="true">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overview-side-stack">
+              <div class="panel breathing-panel" id="breathingPanel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="calmBreathKicker">MINDFUL RESET</span>
+                    <h3 data-i18n="calmBreathTitle">4-4-4 Calm Breathing</h3>
+                  </div>
+                  <button class="btn btn-outline btn-small" id="breathingToggle" type="button">
+                    <svg class="icon icon-sm" id="breathingPlayIcon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span id="breathingBtnLabel" data-i18n="startBreathing">Start</span>
+                  </button>
+                </div>
+
+                <div class="breathing-stage">
+                  <div class="breath-orb-wrap" id="breathOrbWrap">
+                    <span class="breath-halo halo-1"></span>
+                    <span class="breath-halo halo-2"></span>
+                    <span class="breath-core">
+                      <span class="breath-phase" id="breathPhase" data-i18n="breathReady">Ready</span>
+                      <span class="breath-timer" id="breathTimer">4s</span>
+                    </span>
+                  </div>
+                  <p class="breathing-hint" data-i18n="breathHint">Follow the expanding pulse: inhale gently, pause, and exhale slowly to ease everyday tension.</p>
+                </div>
+              </div>
+
+              <div class="panel safety-panel">
+                <div class="safety-top">
+                  <span class="safety-icon" aria-hidden="true">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                  </span>
+                  <span class="safety-label" data-i18n="important">IMPORTANT</span>
+                </div>
+                <h3 data-i18n="safetyTitle">Know when to seek help</h3>
+                <p data-i18n="safetyText">This website shares general awareness only. New, severe or worsening symptoms need advice from a qualified healthcare professional.</p>
+                <button class="text-link" data-go="emergency" type="button">
+                  <span data-i18n="emergencyInfo">View emergency information</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ASSISTANT -->
+        <section class="view" id="view-assistant">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="assistantEyebrow">BILINGUAL HEALTH AWARENESS</span></div>
+              <h1 data-i18n="assistantTitle">Ask <em>HealthSakhi.</em></h1>
+              <p class="lead" data-i18n="assistantLead">Ask about everyday wellness topics in English, Hindi or Hinglish and get structured educational guidance.</p>
+            </div>
+            <button class="online-pill online-pill-btn" id="aiEngineStatusBtn" type="button" title="Configure AI engine or API">
+              <span class="online-dot" aria-hidden="true"></span>
+              <span id="aiModeBadgeText">Smart Local AI</span>
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            </button>
+          </div>
+
+          <div class="assistant-layout">
+            <div class="chat-card">
+              <div class="chat-header">
+                <div class="bot-avatar" id="botHeaderAvatar" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/><path d="M19 15l.7 1.6L21.3 17l-1.6.7L19 19.3l-.7-1.6-1.6-.7 1.6-.7L19 15z"/></svg>
+                </div>
+                <div class="chat-header-meta">
+                  <strong>HealthSakhi AI</strong>
+                  <small>
+                    <span class="status-pulse" aria-hidden="true"></span>
+                    <span id="chatHeaderSubtitle" data-i18n="readyToHelp">Ready to help with health awareness</span>
+                  </small>
+                </div>
+                <div class="chat-toolbar">
+                  <button class="chat-tool-btn" id="ttsToggleBtn" type="button" aria-pressed="false" title="Auto-read AI replies" aria-label="Toggle automatic voice playback">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  </button>
+                  <button class="chat-tool-btn" id="newChatBtn" type="button" title="Start new conversation" aria-label="Start new conversation">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  </button>
+                  <button class="chat-tool-btn" id="openAiSettingsBtn" type="button" title="Connect Live AI API" aria-label="Configure AI API settings">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                  </button>
+                  <span class="chat-language" id="chatLanguageLabel">EN</span>
+                </div>
+              </div>
+
+              <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+              <div class="suggestion-strip" id="suggestionStrip">
+                <span data-i18n="tryAsking">TRY ASKING</span>
+                <button class="suggestion" data-prompt="dehydration" type="button">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  <span data-i18n="promptHydration">Prevent dehydration</span>
+                </button>
+                <button class="suggestion" data-prompt="hygiene" type="button">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+                  <span data-i18n="promptHygiene">Hand hygiene</span>
+                </button>
+                <button class="suggestion" data-prompt="stress" type="button">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  <span data-i18n="promptStress">Calm stress</span>
+                </button>
+                <button class="suggestion" data-prompt="fever" type="button">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+                  <span data-i18n="promptFever">Fever care</span>
+                </button>
+              </div>
+
+              <form class="chat-composer" id="chatForm">
+                <button class="composer-tool" type="button" id="voiceInputBtn" title="Speak your question" aria-label="Speak your question">
+                  <svg class="icon mic-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3M8 22h8"/></svg>
+                  <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+                <textarea id="chatInput" rows="1" autocomplete="off" data-i18n-placeholder="chatPlaceholder" placeholder="Ask about hydration, fever, nutrition, sleep, stress or first aid…" maxlength="600"></textarea>
+                <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
+                  <svg class="icon send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+                  <svg class="icon stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+              </form>
+
+              <div class="chat-footnote">
+                <span aria-hidden="true">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                </span>
+                <span data-i18n="chatDisclaimer">Educational information only — not a diagnosis or a substitute for medical care.</span>
+              </div>
+            </div>
+
+            <aside class="assistant-side">
+              <div class="panel assistant-info">
+                <div class="info-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+                </div>
+                <span class="section-kicker" data-i18n="howItWorks">AI ENGINE</span>
+                <h3 data-i18n="simpleGuidance">Smart now, API-ready anytime.</h3>
+                <p id="aiEngineSummary" data-i18n="howItWorksText">HealthSakhi includes a built-in bilingual health-awareness engine covering 20+ topics with safety triage—and connects seamlessly when you add an OpenAI, Gemini or custom API key.</p>
+                <div class="info-divider"></div>
+                <div class="info-point"><span>01</span><p data-i18n="howStep1">Ask naturally in English, Hindi or Hinglish.</p></div>
+                <div class="info-point"><span>02</span><p data-i18n="howStep2">Ask follow-ups like "what to avoid?" or "when to see a doctor?".</p></div>
+                <div class="info-point"><span>03</span><p data-i18n="howStep3">Connect your live AI API later via AI Settings.</p></div>
+                <button class="btn btn-outline btn-wide-sm" id="sideConfigureApiBtn" type="button">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                  <span data-i18n="configureApi">Configure AI API</span>
+                </button>
+              </div>
+
+              <div class="panel privacy-panel">
+                <span class="privacy-lock" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                  <strong data-i18n="privacyTitle">Your questions stay private</strong>
+                  <p data-i18n="privacyText">In Smart Local mode, chats stay inside your browser. If you add an external API key later, requests go only to your chosen provider.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- HEALTH LIBRARY -->
+        <section class="view" id="view-library">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="libraryEyebrow">LEARN · PREVENT · FLOURISH</span></div>
+              <h1 data-i18n="libraryTitle">Your health <em>library.</em></h1>
+              <p class="lead" data-i18n="libraryLead">Small, practical reminders for building healthier everyday routines.</p>
+            </div>
+          </div>
+
+          <div class="library-feature">
+            <div>
+              <span class="hero-kicker" data-i18n="featuredGuide">FEATURED GUIDE</span>
+              <h2 data-i18n="featuredTitle">Prevention starts<br>with everyday choices.</h2>
+              <p data-i18n="featuredText">Healthy routines are built through simple actions repeated over time. Start with what feels manageable.</p>
+            </div>
+            <div class="feature-illustration" aria-hidden="true">
+              <svg class="feature-svg" viewBox="0 0 140 120">
+                <circle class="feature-aura" cx="70" cy="60" r="46" fill="none" stroke="#8cd7c2" stroke-width="1.5" stroke-dasharray="6 5"/>
+                <path class="feature-heart" d="M70 95S34 73.5 34 49a18.5 18.5 0 0 1 36-7.2A18.5 18.5 0 0 1 106 49c0 24.5-36 46-36 46Z" fill="#087f75"/>
+                <path class="feature-pulse" d="M46 58h14l6-12 8 24 6-13h14" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="110" cy="24" r="5" fill="#f4a879"/>
+                <circle cx="28" cy="84" r="4" fill="#63bfa7"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="section-heading library-heading">
+            <div>
+              <span class="section-kicker" data-i18n="exploreTopics">EXPLORE TOPICS</span>
+              <h2 data-i18n="everydayWellness">Everyday wellness</h2>
+            </div>
+            <div class="library-controls">
+              <div class="filter-pills" role="tablist" aria-label="Filter topics">
+                <button class="filter-pill active" data-filter="all" type="button" data-i18n="filterAll">All</button>
+                <button class="filter-pill" data-filter="daily" type="button" data-i18n="tagDaily">DAILY HABITS</button>
+                <button class="filter-pill" data-filter="prevention" type="button" data-i18n="tagPrevention">PREVENTION</button>
+                <button class="filter-pill" data-filter="nutrition" type="button" data-i18n="tagNutrition">NUTRITION</button>
+              </div>
+              <div class="library-search">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="librarySearch" type="search" data-i18n-placeholder="searchTopics" placeholder="Search topics…" />
+              </div>
+            </div>
+          </div>
+
+          <div class="topic-grid" id="topicGrid">
+            <article class="topic-card" data-topic="hydration" data-category="daily">
+              <div class="topic-art art-water">
+                <svg class="topic-svg anim-float" viewBox="0 0 96 64" aria-hidden="true">
+                  <path d="M48 10C48 10 30 30 30 42a18 18 0 0 0 36 0c0-12-18-32-18-32Z" fill="#0d9888" fill-opacity=".18" stroke="#087f75" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path class="water-wave" d="M35 44c4-3 9-3 13 0s9 3 13 0" fill="none" stroke="#087f75" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>01</span>
+              </div>
+              <div class="topic-body">
+                <span class="topic-tag" data-i18n="tagDaily">DAILY HABITS</span>
+                <h3 data-i18n="topicHydration">Hydration</h3>
+                <p data-i18n="topicHydrationDesc">Notice thirst, drink water regularly and pay attention to heat.</p>
+                <button class="text-link topic-open" data-topic="hydration" type="button">
+                  <span data-i18n="readGuide">Read guide</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="topic-card" data-topic="hygiene" data-category="prevention">
+              <div class="topic-art art-hygiene">
+                <svg class="topic-svg anim-float-slow" viewBox="0 0 96 64" aria-hidden="true">
+                  <path d="M48 10l18 7v14c0 12.5-7.8 22.5-18 26-10.2-3.5-18-13.5-18-26V17l18-7Z" fill="#469e5d" fill-opacity=".16" stroke="#3c8a50" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="m41 33 5 5 10-10" fill="none" stroke="#3c8a50" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>02</span>
+              </div>
+              <div class="topic-body">
+                <span class="topic-tag" data-i18n="tagPrevention">PREVENTION</span>
+                <h3 data-i18n="topicHygiene">Hand hygiene</h3>
+                <p data-i18n="topicHygieneDesc">Make handwashing part of key moments in your day.</p>
+                <button class="text-link topic-open" data-topic="hygiene" type="button">
+                  <span data-i18n="readGuide">Read guide</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="topic-card" data-topic="nutrition" data-category="nutrition">
+              <div class="topic-art art-food">
+                <svg class="topic-svg anim-float" viewBox="0 0 96 64" aria-hidden="true">
+                  <circle cx="48" cy="34" r="19" fill="#e5894b" fill-opacity=".14" stroke="#d1773c" stroke-width="2.2"/>
+                  <path d="M48 15v19h19" fill="none" stroke="#d1773c" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M48 34 35 47" fill="none" stroke="#d1773c" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>03</span>
+              </div>
+              <div class="topic-body">
+                <span class="topic-tag" data-i18n="tagNutrition">NUTRITION</span>
+                <h3 data-i18n="topicNutrition">Balanced nutrition</h3>
+                <p data-i18n="topicNutritionDesc">Aim for variety, regular meals and a balanced plate.</p>
+                <button class="text-link topic-open" data-topic="nutrition" type="button">
+                  <span data-i18n="readGuide">Read guide</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="topic-card" data-topic="vaccination" data-category="prevention">
+              <div class="topic-art art-vaccine">
+                <svg class="topic-svg anim-float-slow" viewBox="0 0 96 64" aria-hidden="true">
+                  <path d="M60 14 70 24M56 18l8 8M34 40l18-18 8 8-18 18H34v-8ZM28 52l6-6" fill="none" stroke="#4272b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="52" cy="33" r="22" fill="#4272b8" fill-opacity=".08"/>
+                </svg>
+                <span>04</span>
+              </div>
+              <div class="topic-body">
+                <span class="topic-tag" data-i18n="tagPrevention">PREVENTION</span>
+                <h3 data-i18n="topicVaccination">Vaccination</h3>
+                <p data-i18n="topicVaccinationDesc">Keep track of recommended vaccines with a healthcare provider.</p>
+                <button class="text-link topic-open" data-topic="vaccination" type="button">
+                  <span data-i18n="readGuide">Read guide</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="topic-card" data-topic="sleep" data-category="daily">
+              <div class="topic-art art-sleep">
+                <svg class="topic-svg anim-float" viewBox="0 0 96 64" aria-hidden="true">
+                  <path d="M54 14a18 18 0 1 0 16 24A14 14 0 0 1 54 14Z" fill="#6f58b8" fill-opacity=".18" stroke="#6850b2" stroke-width="2.3" stroke-linejoin="round"/>
+                  <circle class="twinkle" cx="68" cy="18" r="2.2" fill="#6850b2"/>
+                  <circle class="twinkle twinkle-delay" cx="30" cy="24" r="1.8" fill="#6850b2"/>
+                </svg>
+                <span>05</span>
+              </div>
+              <div class="topic-body">
+                <span class="topic-tag" data-i18n="tagDaily">DAILY HABITS</span>
+                <h3 data-i18n="topicSleep">Healthy sleep</h3>
+                <p data-i18n="topicSleepDesc">Build a consistent wind-down routine and sleep schedule.</p>
+                <button class="text-link topic-open" data-topic="sleep" type="button">
+                  <span data-i18n="readGuide">Read guide</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <article class="topic-card" data-topic="movement" data-category="daily">
+              <div class="topic-art art-move">
+                <svg class="topic-svg" viewBox="0 0 96 64" aria-hidden="true">
+                  <circle cx="48" cy="32" r="22" fill="#0d9888" fill-opacity=".11"/>
+                  <path d="M22 33h13l6-14 8 27 7-16 4 3h14" fill="none" stroke="#9fd7ca" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path class="mini-ecg" d="M22 33h13l6-14 8 27 7-16 4 3h14" fill="none" stroke="#087f75" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>06</span>
+              </div>
+              <div class="topic-body">
+                <span class="topic-tag" data-i18n="tagDaily">DAILY HABITS</span>
+                <h3 data-i18n="topicMovement">Everyday movement</h3>
+                <p data-i18n="topicMovementDesc">Choose movement that fits your abilities and routine.</p>
+                <button class="text-link topic-open" data-topic="movement" type="button">
+                  <span data-i18n="readGuide">Read guide</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div class="source-note">
+            <span aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <span data-i18n="libraryNotice">These are general wellness pointers, not individual medical recommendations. Follow advice from your healthcare professional.</span>
+          </div>
+        </section>
+
+        <!-- FIRST AID -->
+        <section class="view" id="view-firstaid">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="firstAidEyebrow">BE PREPARED · STAY SAFE</span></div>
+              <h1 data-i18n="firstAidTitle">First-aid <em>basics.</em></h1>
+              <p class="lead" data-i18n="firstAidLead">A few safety-first reminders for common situations. In an emergency, contact trained responders.</p>
+            </div>
+            <span class="firstaid-mark" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 5V3h6v2"/><path d="M12 10v6M9 13h6"/></svg>
+            </span>
+          </div>
+
+          <div class="firstaid-alert">
+            <span class="alert-symbol" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            </span>
+            <div>
+              <strong data-i18n="firstAidWarningTitle">First, make sure the scene is safe.</strong>
+              <p data-i18n="firstAidWarningText">Do not put yourself or others in danger. Call 112 for urgent help in India. These notes are not a first-aid certification or a replacement for professional training.</p>
+            </div>
+            <a href="tel:112" class="btn btn-danger">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span data-i18n="call112">Call 112</span>
+            </a>
+          </div>
+
+          <div class="aid-grid">
+            <article class="aid-card">
+              <div class="aid-card-top">
+                <span class="aid-icon aid-icon-red" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="m18.5 5.5-13 13a3.54 3.54 0 0 1-5-5l13-13a3.54 3.54 0 0 1 5 5Z"/><path d="M9 11l4 4M11 9l4 4"/></svg>
+                </span>
+                <span class="aid-number">01</span>
+              </div>
+              <h3 data-i18n="aidBleedingTitle">Minor cuts and bleeding</h3>
+              <ol>
+                <li data-i18n="aidBleeding1">Protect yourself and use a clean dressing or cloth.</li>
+                <li data-i18n="aidBleeding2">For bleeding, apply firm, direct pressure.</li>
+                <li data-i18n="aidBleeding3">Seek urgent help for heavy, spurting or uncontrolled bleeding.</li>
+              </ol>
+              <span class="aid-caution" data-i18n="aidBleedingCaution">Do not delay emergency help for severe bleeding.</span>
+            </article>
+
+            <article class="aid-card">
+              <div class="aid-card-top">
+                <span class="aid-icon aid-icon-amber" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                </span>
+                <span class="aid-number">02</span>
+              </div>
+              <h3 data-i18n="aidBurnTitle">Thermal burns</h3>
+              <ol>
+                <li data-i18n="aidBurn1">Move away from the heat source if it is safe.</li>
+                <li data-i18n="aidBurn2">Cool the burn under cool running water for 20 minutes.</li>
+                <li data-i18n="aidBurn3">Remove nearby jewellery or clothing only if it is not stuck.</li>
+              </ol>
+              <span class="aid-caution" data-i18n="aidBurnCaution">Do not use ice, butter, creams or home pastes. Get medical help for serious burns.</span>
+            </article>
+
+            <article class="aid-card">
+              <div class="aid-card-top">
+                <span class="aid-icon aid-icon-teal" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M8 12h2l1.5-3 2 6 1.5-3h2"/></svg>
+                </span>
+                <span class="aid-number">03</span>
+              </div>
+              <h3 data-i18n="aidUnconsciousTitle">Unresponsive person</h3>
+              <ol>
+                <li data-i18n="aidUnconscious1">Check that the area is safe and try to get a response.</li>
+                <li data-i18n="aidUnconscious2">Call 112 and follow the emergency operator's instructions.</li>
+                <li data-i18n="aidUnconscious3">If they are not breathing normally, start CPR only if trained or guided by the operator.</li>
+              </ol>
+              <span class="aid-caution" data-i18n="aidUnconsciousCaution">Do not give food, drink or medicine to an unconscious person.</span>
+            </article>
+
+            <article class="aid-card">
+              <div class="aid-card-top">
+                <span class="aid-icon aid-icon-blue" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><circle cx="12" cy="17" r="1.5"/></svg>
+                </span>
+                <span class="aid-number">04</span>
+              </div>
+              <h3 data-i18n="aidHeatTitle">Heat and dehydration awareness</h3>
+              <ol>
+                <li data-i18n="aidHeat1">Move to a cooler or shaded place.</li>
+                <li data-i18n="aidHeat2">If fully alert and able to swallow, offer small sips of water.</li>
+                <li data-i18n="aidHeat3">Confusion, fainting or very high body temperature needs urgent medical help.</li>
+              </ol>
+              <span class="aid-caution" data-i18n="aidHeatCaution">Do not give drinks to someone who is confused or unconscious.</span>
+            </article>
+          </div>
+
+          <div class="source-note">
+            <span aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <span><span data-i18n="firstAidSources">Reference: NHS burn first-aid guidance. Learn practical skills from a certified first-aid course.</span> <a href="https://www.nhs.uk/conditions/burns-and-scalds/" target="_blank" rel="noopener noreferrer">NHS guidance</a></span>
+          </div>
+        </section>
+
+        <!-- REMINDERS -->
+        <section class="view" id="view-reminders">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="remindersEyebrow">A GENTLE NUDGE</span></div>
+              <h1 data-i18n="remindersTitle">Medicine <em>reminders.</em></h1>
+              <p class="lead" data-i18n="remindersLead">Add a schedule you have already been given. HealthSakhi does not recommend medicines or doses.</p>
+            </div>
+          </div>
+
+          <div class="reminder-layout">
+            <div class="panel reminder-form-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="newReminder">NEW REMINDER</span>
+                  <h3 data-i18n="addSchedule">Add a schedule</h3>
+                </div>
+                <span class="panel-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
+                </span>
+              </div>
+              <form id="reminderForm" class="reminder-form">
+                <label for="medicineName" data-i18n="medicineNameLabel">Medicine / reminder name</label>
+                <input id="medicineName" type="text" required maxlength="60" data-i18n-placeholder="medicinePlaceholder" placeholder="e.g. Vitamin tablet" />
+                <label for="medicineNote" data-i18n="notesOptional">Note (optional)</label>
+                <input id="medicineNote" type="text" maxlength="90" data-i18n-placeholder="notePlaceholder" placeholder="e.g. After breakfast — as prescribed" />
+                <div class="form-row">
+                  <div>
+                    <label for="reminderTime" data-i18n="reminderTimeLabel">Reminder time</label>
+                    <input id="reminderTime" type="time" required />
+                  </div>
+                  <div>
+                    <label for="reminderRepeat" data-i18n="repeatLabel">Repeat</label>
+                    <select id="reminderRepeat">
+                      <option value="daily" data-i18n="dailyOption">Every day</option>
+                      <option value="weekdays" data-i18n="weekdaysOption">Weekdays (Mon–Fri)</option>
+                      <option value="once" data-i18n="onceOption">One time</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-wide" type="submit">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <span data-i18n="saveReminder">Save reminder</span>
+                </button>
+                <p class="form-hint" data-i18n="reminderHint">Reminders are stored on this device in this browser only.</p>
+              </form>
+            </div>
+
+            <div class="reminder-list-panel">
+              <div class="reminder-list-head">
+                <div>
+                  <span class="section-kicker" data-i18n="yourSchedule">YOUR SCHEDULE</span>
+                  <h3 data-i18n="upcomingReminders">Your reminders</h3>
+                </div>
+                <button id="enableNotifications" class="btn btn-outline btn-small" type="button">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  <span data-i18n="enableAlerts">Enable alerts</span>
+                </button>
+              </div>
+              <div class="notification-hint" id="notificationHint">
+                <span aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                <span data-i18n="notificationInfo">Allow browser notifications for alerts while this page is open. Background delivery is not guaranteed.</span>
+              </div>
+              <div id="reminderList" class="reminder-list"></div>
+            </div>
+          </div>
+
+          <div class="reminder-disclaimer">
+            <span aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p data-i18n="reminderDisclaimer">Always follow the prescription and instructions given by your doctor or pharmacist. This tool only reminds you about information you enter; it does not verify medicines, dosage or timing.</p>
+          </div>
+        </section>
+
+        <!-- EMERGENCY -->
+        <section class="view" id="view-emergency">
+          <div class="emergency-hero">
+            <div>
+              <div class="eyebrow light-eyebrow"><span class="eyebrow-line"></span><span data-i18n="emergencyEyebrow">URGENT HELP</span></div>
+              <h1 data-i18n="emergencyTitle">In an emergency,<br><em>get help first.</em></h1>
+              <p data-i18n="emergencyLead">If someone's life or safety may be at risk, contact emergency services immediately.</p>
+            </div>
+            <div class="emergency-number">
+              <span class="sos-pulse" aria-hidden="true"></span>
+              <span data-i18n="indiaEmergency">INDIA EMERGENCY NUMBER</span>
+              <strong>112</strong>
+              <a href="tel:112" class="btn btn-light">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span data-i18n="callNow">Call now</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="emergency-content-grid">
+            <div class="panel emergency-steps">
+              <span class="section-kicker" data-i18n="whatToDo">WHAT TO DO</span>
+              <h3 data-i18n="stayCalm">Stay as calm and safe as possible.</h3>
+              <div class="emergency-step"><span>01</span><div><strong data-i18n="emStep1Title">Check immediate safety</strong><p data-i18n="emStep1Text">Do not enter an unsafe area. Move to safety if you can do so without risk.</p></div></div>
+              <div class="emergency-step"><span>02</span><div><strong data-i18n="emStep2Title">Call 112 in India</strong><p data-i18n="emStep2Text">Tell the operator what happened, where you are and what help is needed.</p></div></div>
+              <div class="emergency-step"><span>03</span><div><strong data-i18n="emStep3Title">Follow the operator's instructions</strong><p data-i18n="emStep3Text">Stay on the line if possible and follow the responder's directions.</p></div></div>
+            </div>
+
+            <div class="panel emergency-redflags">
+              <div class="redflag-icon" aria-hidden="true">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+              </div>
+              <span class="section-kicker" data-i18n="urgentSigns">SEEK URGENT HELP</span>
+              <h3 data-i18n="urgentSignsTitle">Do not wait for a chatbot response.</h3>
+              <p data-i18n="urgentSignsText">Examples of emergencies include:</p>
+              <ul>
+                <li data-i18n="urgent1">Severe difficulty breathing</li>
+                <li data-i18n="urgent2">Chest pain or suspected stroke</li>
+                <li data-i18n="urgent3">Unconsciousness or a seizure</li>
+                <li data-i18n="urgent4">Severe bleeding or major injury</li>
+                <li data-i18n="urgent5">A serious allergic reaction</li>
+              </ul>
+              <p class="redflag-foot" data-i18n="urgentFoot">This is not a complete list. When in doubt about immediate danger, seek emergency help.</p>
+            </div>
+          </div>
+
+          <div class="emergency-source">
+            <span aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <span><span data-i18n="emergencySource">India's Ministry of Home Affairs describes 112 as the nationwide Emergency Response Support System number.</span> <a href="https://www.mha.gov.in/emergency-response-support-system-erss" target="_blank" rel="noopener noreferrer">Ministry of Home Affairs</a></span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-footer">
+        <span>© 2026 HealthSakhi AI</span>
+        <span data-i18n="footerDisclaimer">Made for awareness. Not a medical service.</span>
+        <span class="footer-heart" aria-hidden="true">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Topic Guide Modal -->
+  <div class="modal-backdrop" id="topicModal" hidden>
+    <div class="topic-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeTopicModal" type="button" aria-label="Close">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="section-kicker" data-i18n="healthGuide">HEALTH GUIDE</span>
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="modalAskAiBtn" type="button">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+          <span data-i18n="askAboutTopic">Ask HealthSakhi AI about this</span>
+        </button>
+      </div>
+      <p class="modal-note" data-i18n="modalMedicalNote">General awareness only. Consult a qualified healthcare professional for personal advice.</p>
+    </div>
+  </div>
+
+  <!-- AI Engine & API Configuration Modal -->
+  <div class="modal-backdrop" id="aiSettingsModal" hidden>
+    <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+      <button class="modal-close" id="closeAiSettingsModal" type="button" aria-label="Close">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="section-kicker" data-i18n="aiSettingsKicker">AI ENGINE &amp; API CONNECTOR</span>
+      <h2 id="aiSettingsTitle" data-i18n="aiSettingsHeading">Configure HealthSakhi AI</h2>
+      <p class="settings-intro" data-i18n="aiSettingsIntro">Use the built-in Smart Local AI offline, or connect your OpenAI, Google Gemini, or custom API endpoint when ready.</p>
+
+      <form id="aiSettingsForm" class="settings-form">
+        <label for="aiProviderSelect" data-i18n="aiProviderLabel">AI Provider Mode</label>
+        <select id="aiProviderSelect">
+          <option value="local">Smart Local AI (Built-in · No API required)</option>
+          <option value="openai">OpenAI-Compatible API (OpenAI / Groq / OpenRouter / Ollama)</option>
+          <option value="gemini">Google Gemini API</option>
+          <option value="custom">Custom Backend Proxy URL</option>
+        </select>
+
+        <div id="apiFieldsGroup" class="api-fields-group">
+          <label for="aiApiKeyInput" data-i18n="aiApiKeyLabel">API Key</label>
+          <div class="input-with-btn">
+            <input id="aiApiKeyInput" type="password" autocomplete="off" placeholder="Paste your API key here…" />
+            <button type="button" class="toggle-vis-btn" id="toggleKeyVisBtn" aria-label="Show or hide API key">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="aiModelInput" data-i18n="aiModelLabel">Model Name</label>
+              <input id="aiModelInput" type="text" placeholder="e.g. gpt-4o-mini / gemini-2.5-flash" />
+            </div>
+            <div>
+              <label for="aiEndpointInput" data-i18n="aiEndpointLabel">Endpoint URL</label>
+              <input id="aiEndpointInput" type="url" placeholder="Auto or custom URL" />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="aiStreamCheck" type="checkbox" checked />
+            <span data-i18n="aiStreamLabel">Enable real-time streaming responses</span>
+          </label>
+        </div>
+
+        <div class="ai-test-status" id="aiTestStatus" hidden></div>
+
+        <div class="settings-actions">
+          <button type="button" class="btn btn-outline" id="testAiConnBtn" data-i18n="testConnection">Test connection</button>
+          <button type="button" class="btn btn-outline" id="resetAiBtn" data-i18n="useLocalAi">Use Local AI</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveAiSettings">Save settings</button>
+        </div>
+      </form>
+
+      <p class="modal-note" data-i18n="aiSecurityNote">Note: Keys entered here are stored in this browser's localStorage for convenience. For public websites, use a Custom Backend Proxy URL so secret keys remain on your server.</p>
+    </div>
+  </div>
+
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
