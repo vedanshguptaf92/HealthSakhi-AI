@@ -4,9 +4,11 @@
   const STORAGE_KEY = 'healthsakhi.reminders.v1';
   const LANG_KEY = 'healthsakhi.language.v1';
   const HABITS_KEY = 'healthsakhi.habits.v1';
+  const HYDRATION_KEY = 'healthsakhi.hydration.v1';
   const CHAT_KEY = 'healthsakhi.chat.v1';
 
   let currentLanguage = localStorage.getItem(LANG_KEY) || 'en';
+  let dailyTipIdx = 0;
   let toastTimer = null;
   let recognition = null;
   let activeTopicModalKey = null;
@@ -269,8 +271,29 @@
       introPillarAi: 'Smart AI Guide',
       introPillarFirstAid: 'First-Aid Basics',
       introPillarReminders: 'Daily Reminders',
+      introStatTopics: 'Health Topics',
+      introStatAi: 'Smart AI Guide',
+      introStatPrivate: 'On-Device',
       introStartBtn: 'Start HealthSakhi',
-      introNote: 'Private on this device · Awareness & wellness only'
+      introQuickAiBtn: 'Open AI Chat',
+      introChipAi: 'Smart AI · Ready',
+      introNote: 'Private on this device · Awareness & wellness only',
+      overviewQuickPlaceholder: 'Ask a quick health question — e.g. hydration, fever care, better sleep…',
+      overviewQuickBtn: 'Ask AI',
+      popularTopics: 'POPULAR:',
+      greetingMorning: 'Good morning',
+      greetingAfternoon: 'Good afternoon',
+      greetingEvening: 'Good evening',
+      hydrationKicker: 'DAILY HYDRATION',
+      hydrationTitle: 'Water check-in',
+      hydrationStartHint: 'Tap + to log each glass of water you drink today.',
+      hydrationProgressHint: 'Keep sipping steadily through the day.',
+      hydrationDoneHint: 'Daily hydration goal reached — great care!',
+      hydrationGoalToast: '8 glasses logged! Great job staying hydrated today.',
+      addGlassBtn: 'Add 1 glass',
+      tipKicker: "TODAY'S GENTLE TIP",
+      nextTipBtn: 'Next tip',
+      tipAskAi: 'Ask HealthSakhi more'
     },
     hi: {
       brandSubtitle: 'AI · स्वास्थ्य साथी',
@@ -503,8 +526,29 @@
       introPillarAi: 'स्मार्ट AI गाइड',
       introPillarFirstAid: 'प्राथमिक उपचार',
       introPillarReminders: 'दैनिक रिमाइंडर',
+      introStatTopics: 'स्वास्थ्य विषय',
+      introStatAi: 'स्मार्ट AI गाइड',
+      introStatPrivate: 'डिवाइस पर सुरक्षित',
       introStartBtn: 'HealthSakhi शुरू करें',
-      introNote: 'इसी डिवाइस पर निजी · केवल स्वास्थ्य जागरूकता के लिए'
+      introQuickAiBtn: 'AI चैट खोलें',
+      introChipAi: 'स्मार्ट AI · तैयार',
+      introNote: 'इसी डिवाइस पर निजी · केवल स्वास्थ्य जागरूकता के लिए',
+      overviewQuickPlaceholder: 'स्वास्थ्य सवाल पूछें — जैसे हाइड्रेशन, बुखार देखभाल, अच्छी नींद…',
+      overviewQuickBtn: 'AI से पूछें',
+      popularTopics: 'लोकप्रिय:',
+      greetingMorning: 'शुभ प्रभात',
+      greetingAfternoon: 'नमस्कार',
+      greetingEvening: 'शुभ संध्या',
+      hydrationKicker: 'दैनिक हाइड्रेशन',
+      hydrationTitle: 'पानी चेक-इन',
+      hydrationStartHint: 'आज पिए हर गिलास को जोड़ने के लिए + दबाएँ।',
+      hydrationProgressHint: 'दिन भर थोड़ा-थोड़ा पानी पीते रहें।',
+      hydrationDoneHint: 'आज का पानी लक्ष्य पूरा हुआ — बहुत बढ़िया!',
+      hydrationGoalToast: '8 गिलास पूरे! आज अच्छी तरह हाइड्रेटेड रहने के लिए शाबाश।',
+      addGlassBtn: '1 गिलास जोड़ें',
+      tipKicker: 'आज का सरल सुझाव',
+      nextTipBtn: 'अगला सुझाव',
+      tipAskAi: 'HealthSakhi से और पूछें'
     }
   };
 
@@ -691,6 +735,167 @@
     const text = $('#habitRingText');
     if (fill) fill.style.strokeDashoffset = String(circumference * (1 - count / total));
     if (text) text.textContent = `${count}/${total}`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Time-of-day Greeting, Daily Hydration Glass & Rotating Tip Clipart
+  // ---------------------------------------------------------------------------
+  const DAILY_TIPS = [
+    {
+      title: { en: '20-20-20 Eye Rest', hi: '20-20-20 आँखों का आराम' },
+      text: {
+        en: 'Every 20 minutes on a screen, look at something 20 feet away for 20 seconds to relax your eye muscles.',
+        hi: 'स्क्रीन देखते समय हर 20 मिनट में 20 सेकंड के लिए 20 फीट दूर देखें, ताकि आँखों की थकान कम हो।'
+      },
+      prompt: {
+        en: 'How can I reduce eye strain from screens naturally?',
+        hi: 'स्क्रीन से होने वाली आँखों की थकान को कम करने के आसान तरीके बताएं।'
+      },
+      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#fff7d6"/><path d="M12 32s8-12 20-12 20 12 20 12-8 12-20 12-20-12-20-12Z" fill="#e5f4fb" stroke="#0b6690" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#0e8bb8"/><circle cx="34" cy="30" r="2" fill="#ffffff"/></svg>'
+    },
+    {
+      title: { en: 'Morning Sunlight Break', hi: 'सुबह की हल्की धूप' },
+      text: {
+        en: 'Spending 10–15 minutes in gentle morning light supports your natural body clock and daytime alertness.',
+        hi: 'सुबह की हल्की धूप में 10–15 मिनट बिताना शरीर की प्राकृतिक घड़ी और दिन की स्फूर्ति में मदद करता है।'
+      },
+      prompt: {
+        en: 'Why is morning daylight helpful for sleep and vitamin D?',
+        hi: 'सुबह की धूप नींद और विटामिन D के लिए कैसे मददगार है?'
+      },
+      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" fill="#fde68a" stroke="#d49c24" stroke-width="2.2"/><path d="M32 9v6M32 49v6M9 32h6M49 32h6M16 16l4 4M44 44l4 4M48 16l-4 4M20 44l-4 4" stroke="#d49c24" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    },
+    {
+      title: { en: '10-Minute Post-Meal Walk', hi: 'खाने के बाद 10 मिनट की सैर' },
+      text: {
+        en: 'A relaxed, slow walk after meals helps comfortable digestion and breaks up long periods of sitting.',
+        hi: 'भोजन के बाद आराम से 10 मिनट टहलना पाचन में सहारा देता है और लंबे समय तक बैठने की आदत तोड़ता है।'
+      },
+      prompt: {
+        en: 'What are the benefits of light walking after meals?',
+        hi: 'खाने के बाद हल्की सैर करने के क्या फायदे हैं?'
+      },
+      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#e5f4fb"/><path d="M14 36h10l5-12 6 20 5-12 4 4h6" fill="none" stroke="#0b6690" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="20" r="4" fill="#fde68a" stroke="#d49c24" stroke-width="1.6"/></svg>'
+    },
+    {
+      title: { en: 'Hydrate Before Thirst', hi: 'प्यास से पहले पानी पिएँ' },
+      text: {
+        en: 'Keep a clean bottle near your desk or bedside and take small sips regularly, especially in warm weather.',
+        hi: 'मेज़ या बिस्तर के पास साफ पानी की बोतल रखें और गर्मी में नियमित रूप से छोटे घूँट पिएँ।'
+      },
+      prompt: {
+        en: 'Give me practical hydration and ORS tips',
+        hi: 'हाइड्रेशन और ORS के व्यावहारिक टिप्स बताएं'
+      },
+      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10S17 28 17 39a15 15 0 0 0 30 0C47 28 32 10 32 10Z" fill="#38bdf8" fill-opacity="0.28" stroke="#0b6690" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 41c4-3 9-3 14 0" fill="none" stroke="#0b6690" stroke-width="2.2" stroke-linecap="round"/></svg>'
+    },
+    {
+      title: { en: 'Calm Screen-Free Wind-Down', hi: 'सोने से पहले शांत समय' },
+      text: {
+        en: 'Dimming bright screens 30 minutes before bed helps signal your mind that it is time to rest.',
+        hi: 'सोने से 30 मिनट पहले तेज़ स्क्रीन कम करना मन को आराम का संकेत देने में मदद करता है।'
+      },
+      prompt: {
+        en: 'What habits improve sleep quality naturally?',
+        hi: 'अच्छी नींद के लिए कौन-सी आदतें मदद करती हैं?'
+      },
+      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#e5f4fb"/><path d="M36 16a14 14 0 1 0 13 19A11 11 0 0 1 36 16Z" fill="#fde68a" stroke="#0b6690" stroke-width="2.2" stroke-linejoin="round"/><circle cx="44" cy="20" r="2.2" fill="#0b6690"/></svg>'
+    }
+  ];
+
+  function updateGreeting() {
+    const pill = $('#greetingPill');
+    const icon = $('#greetingIcon');
+    const text = $('#greetingText');
+    if (!pill || !icon || !text) return;
+
+    const hour = new Date().getHours();
+    let key = 'greetingMorning';
+    let isEvening = false;
+    let svg = '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+
+    if (hour >= 12 && hour < 17) {
+      key = 'greetingAfternoon';
+    } else if (hour >= 17 || hour < 5) {
+      key = 'greetingEvening';
+      isEvening = true;
+      svg = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    }
+
+    pill.classList.toggle('is-evening', isEvening);
+    icon.innerHTML = svg;
+    text.textContent = t(key);
+  }
+
+  function getHydrationCount() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HYDRATION_KEY) || '{}');
+      if (saved.date === dateKey() && typeof saved.count === 'number') {
+        return Math.max(0, Math.min(8, saved.count));
+      }
+    } catch {
+      // ignore
+    }
+    return 0;
+  }
+
+  function saveHydrationCount(count) {
+    localStorage.setItem(HYDRATION_KEY, JSON.stringify({ date: dateKey(), count }));
+  }
+
+  function renderHydration() {
+    const count = getHydrationCount();
+    const panel = $('#hydrationPanel');
+    const pill = $('#hydrationCountPill');
+    const fillRect = $('#hydrationFillRect');
+    const waveTop = $('#hydrationWaveTop');
+    const statusText = $('#hydrationStatusText');
+    const dropsWrap = $('#hydrationDrops');
+    const minusBtn = $('#hydrationMinusBtn');
+
+    if (pill) pill.textContent = `${count} / 8`;
+    if (panel) panel.classList.toggle('goal-reached', count >= 8);
+    if (minusBtn) minusBtn.disabled = count <= 0;
+
+    // 74px vertical travel inside glass clip
+    const shiftY = -Math.round((count / 8) * 72);
+    if (fillRect) fillRect.style.transform = `translateY(${shiftY}px)`;
+    if (waveTop) waveTop.style.transform = `translateY(${shiftY}px)`;
+
+    if (statusText) {
+      statusText.textContent = count === 0
+        ? t('hydrationStartHint')
+        : count >= 8
+          ? t('hydrationDoneHint')
+          : t('hydrationProgressHint');
+    }
+
+    if (dropsWrap) {
+      dropsWrap.innerHTML = Array.from({ length: 8 }, (_, idx) => {
+        const filled = idx < count;
+        return `<button class="hydration-drop-btn${filled ? ' filled' : ''}" type="button" data-glass="${idx + 1}" aria-label="Set water intake to ${idx + 1} glasses"><svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></button>`;
+      }).join('');
+    }
+  }
+
+  function setHydration(nextCount) {
+    const clamped = Math.max(0, Math.min(8, nextCount));
+    const prev = getHydrationCount();
+    saveHydrationCount(clamped);
+    renderHydration();
+    if (prev < 8 && clamped === 8) {
+      showToast(t('hydrationGoalToast'));
+    }
+  }
+
+  function renderDailyTip() {
+    const tip = DAILY_TIPS[dailyTipIdx % DAILY_TIPS.length];
+    const titleEl = $('#dailyTipTitle');
+    const textEl = $('#dailyTipText');
+    const artEl = $('#dailyTipClipart');
+    if (titleEl) titleEl.textContent = tip.title[currentLanguage] || tip.title.en;
+    if (textEl) textEl.textContent = tip.text[currentLanguage] || tip.text.en;
+    if (artEl) artEl.innerHTML = tip.svg;
   }
 
   // ---------------------------------------------------------------------------
@@ -1372,6 +1577,9 @@
     }
 
     updateAiStatusBadge();
+    updateGreeting();
+    renderHydration();
+    renderDailyTip();
     renderReminders();
     renderChatHistory();
     updateBreathingUI(
@@ -1398,25 +1606,86 @@
   $('#introLanguageSelect')?.addEventListener('change', event => setLanguage(event.target.value));
 
   // Pre-Launch Welcome / Start Screen transition
-  function enterMainWebsite() {
+  function enterMainWebsite(targetView = null) {
     const intro = $('#introScreen');
     const shell = $('#appShell');
+    if (targetView) navigate(targetView);
     if (!intro || intro.hidden) return;
 
     document.body.classList.remove('intro-active');
     if (shell) {
       shell.classList.remove('app-locked');
+      shell.classList.add('app-revealed');
       shell.removeAttribute('aria-hidden');
     }
 
     intro.classList.add('is-leaving');
     window.setTimeout(() => {
       intro.hidden = true;
-      $('.nav-item.active')?.focus({ preventScroll: true });
+      if (targetView === 'assistant') {
+        $('#chatInput')?.focus({ preventScroll: true });
+      } else {
+        $('.nav-item.active')?.focus({ preventScroll: true });
+      }
     }, 560);
   }
 
-  $('#startAppBtn')?.addEventListener('click', enterMainWebsite);
+  $('#startAppBtn')?.addEventListener('click', () => enterMainWebsite());
+  $('#startAskAiBtn')?.addEventListener('click', () => enterMainWebsite('assistant'));
+
+  // Hydration tracker & Daily gentle tip controls
+  $('#hydrationPlusBtn')?.addEventListener('click', () => setHydration(getHydrationCount() + 1));
+  $('#hydrationMinusBtn')?.addEventListener('click', () => setHydration(getHydrationCount() - 1));
+  $('#hydrationDrops')?.addEventListener('click', event => {
+    const btn = event.target.closest('.hydration-drop-btn');
+    if (!btn) return;
+    const target = Number(btn.dataset.glass);
+    const current = getHydrationCount();
+    setHydration(target === current ? target - 1 : target);
+  });
+
+  $('#nextTipBtn')?.addEventListener('click', () => {
+    dailyTipIdx = (dailyTipIdx + 1) % DAILY_TIPS.length;
+    renderDailyTip();
+  });
+
+  $('#dailyTipAskBtn')?.addEventListener('click', () => {
+    const tip = DAILY_TIPS[dailyTipIdx % DAILY_TIPS.length];
+    const prompt = tip.prompt[currentLanguage] || tip.prompt.en;
+    if (prompt) {
+      navigate('assistant');
+      sendChatMessage(prompt);
+    }
+  });
+
+  // Front Page Quick Ask Spotlight Bar
+  $('#overviewQuickAskForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const input = $('#overviewQuickInput');
+    const query = (input?.value || '').trim();
+    if (!query) {
+      showToast(t('emptyQuestion'));
+      input?.focus();
+      return;
+    }
+    input.value = '';
+    navigate('assistant');
+    sendChatMessage(query);
+  });
+
+  $$('[data-quick-ask]').forEach(btn => btn.addEventListener('click', () => {
+    const key = btn.dataset.quickAsk;
+    const quickPrompts = {
+      hydration: { en: 'How can I prevent dehydration?', hi: 'गर्मी में पानी की कमी से कैसे बचें?' },
+      sleep: { en: 'What habits improve sleep quality naturally?', hi: 'अच्छी नींद के लिए कौन-सी आदतें मदद करती हैं?' },
+      fever: { en: 'What are general fever care and warning signs?', hi: 'बुखार की सामान्य देखभाल और चेतावनी संकेत क्या हैं?' }
+    };
+    const prompt = quickPrompts[key]?.[currentLanguage] || quickPrompts[key]?.en;
+    if (prompt) {
+      navigate('assistant');
+      sendChatMessage(prompt);
+    }
+  }));
 
   // Daily habits
   $('#habitList')?.addEventListener('click', event => {

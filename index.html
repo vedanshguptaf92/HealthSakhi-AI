@@ -113,107 +113,152 @@
     </div>
 
     <div class="intro-card">
-      <!-- Custom Minimalist Vector Clipart Illustration (100% SVG, zero emojis/raster images) -->
-      <div class="intro-clipart" aria-hidden="true">
-        <svg class="intro-clipart-svg" viewBox="0 0 280 200" role="img">
-          <defs>
-            <linearGradient id="clipTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#085478" />
-              <stop offset="52%" stop-color="#0e8bb8" />
-              <stop offset="100%" stop-color="#22b8b2" />
-            </linearGradient>
-            <linearGradient id="clipMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fff8d9" />
-              <stop offset="55%" stop-color="#fde9a2" />
-              <stop offset="100%" stop-color="#d7eff9" />
-            </linearGradient>
-            <linearGradient id="clipLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="50%" stop-color="#1aa3cc" />
-              <stop offset="100%" stop-color="#0b6690" />
-            </linearGradient>
-          </defs>
+      <div class="intro-content">
+        <span class="intro-kicker" data-i18n="introKicker">BILINGUAL HEALTH AWARENESS &amp; CARE</span>
+        <h1 id="introTitle" data-i18n="introTitle">Your calm space for <em>everyday health.</em></h1>
+        <p class="intro-lead" data-i18n="introLead">Explore trusted wellness habits, bilingual AI awareness guidance, first-aid basics and medicine reminders — all in one private space.</p>
 
-          <!-- Soft ground shadow & butter-yellow / ocean-blue aura backdrop -->
-          <ellipse cx="140" cy="172" rx="84" ry="11" fill="#0b6690" fill-opacity="0.1" />
-          <circle class="clip-aura" cx="140" cy="98" r="68" fill="url(#clipMintGrad)" opacity="0.82" />
-          <circle class="clip-aura-ring" cx="140" cy="98" r="78" fill="none" stroke="#0e8bb8" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="5 6" />
+        <div class="intro-bento-row">
+          <div class="intro-bento-item">
+            <span class="intro-bento-icon" aria-hidden="true">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
+            </span>
+            <div>
+              <strong>20+</strong>
+              <span data-i18n="introStatTopics">Health Topics</span>
+            </div>
+          </div>
+          <div class="intro-bento-item">
+            <span class="intro-bento-icon icon-butter" aria-hidden="true">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+            </span>
+            <div>
+              <strong>EN · HI</strong>
+              <span data-i18n="introStatAi">Smart AI Guide</span>
+            </div>
+          </div>
+          <div class="intro-bento-item">
+            <span class="intro-bento-icon" aria-hidden="true">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div>
+              <strong>100%</strong>
+              <span data-i18n="introStatPrivate">On-Device</span>
+            </div>
+          </div>
+        </div>
 
-          <!-- Botanical Wellness Leaves Clipart (left & right) -->
-          <g class="clip-leaf-left">
-            <path d="M84 148C64 134 57 108 66 84c20 9 34 27 33 52-4 5-9 9-15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
-            <path d="M68 92c8 16 14 33 17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
-          </g>
-          <g class="clip-leaf-right">
-            <path d="M196 148c20-14 27-40 18-64-20 9-34 27-33 52 4 5 9 9 15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
-            <path d="M212 92c-8 16-14 33-17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
-          </g>
+        <div class="intro-cta-row">
+          <button class="intro-start-btn" id="startAppBtn" type="button">
+            <span class="start-btn-glow" aria-hidden="true"></span>
+            <span class="start-btn-text" data-i18n="introStartBtn">Start HealthSakhi</span>
+            <span class="start-btn-icon" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="intro-quick-btn" id="startAskAiBtn" type="button">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+            <span data-i18n="introQuickAiBtn">Open AI Chat</span>
+          </button>
+        </div>
 
-          <!-- Central Heart & ECG Clipart Emblem -->
-          <g class="clip-heart-group">
-            <path d="M140 148S84 114.5 84 74.5a30 30 0 0 1 56-14.8 30 30 0 0 1 56 14.8c0 40-56 73.5-56 73.5Z" fill="url(#clipTealGrad)" />
-            <path d="M140 142S91 112 91 76.5a24 24 0 0 1 45.5-10.5l3.5 6.8 3.5-6.8A24 24 0 0 1 189 76.5c0 35.5-49 65.5-49 65.5Z" fill="#ffffff" fill-opacity="0.14" />
-            <path d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="clip-ecg-sweep" d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-          </g>
-
-          <!-- Floating Clipart Badge 1: Medical Shield Cross (top-left) -->
-          <g class="clip-float-a" transform="translate(36 42)">
-            <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
-            <path d="M19 9l9 3.6v6.8c0 5.4-3.7 9.9-9 11.6-5.3-1.7-9-6.2-9-11.6v-6.8L19 9Z" fill="#e5f4fb" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
-            <path d="M19 15v7M15.5 18.5h7" stroke="#0b6690" stroke-width="1.8" stroke-linecap="round" />
-          </g>
-
-          <!-- Floating Clipart Badge 2: Hydration Droplet (top-right) -->
-          <g class="clip-float-b" transform="translate(206 38)">
-            <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
-            <path d="M19 9.5S12.5 17 12.5 21.5a6.5 6.5 0 0 0 13 0C25.5 17 19 9.5 19 9.5Z" fill="#38bdf8" fill-opacity="0.25" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
-            <path d="M16 22c1 1.5 2.4 2 4 1.8" fill="none" stroke="#0b6690" stroke-width="1.4" stroke-linecap="round" />
-          </g>
-
-          <!-- Floating Clipart Badge 3: Butter-Yellow Care Sparkle (bottom-right) -->
-          <g class="clip-float-c" transform="translate(216 122)">
-            <circle cx="15" cy="15" r="15" fill="#fff7d6" stroke="#f5d87a" stroke-width="1.4" />
-            <path d="M15 7.5l1.6 4.4 4.4 1.6-4.4 1.6L15 19.5l-1.6-4.4-4.4-1.6 4.4-1.6L15 7.5Z" fill="#eab32e" />
-          </g>
-
-          <!-- Minimalist floating dot & sparkle accents -->
-          <circle class="clip-twinkle" cx="62" cy="134" r="4.2" fill="#f6cb4d" />
-          <circle class="clip-twinkle clip-twinkle-delay" cx="195" cy="24" r="3.2" fill="#1aa3cc" />
-        </svg>
+        <p class="intro-note">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-i18n="introNote">Private on this device · Awareness &amp; wellness only</span>
+        </p>
       </div>
 
-      <span class="intro-kicker" data-i18n="introKicker">BILINGUAL HEALTH AWARENESS &amp; CARE</span>
-      <h1 id="introTitle" data-i18n="introTitle">Your calm space for <em>everyday health.</em></h1>
-      <p class="intro-lead" data-i18n="introLead">Explore trusted wellness habits, bilingual AI awareness guidance, first-aid basics and medicine reminders — all in one private space.</p>
+      <div class="intro-visual" aria-hidden="true">
+        <div class="intro-float-chip chip-top">
+          <span class="chip-dot"></span>
+          <span data-i18n="introChipAi">Smart AI · Ready</span>
+        </div>
 
-      <div class="intro-pillars">
-        <span class="intro-pillar">
-          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
-          <span data-i18n="introPillarAi">Smart AI Guide</span>
-        </span>
-        <span class="intro-pillar">
-          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span data-i18n="introPillarFirstAid">First-Aid Basics</span>
-        </span>
-        <span class="intro-pillar">
-          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
-          <span data-i18n="introPillarReminders">Daily Reminders</span>
-        </span>
+        <!-- Custom Minimalist Vector Clipart Illustration (100% SVG, zero emojis/raster images) -->
+        <div class="intro-clipart">
+          <svg class="intro-clipart-svg" viewBox="0 0 280 200" role="img">
+            <defs>
+              <linearGradient id="clipTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#085478" />
+                <stop offset="52%" stop-color="#0e8bb8" />
+                <stop offset="100%" stop-color="#22b8b2" />
+              </linearGradient>
+              <linearGradient id="clipMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff8d9" />
+                <stop offset="55%" stop-color="#fde9a2" />
+                <stop offset="100%" stop-color="#d7eff9" />
+              </linearGradient>
+              <linearGradient id="clipLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#1aa3cc" />
+                <stop offset="100%" stop-color="#0b6690" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft ground shadow & butter-yellow / ocean-blue aura backdrop -->
+            <ellipse cx="140" cy="172" rx="84" ry="11" fill="#0b6690" fill-opacity="0.1" />
+            <circle class="clip-aura" cx="140" cy="98" r="68" fill="url(#clipMintGrad)" opacity="0.82" />
+            <circle class="clip-aura-ring" cx="140" cy="98" r="78" fill="none" stroke="#0e8bb8" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="5 6" />
+
+            <!-- Botanical Wellness Leaves Clipart (left & right) -->
+            <g class="clip-leaf-left">
+              <path d="M84 148C64 134 57 108 66 84c20 9 34 27 33 52-4 5-9 9-15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
+              <path d="M68 92c8 16 14 33 17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
+            </g>
+            <g class="clip-leaf-right">
+              <path d="M196 148c20-14 27-40 18-64-20 9-34 27-33 52 4 5 9 9 15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
+              <path d="M212 92c-8 16-14 33-17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
+            </g>
+
+            <!-- Central Heart & ECG Clipart Emblem -->
+            <g class="clip-heart-group">
+              <path d="M140 148S84 114.5 84 74.5a30 30 0 0 1 56-14.8 30 30 0 0 1 56 14.8c0 40-56 73.5-56 73.5Z" fill="url(#clipTealGrad)" />
+              <path d="M140 142S91 112 91 76.5a24 24 0 0 1 45.5-10.5l3.5 6.8 3.5-6.8A24 24 0 0 1 189 76.5c0 35.5-49 65.5-49 65.5Z" fill="#ffffff" fill-opacity="0.14" />
+              <path d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="clip-ecg-sweep" d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Floating Clipart Badge 1: Medical Shield Cross (top-left) -->
+            <g class="clip-float-a" transform="translate(36 42)">
+              <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
+              <path d="M19 9l9 3.6v6.8c0 5.4-3.7 9.9-9 11.6-5.3-1.7-9-6.2-9-11.6v-6.8L19 9Z" fill="#e5f4fb" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M19 15v7M15.5 18.5h7" stroke="#0b6690" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+
+            <!-- Floating Clipart Badge 2: Hydration Droplet (top-right) -->
+            <g class="clip-float-b" transform="translate(206 38)">
+              <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
+              <path d="M19 9.5S12.5 17 12.5 21.5a6.5 6.5 0 0 0 13 0C25.5 17 19 9.5 19 9.5Z" fill="#38bdf8" fill-opacity="0.25" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M16 22c1 1.5 2.4 2 4 1.8" fill="none" stroke="#0b6690" stroke-width="1.4" stroke-linecap="round" />
+            </g>
+
+            <!-- Floating Clipart Badge 3: Butter-Yellow Care Sparkle (bottom-right) -->
+            <g class="clip-float-c" transform="translate(216 122)">
+              <circle cx="15" cy="15" r="15" fill="#fff7d6" stroke="#f5d87a" stroke-width="1.4" />
+              <path d="M15 7.5l1.6 4.4 4.4 1.6-4.4 1.6L15 19.5l-1.6-4.4-4.4-1.6 4.4-1.6L15 7.5Z" fill="#eab32e" />
+            </g>
+
+            <!-- Minimalist floating dot & sparkle accents -->
+            <circle class="clip-twinkle" cx="62" cy="134" r="4.2" fill="#f6cb4d" />
+            <circle class="clip-twinkle clip-twinkle-delay" cx="195" cy="24" r="3.2" fill="#1aa3cc" />
+          </svg>
+        </div>
+
+        <div class="intro-pillars">
+          <span class="intro-pillar">
+            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+            <span data-i18n="introPillarAi">Smart AI Guide</span>
+          </span>
+          <span class="intro-pillar">
+            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="introPillarFirstAid">First-Aid Basics</span>
+          </span>
+          <span class="intro-pillar">
+            <svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
+            <span data-i18n="introPillarReminders">Daily Reminders</span>
+          </span>
+        </div>
       </div>
-
-      <button class="intro-start-btn" id="startAppBtn" type="button">
-        <span class="start-btn-glow" aria-hidden="true"></span>
-        <span class="start-btn-text" data-i18n="introStartBtn">Start HealthSakhi</span>
-        <span class="start-btn-icon" aria-hidden="true">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span>
-      </button>
-
-      <p class="intro-note">
-        <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span data-i18n="introNote">Private on this device · Awareness &amp; wellness only</span>
-      </p>
     </div>
   </section>
 
@@ -335,11 +380,19 @@
               <h1 data-i18n="welcomeTitle">A healthier you, <em>one step at a time.</em></h1>
               <p class="lead" data-i18n="welcomeLead">Simple health awareness, helpful reminders and first-aid basics — in the language you’re comfortable with.</p>
             </div>
-            <div class="date-pill">
-              <span class="date-icon" aria-hidden="true">
-                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-              </span>
-              <span id="todayDate">Today</span>
+            <div class="welcome-pills">
+              <div class="greeting-pill" id="greetingPill">
+                <span class="greeting-icon" id="greetingIcon" aria-hidden="true">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </span>
+                <span id="greetingText">Good morning</span>
+              </div>
+              <div class="date-pill">
+                <span class="date-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </span>
+                <span id="todayDate">Today</span>
+              </div>
             </div>
           </div>
 
@@ -391,6 +444,25 @@
               </span>
             </div>
             <div class="hero-watermark">HEALTHSAKHI</div>
+          </div>
+
+          <div class="overview-quick-ask">
+            <form class="quick-ask-form" id="overviewQuickAskForm">
+              <span class="quick-ask-icon" aria-hidden="true">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+              </span>
+              <input id="overviewQuickInput" type="text" autocomplete="off" maxlength="200" data-i18n-placeholder="overviewQuickPlaceholder" placeholder="Ask a quick health question — e.g. hydration, fever care, better sleep…" />
+              <button class="btn btn-primary quick-ask-submit" type="submit">
+                <span data-i18n="overviewQuickBtn">Ask AI</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </form>
+            <div class="quick-ask-chips">
+              <span class="quick-ask-label" data-i18n="popularTopics">POPULAR:</span>
+              <button class="quick-chip" type="button" data-quick-ask="hydration" data-i18n="topicHydration">Hydration</button>
+              <button class="quick-chip" type="button" data-quick-ask="sleep" data-i18n="topicSleep">Healthy sleep</button>
+              <button class="quick-chip" type="button" data-quick-ask="fever" data-i18n="promptFever">Fever care</button>
+            </div>
           </div>
 
           <div class="section-heading">
@@ -544,6 +616,79 @@
                   <span data-i18n="emergencyInfo">View emergency information</span>
                   <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Hydration & Daily Tip Bento Row -->
+          <div class="wellness-bento-row">
+            <div class="panel hydration-panel" id="hydrationPanel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="hydrationKicker">DAILY HYDRATION</span>
+                  <h3 data-i18n="hydrationTitle">Water check-in</h3>
+                </div>
+                <span class="hydration-count-pill" id="hydrationCountPill">0 / 8</span>
+              </div>
+
+              <div class="hydration-body">
+                <div class="hydration-glass-wrap" aria-hidden="true">
+                  <svg class="hydration-glass-svg" viewBox="0 0 92 108">
+                    <defs>
+                      <clipPath id="glassInnerClip">
+                        <path d="M20 22 L72 22 L65 90 Q64 96 58 96 L34 96 Q28 96 27 90 Z" />
+                      </clipPath>
+                      <linearGradient id="waterFillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="100%" stop-color="#0b6e93" />
+                      </linearGradient>
+                    </defs>
+                    <g clip-path="url(#glassInnerClip)">
+                      <rect class="hydration-fill-rect" id="hydrationFillRect" x="14" y="96" width="64" height="82" fill="url(#waterFillGrad)" />
+                      <path class="hydration-wave-top" id="hydrationWaveTop" d="M12 96 Q28 90 46 96 T80 96 L80 106 L12 106 Z" fill="#7dd3fc" opacity="0.65" />
+                    </g>
+                    <path d="M18 18 L74 18 L66 91 Q65 98 58 98 L34 98 Q27 98 26 91 Z" fill="none" stroke="#0b6690" stroke-width="2.4" stroke-linejoin="round" />
+                    <path d="M27 32 L30 78" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                </div>
+
+                <div class="hydration-controls-col">
+                  <p class="hydration-status-text" id="hydrationStatusText" data-i18n="hydrationStartHint">Tap + to log each glass of water you drink today.</p>
+                  <div class="hydration-drops" id="hydrationDrops" role="group" aria-label="Water glasses"></div>
+                  <div class="hydration-btn-row">
+                    <button class="btn btn-outline btn-small" id="hydrationMinusBtn" type="button" aria-label="Decrease water glass">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button class="btn btn-primary btn-small" id="hydrationPlusBtn" type="button">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                      <span data-i18n="addGlassBtn">Add 1 glass</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel tip-panel" id="dailyTipPanel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="tipKicker">TODAY'S GENTLE TIP</span>
+                  <h3 id="dailyTipTitle">20-20-20 Eye Rest</h3>
+                </div>
+                <button class="btn btn-outline btn-small" id="nextTipBtn" type="button">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  <span data-i18n="nextTipBtn">Next tip</span>
+                </button>
+              </div>
+
+              <div class="tip-body">
+                <div class="tip-clipart" id="dailyTipClipart" aria-hidden="true"></div>
+                <div class="tip-copy">
+                  <p id="dailyTipText"></p>
+                  <button class="text-link" id="dailyTipAskBtn" type="button">
+                    <span data-i18n="tipAskAi">Ask HealthSakhi more</span>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
