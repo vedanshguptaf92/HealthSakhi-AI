@@ -261,7 +261,16 @@
       doneTodayTag: 'Done today',
       testingConn: 'Testing connection…',
       aiSettingsSaved: 'AI settings saved.',
-      aiResetLocal: 'Switched back to Smart Local AI.'
+      aiResetLocal: 'Switched back to Smart Local AI.',
+      introTagline: 'HEALTHSAKHI AI · WELLNESS COMPANION',
+      introKicker: 'BILINGUAL HEALTH AWARENESS & CARE',
+      introTitle: 'Your calm space for <em>everyday health.</em>',
+      introLead: 'Explore trusted wellness habits, bilingual AI awareness guidance, first-aid basics and medicine reminders — all in one private space.',
+      introPillarAi: 'Smart AI Guide',
+      introPillarFirstAid: 'First-Aid Basics',
+      introPillarReminders: 'Daily Reminders',
+      introStartBtn: 'Start HealthSakhi',
+      introNote: 'Private on this device · Awareness & wellness only'
     },
     hi: {
       brandSubtitle: 'AI · स्वास्थ्य साथी',
@@ -486,7 +495,16 @@
       doneTodayTag: 'आज पूरा',
       testingConn: 'कनेक्शन की जाँच हो रही है…',
       aiSettingsSaved: 'AI सेटिंग्स सेव हो गईं।',
-      aiResetLocal: 'स्मार्ट लोकल AI सक्रिय किया गया।'
+      aiResetLocal: 'स्मार्ट लोकल AI सक्रिय किया गया।',
+      introTagline: 'HEALTHSAKHI AI · स्वास्थ्य साथी',
+      introKicker: 'द्विभाषी स्वास्थ्य जागरूकता और देखभाल',
+      introTitle: 'रोज़मर्रा की सेहत के लिए <em>आपका शांत स्थान।</em>',
+      introLead: 'विश्वसनीय स्वास्थ्य आदतें, द्विभाषी AI मार्गदर्शन, प्राथमिक उपचार की बुनियादी बातें और दवा रिमाइंडर — सब एक निजी स्थान पर।',
+      introPillarAi: 'स्मार्ट AI गाइड',
+      introPillarFirstAid: 'प्राथमिक उपचार',
+      introPillarReminders: 'दैनिक रिमाइंडर',
+      introStartBtn: 'HealthSakhi शुरू करें',
+      introNote: 'इसी डिवाइस पर निजी · केवल स्वास्थ्य जागरूकता के लिए'
     }
   };
 
@@ -1336,6 +1354,8 @@
     });
     $('#chatLanguageLabel').textContent = currentLanguage.toUpperCase();
     $('#languageSelect').value = currentLanguage;
+    const introLangSelect = $('#introLanguageSelect');
+    if (introLangSelect) introLangSelect.value = currentLanguage;
 
     const active = $('.view.active');
     if (active) {
@@ -1367,12 +1387,36 @@
   $('#mobileCloseBtn')?.addEventListener('click', () => setSidebarOpen(false));
   $('#sidebarBackdrop')?.addEventListener('click', () => setSidebarOpen(false));
 
-  $('#languageSelect')?.addEventListener('change', event => {
-    currentLanguage = event.target.value;
+  function setLanguage(lang) {
+    currentLanguage = lang === 'hi' ? 'hi' : 'en';
     localStorage.setItem(LANG_KEY, currentLanguage);
     applyTranslations();
     updateDate();
-  });
+  }
+
+  $('#languageSelect')?.addEventListener('change', event => setLanguage(event.target.value));
+  $('#introLanguageSelect')?.addEventListener('change', event => setLanguage(event.target.value));
+
+  // Pre-Launch Welcome / Start Screen transition
+  function enterMainWebsite() {
+    const intro = $('#introScreen');
+    const shell = $('#appShell');
+    if (!intro || intro.hidden) return;
+
+    document.body.classList.remove('intro-active');
+    if (shell) {
+      shell.classList.remove('app-locked');
+      shell.removeAttribute('aria-hidden');
+    }
+
+    intro.classList.add('is-leaving');
+    window.setTimeout(() => {
+      intro.hidden = true;
+      $('.nav-item.active')?.focus({ preventScroll: true });
+    }, 560);
+  }
+
+  $('#startAppBtn')?.addEventListener('click', enterMainWebsite);
 
   // Daily habits
   $('#habitList')?.addEventListener('click', event => {
@@ -1589,6 +1633,9 @@
   });
 
   // Initial state
+  if ($('#introScreen') && !$('#introScreen').hidden) {
+    document.body.classList.add('intro-active');
+  }
   applyTranslations();
   updateDate();
   renderHabits();

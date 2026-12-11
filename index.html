@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#087f75" />
+  <meta name="theme-color" content="#0b6690" />
   <meta name="description" content="HealthSakhi AI is a bilingual health awareness and intelligent companion web application." />
   <title>HealthSakhi AI — Everyday health awareness</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,9 +12,214 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Persistent Minimalist Animated SVG Background (Ocean Blue, Butter Yellow & Coastal Aqua) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <svg class="ambient-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="ambGlowA" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1aa3cc" stop-opacity="0.26" />
+          <stop offset="60%" stop-color="#0e8bb8" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="#0e8bb8" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="ambGlowB" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde48c" stop-opacity="0.42" />
+          <stop offset="55%" stop-color="#fef2c0" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#fef2c0" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="ambGlowC" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#28c7b2" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#28c7b2" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="ambGlowD" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fce694" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#fce694" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="ambWaveOcean" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#0b6690" stop-opacity="0.13" />
+          <stop offset="50%" stop-color="#1aa3cc" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#28c7b2" stop-opacity="0.11" />
+        </linearGradient>
+        <linearGradient id="ambWaveButter" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#fef0b5" stop-opacity="0.42" />
+          <stop offset="50%" stop-color="#fde48c" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#d8effa" stop-opacity="0.34" />
+        </linearGradient>
+      </defs>
+
+      <!-- Soft drifting ambient aura circles -->
+      <circle class="amb-orb amb-orb-1" cx="1180" cy="175" r="330" fill="url(#ambGlowA)" />
+      <circle class="amb-orb amb-orb-2" cx="230" cy="710" r="370" fill="url(#ambGlowB)" />
+      <circle class="amb-orb amb-orb-3" cx="840" cy="610" r="240" fill="url(#ambGlowC)" />
+      <circle class="amb-orb amb-orb-4" cx="170" cy="150" r="260" fill="url(#ambGlowD)" />
+
+      <!-- Minimalist animated flowing SVG waves (Ocean Blue + Butter Yellow) -->
+      <path class="amb-wave amb-wave-1" d="M-120 695 C 220 615, 520 775, 860 685 C 1140 610, 1340 715, 1560 660 L 1560 940 L -120 940 Z" fill="url(#ambWaveOcean)" />
+      <path class="amb-wave amb-wave-2" d="M-120 755 C 260 820, 610 675, 960 750 C 1220 805, 1390 700, 1560 745 L 1560 940 L -120 940 Z" fill="url(#ambWaveButter)" />
+      <path class="amb-wave amb-wave-3" d="M-120 815 C 300 770, 640 855, 1020 795 C 1260 760, 1410 825, 1560 800 L 1560 940 L -120 940 Z" fill="#d8eff9" fill-opacity="0.34" />
+
+      <!-- Subtle floating SVG clipart accents (leaf, cross, droplet, sun sparkle) -->
+      <g class="amb-motif amb-motif-1" transform="translate(175 180)">
+        <path d="M22 4C11 6 5 15 6 26c11 1 20-5 22-16 1-3 0-6-6-6Z" fill="#1aa3cc" fill-opacity="0.12" stroke="#0b6690" stroke-opacity="0.24" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M6 26c6-7 12-12 19-17" fill="none" stroke="#0b6690" stroke-opacity="0.24" stroke-width="1.4" stroke-linecap="round" />
+      </g>
+      <g class="amb-motif amb-motif-2" transform="translate(1240 530)">
+        <rect x="11" y="3" width="6" height="22" rx="3" fill="#0e8bb8" fill-opacity="0.16" />
+        <rect x="3" y="11" width="22" height="6" rx="3" fill="#0e8bb8" fill-opacity="0.16" />
+      </g>
+      <g class="amb-motif amb-motif-3" transform="translate(1040 130)">
+        <path d="M14 2C14 2 5 12.5 5 19a9 9 0 0 0 18 0C23 12.5 14 2 14 2Z" fill="#38bdf8" fill-opacity="0.16" stroke="#0b6690" stroke-opacity="0.24" stroke-width="1.5" />
+      </g>
+      <g class="amb-motif amb-motif-4" transform="translate(360 440)">
+        <circle cx="12" cy="12" r="9" fill="#fde89b" fill-opacity="0.28" stroke="#d99f26" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="3 4" />
+      </g>
+      <g class="amb-motif amb-motif-5" transform="translate(1285 265)">
+        <path d="M12 2l2.1 5.6L19.7 9.7l-5.6 2.1L12 17.4l-2.1-5.6L4.3 9.7l5.6-2.1L12 2Z" fill="#fde48c" fill-opacity="0.65" stroke="#d99f26" stroke-opacity="0.32" stroke-width="1.1" stroke-linejoin="round" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Pre-Launch Welcome / Start Screen (shown before complete website opens) -->
+  <section class="intro-screen" id="introScreen" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-bg-art" aria-hidden="true">
+      <svg class="intro-bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="introRibbonA" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0b6690" stop-opacity="0.08" />
+            <stop offset="50%" stop-color="#1aa3cc" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#f6cb4d" stop-opacity="0.22" />
+          </linearGradient>
+        </defs>
+        <circle class="intro-orbit-ring ring-a" cx="720" cy="440" r="290" fill="none" stroke="#0e8bb8" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="6 9" />
+        <circle class="intro-orbit-ring ring-b" cx="720" cy="440" r="395" fill="none" stroke="#d99f26" stroke-opacity="0.14" stroke-width="1.1" stroke-dasharray="4 12" />
+        <path class="intro-pulse-horizon" d="M-40 500 H 430 L 470 462 L 505 538 L 545 436 L 582 522 L 614 486 L 640 500 H 1480" fill="none" stroke="url(#introRibbonA)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div class="intro-top-bar">
+      <div class="intro-brand-pill">
+        <span class="intro-pill-dot" aria-hidden="true"></span>
+        <span data-i18n="introTagline">HEALTHSAKHI AI · WELLNESS COMPANION</span>
+      </div>
+
+      <label class="language-select-wrap intro-lang-wrap" for="introLanguageSelect">
+        <span class="language-symbol" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </span>
+        <select id="introLanguageSelect" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="intro-card">
+      <!-- Custom Minimalist Vector Clipart Illustration (100% SVG, zero emojis/raster images) -->
+      <div class="intro-clipart" aria-hidden="true">
+        <svg class="intro-clipart-svg" viewBox="0 0 280 200" role="img">
+          <defs>
+            <linearGradient id="clipTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#085478" />
+              <stop offset="52%" stop-color="#0e8bb8" />
+              <stop offset="100%" stop-color="#22b8b2" />
+            </linearGradient>
+            <linearGradient id="clipMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff8d9" />
+              <stop offset="55%" stop-color="#fde9a2" />
+              <stop offset="100%" stop-color="#d7eff9" />
+            </linearGradient>
+            <linearGradient id="clipLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#1aa3cc" />
+              <stop offset="100%" stop-color="#0b6690" />
+            </linearGradient>
+          </defs>
+
+          <!-- Soft ground shadow & butter-yellow / ocean-blue aura backdrop -->
+          <ellipse cx="140" cy="172" rx="84" ry="11" fill="#0b6690" fill-opacity="0.1" />
+          <circle class="clip-aura" cx="140" cy="98" r="68" fill="url(#clipMintGrad)" opacity="0.82" />
+          <circle class="clip-aura-ring" cx="140" cy="98" r="78" fill="none" stroke="#0e8bb8" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="5 6" />
+
+          <!-- Botanical Wellness Leaves Clipart (left & right) -->
+          <g class="clip-leaf-left">
+            <path d="M84 148C64 134 57 108 66 84c20 9 34 27 33 52-4 5-9 9-15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
+            <path d="M68 92c8 16 14 33 17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
+          </g>
+          <g class="clip-leaf-right">
+            <path d="M196 148c20-14 27-40 18-64-20 9-34 27-33 52 4 5 9 9 15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
+            <path d="M212 92c-8 16-14 33-17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
+          </g>
+
+          <!-- Central Heart & ECG Clipart Emblem -->
+          <g class="clip-heart-group">
+            <path d="M140 148S84 114.5 84 74.5a30 30 0 0 1 56-14.8 30 30 0 0 1 56 14.8c0 40-56 73.5-56 73.5Z" fill="url(#clipTealGrad)" />
+            <path d="M140 142S91 112 91 76.5a24 24 0 0 1 45.5-10.5l3.5 6.8 3.5-6.8A24 24 0 0 1 189 76.5c0 35.5-49 65.5-49 65.5Z" fill="#ffffff" fill-opacity="0.14" />
+            <path d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="clip-ecg-sweep" d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <!-- Floating Clipart Badge 1: Medical Shield Cross (top-left) -->
+          <g class="clip-float-a" transform="translate(36 42)">
+            <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
+            <path d="M19 9l9 3.6v6.8c0 5.4-3.7 9.9-9 11.6-5.3-1.7-9-6.2-9-11.6v-6.8L19 9Z" fill="#e5f4fb" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M19 15v7M15.5 18.5h7" stroke="#0b6690" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+
+          <!-- Floating Clipart Badge 2: Hydration Droplet (top-right) -->
+          <g class="clip-float-b" transform="translate(206 38)">
+            <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
+            <path d="M19 9.5S12.5 17 12.5 21.5a6.5 6.5 0 0 0 13 0C25.5 17 19 9.5 19 9.5Z" fill="#38bdf8" fill-opacity="0.25" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M16 22c1 1.5 2.4 2 4 1.8" fill="none" stroke="#0b6690" stroke-width="1.4" stroke-linecap="round" />
+          </g>
+
+          <!-- Floating Clipart Badge 3: Butter-Yellow Care Sparkle (bottom-right) -->
+          <g class="clip-float-c" transform="translate(216 122)">
+            <circle cx="15" cy="15" r="15" fill="#fff7d6" stroke="#f5d87a" stroke-width="1.4" />
+            <path d="M15 7.5l1.6 4.4 4.4 1.6-4.4 1.6L15 19.5l-1.6-4.4-4.4-1.6 4.4-1.6L15 7.5Z" fill="#eab32e" />
+          </g>
+
+          <!-- Minimalist floating dot & sparkle accents -->
+          <circle class="clip-twinkle" cx="62" cy="134" r="4.2" fill="#f6cb4d" />
+          <circle class="clip-twinkle clip-twinkle-delay" cx="195" cy="24" r="3.2" fill="#1aa3cc" />
+        </svg>
+      </div>
+
+      <span class="intro-kicker" data-i18n="introKicker">BILINGUAL HEALTH AWARENESS &amp; CARE</span>
+      <h1 id="introTitle" data-i18n="introTitle">Your calm space for <em>everyday health.</em></h1>
+      <p class="intro-lead" data-i18n="introLead">Explore trusted wellness habits, bilingual AI awareness guidance, first-aid basics and medicine reminders — all in one private space.</p>
+
+      <div class="intro-pillars">
+        <span class="intro-pillar">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+          <span data-i18n="introPillarAi">Smart AI Guide</span>
+        </span>
+        <span class="intro-pillar">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span data-i18n="introPillarFirstAid">First-Aid Basics</span>
+        </span>
+        <span class="intro-pillar">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
+          <span data-i18n="introPillarReminders">Daily Reminders</span>
+        </span>
+      </div>
+
+      <button class="intro-start-btn" id="startAppBtn" type="button">
+        <span class="start-btn-glow" aria-hidden="true"></span>
+        <span class="start-btn-text" data-i18n="introStartBtn">Start HealthSakhi</span>
+        <span class="start-btn-icon" aria-hidden="true">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </button>
+
+      <p class="intro-note">
+        <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span data-i18n="introNote">Private on this device · Awareness &amp; wellness only</span>
+      </p>
+    </div>
+  </section>
+
   <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
-  <div class="app-shell">
+  <div class="app-shell app-locked" id="appShell" aria-hidden="true">
     <aside class="sidebar" id="sidebar" aria-label="Sidebar">
       <div class="sidebar-top-row">
         <a class="brand" href="#overview" data-go="overview" aria-label="HealthSakhi AI home">
