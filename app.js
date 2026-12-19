@@ -4,11 +4,10 @@
   const STORAGE_KEY = 'healthsakhi.reminders.v1';
   const LANG_KEY = 'healthsakhi.language.v1';
   const HABITS_KEY = 'healthsakhi.habits.v1';
-  const HYDRATION_KEY = 'healthsakhi.hydration.v1';
   const CHAT_KEY = 'healthsakhi.chat.v1';
+  const NEARBY_CACHE_KEY = 'healthsakhi.nearby_hospitals.v1';
 
   let currentLanguage = localStorage.getItem(LANG_KEY) || 'en';
-  let dailyTipIdx = 0;
   let toastTimer = null;
   let recognition = null;
   let activeTopicModalKey = null;
@@ -23,6 +22,12 @@
   let breathingStepIdx = 0;
   let breathingSecLeft = 4;
 
+  // Topic Explainer Player state
+  let explainerSceneIdx = 0;
+  let explainerPlaying = true;
+  let explainerTimer = null;
+  let explainerSpeaking = false;
+
   // SVG icon templates (zero emojis)
   const SVG = {
     bot: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>',
@@ -36,7 +41,12 @@
     phone: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     arrowRight: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     play: '<polygon points="6 4 20 12 6 20 6 4"/>',
-    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+    playSmall: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    pauseSmall: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+    pin: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    directions: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
+    map: '<svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>'
   };
 
   const translations = {
@@ -281,19 +291,239 @@
       overviewQuickPlaceholder: 'Ask a quick health question — e.g. hydration, fever care, better sleep…',
       overviewQuickBtn: 'Ask AI',
       popularTopics: 'POPULAR:',
-      greetingMorning: 'Good morning',
-      greetingAfternoon: 'Good afternoon',
-      greetingEvening: 'Good evening',
-      hydrationKicker: 'DAILY HYDRATION',
-      hydrationTitle: 'Water check-in',
-      hydrationStartHint: 'Tap + to log each glass of water you drink today.',
-      hydrationProgressHint: 'Keep sipping steadily through the day.',
-      hydrationDoneHint: 'Daily hydration goal reached — great care!',
-      hydrationGoalToast: '8 glasses logged! Great job staying hydrated today.',
-      addGlassBtn: 'Add 1 glass',
-      tipKicker: "TODAY'S GENTLE TIP",
-      nextTipBtn: 'Next tip',
-      tipAskAi: 'Ask HealthSakhi more'
+      navReception: 'Reception Backend',
+      navNotifier: 'Phone & WhatsApp Notifier',
+      navPatientDesk: 'Care Desk & Nurse',
+      backendBtnLabel: 'Backend',
+      switchLoginBtn: 'Switch Login',
+      authTabPatient: 'Patient Login',
+      authTabAdmin: 'Administrative Login',
+      patientLoginHeading: 'Patient Care Portal',
+      patientLoginSub: 'Book doctor appointments, call nurse, raise inquiries & view alerts.',
+      patientIdPhoneLabel: 'Patient ID or Phone Number',
+      patientPinLabel: 'Access PIN',
+      patientSignInBtn: 'Enter Patient Portal',
+      quickDemoLabel: 'Quick demo:',
+      newPatientRegister: 'New Patient? Register',
+      registerPatientHeading: 'New Patient Registration',
+      registerPatientSub: 'Creates your patient profile & signs you in immediately.',
+      fullNameLabel: 'Full Name',
+      ageLabel: 'Age',
+      phoneLabel: 'Phone Number',
+      whatsappLabel: 'WhatsApp Number',
+      createPinLabel: 'Create PIN',
+      illsReasonLabel: 'Health Concern / Symptoms',
+      backToLogin: 'Back',
+      registerAndEnterBtn: 'Register & Enter',
+      adminLoginHeading: 'Reception & Hospital Administration',
+      adminLoginSub: 'Manage patient records, illnesses, beds/rooms, doctor appointments & 1-click Phone/WhatsApp alerts.',
+      staffUserLabel: 'Staff Username',
+      staffPassLabel: 'Password / Access PIN',
+      adminSignInBtn: 'Enter Receptionist Backend',
+      demoCredentialsLabel: 'Demo access:',
+      callNurseBtn: 'Call Nurse Now',
+      bookAppointmentBtn: 'Book Doctor Appointment',
+      raiseInquiryBtn: 'Raise Inquiry',
+      callDeskDirect: 'Call Desk (+91-82995-29290)',
+      adminQuickAddPatient: 'Record Patient & Ills',
+      adminQuickBeds: 'Bed & Room Matrix',
+      adminQuickApts: 'Doctor Appointments',
+      adminQuickNotify: '1-Click Phone & WhatsApp Notifier',
+      introStatRoleVal: '2 Portals',
+      introStatRoleLabel: 'Patient & Admin',
+      introStatNotifyVal: '1-Click',
+      introStatNotifyLabel: 'Phone & WhatsApp',
+      recEyebrow: 'RECEPTIONIST & WARD BACKEND',
+      recTitle: 'Patient, Bed & <em>Appointment Desk.</em>',
+      recLead: 'Record patient details, illnesses, bed & room allocation, manage doctor appointments, and handle live patient inquiries and nurse calls.',
+      openNotifierHub: 'Notifier Hub',
+      recTabPatients: 'Patients & Illnesses',
+      recTabBeds: 'Beds & Rooms',
+      recTabAppointments: 'Doctor Appointments',
+      recTabQueue: 'Inquiries & Nurse Calls',
+      patientRecordKicker: 'PATIENT RECORD',
+      addPatientHeading: 'Register / Update Patient',
+      newEntryBtn: 'New',
+      ageGenderLabel: 'Age',
+      genderLabel: 'Gender',
+      bloodGroupLabel: 'Blood Group',
+      portalPinLabel: 'Patient Login PIN',
+      admissionStatusLabel: 'Care Type',
+      illsDiagnosisLabel: 'Illness / Chief Complaint',
+      clinicalNotesLabel: 'Doctor / Ward Notes',
+      medicinesScheduleLabel: 'Medicine Schedule / Allergies',
+      assignedDoctorLabel: 'Assigned Doctor',
+      assignBedRoomLabel: 'Assign Bed / Room',
+      savePatientBtn: 'Save Patient Record',
+      addBedBtn: '+ Add Bed',
+      scheduleAppointmentKicker: 'SCHEDULE APPOINTMENT',
+      bookAptAdminHeading: 'Book Doctor Appointment',
+      selectPatientLabel: 'Select Patient',
+      selectDoctorLabel: 'Select Doctor',
+      dateLabel: 'Date',
+      timeLabel: 'Time',
+      reasonLabel: 'Visit Reason / Checkup Type',
+      createAppointmentBtn: 'Confirm & Schedule',
+      doctorsOnDutyKicker: 'DOCTORS ON DUTY',
+      nurseCallQueueKicker: 'WARD ASSISTANCE',
+      nurseCallQueueTitle: 'Live Nurse Call Requests',
+      inquiryQueueKicker: 'PATIENT QUERIES',
+      inquiryQueueTitle: 'Patient Inquiries & Replies',
+      notifierEyebrow: 'ONE-CLICK PHONE & WHATSAPP DISPATCH',
+      notifierTitle: 'Instant <em>Patient Notifier.</em>',
+      notifierLead: 'Select a patient and notification type, or click 1-click Notify buttons below to reach patients on Phone & WhatsApp.',
+      composeAlertKicker: 'SEND INSTANT ALERT',
+      composeAlertTitle: 'Phone & WhatsApp Notifier',
+      channelLabel: 'Delivery Channels',
+      alertTitleLabel: 'Alert Subject',
+      alertMessageLabel: 'Message (editable)',
+      voiceCallOption: 'Also place automated Voice Call readout (when Twilio/Exotel backend is active)',
+      notifyNowBtn: 'Notify Now (Phone & WhatsApp)',
+      bridgeCallPatientBtn: 'Call via Desk Bridge',
+      oneClickMatrixKicker: 'INSTANT 1-CLICK TRIGGERS',
+      oneClickMatrixTitle: 'Just Click to Notify Patients',
+      notifyLogKicker: 'DISPATCH HISTORY',
+      notifyLogTitle: 'Notification Log',
+      patientDeskEyebrow: 'PATIENT CARE & WARD DESK',
+      patientDeskTitle: 'Appointments, Nurse Call & <em>Inquiries.</em>',
+      patientDeskLead: 'View your room & care plan, call a nurse to your bedside, book a doctor appointment, or send an inquiry directly to reception.',
+      callNurseKicker: 'BEDSIDE & WARD HELP',
+      callNurseHeading: 'Call Nurse',
+      callWardDesk: 'Call Desk',
+      nurseNoteLabel: 'Optional note for nurse',
+      sendNurseReqBtn: 'Request',
+      myNurseRequests: 'Recent Nurse Calls',
+      takeAptKicker: 'CONSULTATION',
+      takeAptHeading: 'Take Doctor Appointment',
+      chooseDoctorLabel: 'Choose Doctor & Department',
+      preferredDateLabel: 'Preferred Date',
+      preferredTimeLabel: 'Preferred Time',
+      symptomsReasonLabel: 'Symptoms / Reason for Visit',
+      requestAppointmentBtn: 'Request Appointment',
+      myAppointmentsHeading: 'My Appointments',
+      raiseInquiryKicker: 'HELP DESK',
+      raiseInquiryHeading: 'Raise an Inquiry',
+      inquiryCategoryLabel: 'Category',
+      inquirySubjectLabel: 'Subject',
+      inquiryMessageLabel: 'Message to Reception',
+      submitInquiryBtn: 'Submit Inquiry',
+      myInquiriesHeading: 'My Inquiries & Replies',
+      patientAlertsKicker: 'PHONE & WHATSAPP ALERTS',
+      patientAlertsHeading: 'Notifications Sent to You',
+      quickNotifyKicker: '1-CLICK PATIENT NOTIFIER',
+      cancelBtn: 'Cancel',
+      sendNotifyNowBtn: 'Click to Notify Now',
+      backendModalKicker: 'SERVER & TELEPHONY CONNECTOR',
+      backendModalHeading: 'Receptionist Backend & Calling Bridge',
+      backendModalIntro: 'Works immediately offline with browser storage + WhatsApp/Phone links, or connect <code>server/reception-backend.mjs</code> for shared multi-device database &amp; automated Twilio/Exotel Voice, SMS &amp; WhatsApp API.',
+      backendModeLabel: 'Storage & Dispatch Mode',
+      backendUrlLabel: 'Backend Server URL',
+      deskPhoneLabel: 'Reception Desk Phone Number',
+      introGuidePatientTitle: 'Patient Portal',
+      introGuidePatientDesc: 'Call nurse to bedside, book doctor appointments, raise inquiries & track alerts.',
+      introGuideAdminTitle: 'Administrative Reception',
+      introGuideAdminDesc: 'Record patients & illnesses, assign beds/rooms & send 1-click Phone + WhatsApp alerts.',
+      wfStep1: 'Record Patient & Illness',
+      wfStep2: 'Assign Bed & Doctor',
+      wfStep3: '1-Click Notify (Phone & WhatsApp)',
+      nfStep1: 'Pick Patient',
+      nfStep2: 'Choose Medicine / Checkup / Appointment / Discharge',
+      nfStep3: 'Click Notify (Phone + WhatsApp)',
+      morePatientDetailsToggle: 'More details (WhatsApp, PIN, Medicines, Notes)',
+      addBedToggle: '+ Add New Bed / Room',
+      deskTabNurse: 'Call Nurse',
+      deskTabAppointment: 'Doctor Appointment',
+      deskTabInquiry: 'Raise Inquiry',
+      deskTabAlerts: 'My Alerts',
+      triageCardTitle: 'Urgent Red-Flag Alert — Seek Immediate Care',
+      triageCardSub: 'Do not wait for chat guidance if someone has chest pain, trouble breathing, heavy bleeding, or is unresponsive.',
+      triageCall112: 'Call 112',
+      triageCallManas: 'Tele-MANAS 14416',
+      offlineFailoverLabel: 'Offline Engine Active',
+      fillSamplePatient: 'Fill Sample Patient',
+      fillAdminDemo: 'Fill Admin Demo',
+      fillReceptionDemo: 'Fill Reception Demo',
+      alertsBellLabel: 'Alerts',
+      inAppAlertsTitle: 'In-App Notifications',
+      markAllReadBtn: 'Mark all read',
+      openAllAlertsBtn: 'Open Full Alerts Tab',
+      seedDemoWardBtn: 'Load Sample Hospital Data',
+      resetDemoWardBtn: 'Reset',
+      livePreviewKicker: 'LIVE BILINGUAL PHONE PREVIEW',
+      livePreviewTitle: 'WhatsApp &amp; SMS Preview',
+      explainerPlay: 'Play',
+      explainerPause: 'Pause',
+      explainerStopVoice: 'Stop',
+      explainerSceneWord: 'Scene',
+      introEmergencyBtn: 'Emergency & Hospitals',
+      adminQuickAlexa: 'Ask Alexa (Patients)',
+      alexaSetupBtnLabel: 'Alexa Echo Setup',
+      alexaDeskKicker: 'Alexa Voice Desk',
+      alexaDeskTitle: 'Ask Alexa how many patients you have right now',
+      alexaSpeakBtn: 'Speak to Alexa',
+      alexaWakeBtn: 'Say "Alexa" Wake Mode',
+      alexaConnectEchoBtn: 'Connect Real Echo',
+      alexaAskSubmitBtn: 'Ask Alexa',
+      alexaReplayVoice: 'Speak Reply',
+      alexaModalKicker: 'Amazon Alexa Custom Skill',
+      alexaModalHeading: 'Connect Your Echo or Alexa App',
+      alexaModalIntro: 'This browser panel already responds to voice and "Alexa" wake-word queries locally or via your backend. To link a physical Echo speaker, expose your Node server over HTTPS and import the ready JSON models.',
+      triageNearbyHospitals: 'Nearby Hospitals',
+      nearbyHospitalsKicker: 'NEAREST CARE FACILITIES',
+      nearbyHospitalsTitle: 'Nearby Hospitals &amp; Emergency Care',
+      nearbyHospitalsLead: 'Allow location access or search your city/area to see hospitals near you with distance, phone numbers, and directions.',
+      call108Ambulance: '108 Ambulance',
+      openGoogleMaps: 'Open Maps',
+      useMyLocationBtn: 'Use My Location',
+      hospitalSearchPlaceholder: 'City, area or PIN code (e.g. Lucknow, 226001)…',
+      searchLocationBtn: 'Search',
+      radiusLabel: 'Radius',
+      hospitalFilterAll: 'All Facilities',
+      hospitalFilterHospitals: 'Hospitals',
+      hospitalFilterEmergency: '24x7 / Emergency',
+      hospitalFilterClinics: 'Clinics',
+      showMapBtn: 'Show Map',
+      hideMapBtn: 'Hide Map',
+      openDirectionsBtn: 'Directions',
+      liveMapTitle: 'Live Hospital Map',
+      liveTrackBtn: 'Live Track',
+      liveTrackActive: 'Tracking Live',
+      fitMapBtn: 'Fit All',
+      legendYou: 'You',
+      legendEmergency: 'Emergency',
+      legendHospital: 'Hospital',
+      legendClinic: 'Clinic',
+      mapWaitingHint: 'Tap "Use My Location" or search your city to pin nearby hospitals on this live map.',
+      youAreHere: 'Your Live Location',
+      liveTrackingOn: 'Live GPS tracking started — map updates as you move.',
+      liveTrackingOff: 'Live GPS tracking paused.',
+      nearLocationPrefix: 'Showing care facilities near',
+      locatingGps: 'Detecting your current location…',
+      searchingArea: 'Searching nearby hospitals in this area…',
+      nearbyLoadedCount: 'found within',
+      nearbyAutoExpanded: 'Expanded search radius automatically to find nearest hospitals.',
+      nearbyOfflineCache: 'Showing last saved hospital results (offline fallback).',
+      nearbyGeoDenied: 'Location permission is off — enter your city, area or PIN code above, or open Google Maps.',
+      nearbyGeoUnsupported: 'Location detection is unavailable here — please search your city or PIN code.',
+      nearbyGeoUnavailable: 'Could not auto-detect GPS location — enter your city, area or PIN code above.',
+      nearbyPlaceNotFound: 'Could not find that city or PIN code. Try a nearby landmark or district name.',
+      nearbyLookupError: 'Could not load live map results right now. Call 112 / 108 or open Google Maps directly.',
+      nearbyPromptTitle: 'Find hospitals near you right away',
+      nearbyPromptText: 'Tap "Use My Location" or enter your city / PIN code above to list nearby hospitals with distance, phone numbers, and directions.',
+      nearbyNoMatchFilter: 'No facilities match this filter in the current radius.',
+      expandRadiusBtn: 'Expand to 20 km',
+      hospitalBadgeHospital: 'Hospital',
+      hospitalBadgeEmergency: 'Emergency',
+      hospitalBadgeClinic: 'Clinic',
+      hospitalBadgeGovt: 'Govt',
+      hospitalBadge24x7: '24x7',
+      hospitalCallBtn: 'Call',
+      hospitalDirectionsBtn: 'Directions',
+      hospitalMapBtn: 'Map',
+      hospitalAddressFallback: 'Exact pin available on map',
+      hospitalEnterQuery: 'Please enter a city, area, or PIN code.',
+      kmUnit: 'km',
+      mUnit: 'm'
     },
     hi: {
       brandSubtitle: 'AI · स्वास्थ्य साथी',
@@ -536,19 +766,239 @@
       overviewQuickPlaceholder: 'स्वास्थ्य सवाल पूछें — जैसे हाइड्रेशन, बुखार देखभाल, अच्छी नींद…',
       overviewQuickBtn: 'AI से पूछें',
       popularTopics: 'लोकप्रिय:',
-      greetingMorning: 'शुभ प्रभात',
-      greetingAfternoon: 'नमस्कार',
-      greetingEvening: 'शुभ संध्या',
-      hydrationKicker: 'दैनिक हाइड्रेशन',
-      hydrationTitle: 'पानी चेक-इन',
-      hydrationStartHint: 'आज पिए हर गिलास को जोड़ने के लिए + दबाएँ।',
-      hydrationProgressHint: 'दिन भर थोड़ा-थोड़ा पानी पीते रहें।',
-      hydrationDoneHint: 'आज का पानी लक्ष्य पूरा हुआ — बहुत बढ़िया!',
-      hydrationGoalToast: '8 गिलास पूरे! आज अच्छी तरह हाइड्रेटेड रहने के लिए शाबाश।',
-      addGlassBtn: '1 गिलास जोड़ें',
-      tipKicker: 'आज का सरल सुझाव',
-      nextTipBtn: 'अगला सुझाव',
-      tipAskAi: 'HealthSakhi से और पूछें'
+      navReception: 'रिसेप्शन बैकएंड',
+      navNotifier: 'फोन और व्हाट्सएप नोटिफ़ायर',
+      navPatientDesk: 'देखभाल डेस्क और नर्स',
+      backendBtnLabel: 'बैकएंड',
+      switchLoginBtn: 'लॉगिन बदलें',
+      authTabPatient: 'मरीज़ लॉगिन',
+      authTabAdmin: 'प्रशासनिक लॉगिन',
+      patientLoginHeading: 'मरीज़ देखभाल पोर्टल',
+      patientLoginSub: 'डॉक्टर अपॉइंटमेंट बुक करें, नर्स को बुलाएँ, पूछताछ भेजें और अलर्ट देखें।',
+      patientIdPhoneLabel: 'मरीज़ आईडी या फोन नंबर',
+      patientPinLabel: 'एक्सेस पिन',
+      patientSignInBtn: 'मरीज़ पोर्टल खोलें',
+      quickDemoLabel: 'त्वरित डेमो:',
+      newPatientRegister: 'नया मरीज़? रजिस्टर करें',
+      registerPatientHeading: 'नया मरीज़ पंजीकरण',
+      registerPatientSub: 'आपकी प्रोफ़ाइल बनाकर तुरंत पोर्टल में प्रवेश देता है।',
+      fullNameLabel: 'पूरा नाम',
+      ageLabel: 'उम्र',
+      phoneLabel: 'फोन नंबर',
+      whatsappLabel: 'व्हाट्सएप नंबर',
+      createPinLabel: 'पिन बनाएँ',
+      illsReasonLabel: 'स्वास्थ्य समस्या / लक्षण',
+      backToLogin: 'वापस',
+      registerAndEnterBtn: 'रजिस्टर करें और प्रवेश करें',
+      adminLoginHeading: 'रिसेप्शन और अस्पताल प्रशासन',
+      adminLoginSub: 'मरीज़ रिकॉर्ड, बीमारी, बेड/रूम, डॉक्टर अपॉइंटमेंट और 1-क्लिक फोन/व्हाट्सएप अलर्ट प्रबंधित करें।',
+      staffUserLabel: 'स्टाफ यूज़रनेम',
+      staffPassLabel: 'पासवर्ड / एक्सेस पिन',
+      adminSignInBtn: 'रिसेप्शन बैकएंड खोलें',
+      demoCredentialsLabel: 'डेमो लॉगिन:',
+      callNurseBtn: 'अभी नर्स को बुलाएँ',
+      bookAppointmentBtn: 'डॉक्टर अपॉइंटमेंट बुक करें',
+      raiseInquiryBtn: 'पूछताछ दर्ज करें',
+      callDeskDirect: 'डेस्क कॉल (+91-82995-29290)',
+      adminQuickAddPatient: 'मरीज़ और बीमारी दर्ज करें',
+      adminQuickBeds: 'बेड और रूम मैट्रिक्स',
+      adminQuickApts: 'डॉक्टर अपॉइंटमेंट',
+      adminQuickNotify: '1-क्लिक फोन व व्हाट्सएप अलर्ट',
+      introStatRoleVal: '2 पोर्टल',
+      introStatRoleLabel: 'मरीज़ व प्रशासन',
+      introStatNotifyVal: '1-क्लिक',
+      introStatNotifyLabel: 'फोन व व्हाट्सएप',
+      recEyebrow: 'रिसेप्शन और वार्ड बैकएंड',
+      recTitle: 'मरीज़, बेड और <em>अपॉइंटमेंट डेस्क।</em>',
+      recLead: 'मरीज़ का विवरण, बीमारी, बेड व रूम आवंटन दर्ज करें, डॉक्टर अपॉइंटमेंट प्रबंधित करें और पूछताछ व नर्स कॉल संभालें।',
+      openNotifierHub: 'नोटिफ़ायर हब',
+      recTabPatients: 'मरीज़ और बीमारी',
+      recTabBeds: 'बेड और रूम',
+      recTabAppointments: 'डॉक्टर अपॉइंटमेंट',
+      recTabQueue: 'पूछताछ और नर्स कॉल',
+      patientRecordKicker: 'मरीज़ रिकॉर्ड',
+      addPatientHeading: 'मरीज़ दर्ज / अपडेट करें',
+      newEntryBtn: 'नया',
+      ageGenderLabel: 'उम्र',
+      genderLabel: 'लिंग',
+      bloodGroupLabel: 'ब्लड ग्रुप',
+      portalPinLabel: 'मरीज़ लॉगिन पिन',
+      admissionStatusLabel: 'देखभाल प्रकार',
+      illsDiagnosisLabel: 'बीमारी / मुख्य समस्या',
+      clinicalNotesLabel: 'डॉक्टर / वार्ड नोट्स',
+      medicinesScheduleLabel: 'दवा शेड्यूल / एलर्जी',
+      assignedDoctorLabel: 'नियुक्त डॉक्टर',
+      assignBedRoomLabel: 'बेड / रूम आवंटित करें',
+      savePatientBtn: 'मरीज़ रिकॉर्ड सेव करें',
+      addBedBtn: '+ बेड जोड़ें',
+      scheduleAppointmentKicker: 'अपॉइंटमेंट शेड्यूल',
+      bookAptAdminHeading: 'डॉक्टर अपॉइंटमेंट बुक करें',
+      selectPatientLabel: 'मरीज़ चुनें',
+      selectDoctorLabel: 'डॉक्टर चुनें',
+      dateLabel: 'तारीख',
+      timeLabel: 'समय',
+      reasonLabel: 'जांच / परामर्श का कारण',
+      createAppointmentBtn: 'पुष्टि करें व शेड्यूल करें',
+      doctorsOnDutyKicker: 'ड्यूटी पर डॉक्टर',
+      nurseCallQueueKicker: 'वार्ड सहायता',
+      nurseCallQueueTitle: 'लाइव नर्स कॉल अनुरोध',
+      inquiryQueueKicker: 'मरीज़ पूछताछ',
+      inquiryQueueTitle: 'मरीज़ की पूछताछ और जवाब',
+      notifierEyebrow: '1-क्लिक फोन और व्हाट्सएप डिस्पैच',
+      notifierTitle: 'तत्काल <em>मरीज़ नोटिफ़ायर।</em>',
+      notifierLead: 'मरीज़ और सूचना का प्रकार चुनें, या नीचे 1-क्लिक नोटिफ़ाई बटन दबाकर फोन और व्हाट्सएप पर संदेश भेजें।',
+      composeAlertKicker: 'तत्काल अलर्ट भेजें',
+      composeAlertTitle: 'फोन और व्हाट्सएप नोटिफ़ायर',
+      channelLabel: 'भेजने का माध्यम',
+      alertTitleLabel: 'सूचना का विषय',
+      alertMessageLabel: 'संदेश (संपादन योग्य)',
+      voiceCallOption: 'स्वचालित वॉइस कॉल भी करें (जब Twilio/Exotel सर्वर सक्रिय हो)',
+      notifyNowBtn: 'अभी सूचित करें (फोन व व्हाट्सएप)',
+      bridgeCallPatientBtn: 'डेस्क ब्रिज से कॉल करें',
+      oneClickMatrixKicker: 'त्वरित 1-क्लिक ट्रिगर',
+      oneClickMatrixTitle: 'मरीज़ों को 1 क्लिक में सूचित करें',
+      notifyLogKicker: 'भेजे गए अलर्ट',
+      notifyLogTitle: 'नोटिफिकेशन लॉग',
+      patientDeskEyebrow: 'मरीज़ देखभाल और वार्ड डेस्क',
+      patientDeskTitle: 'अपॉइंटमेंट, नर्स कॉल और <em>पूछताछ।</em>',
+      patientDeskLead: 'अपना रूम और देखभाल योजना देखें, बेड पर नर्स को बुलाएँ, डॉक्टर अपॉइंटमेंट लें या रिसेप्शन को पूछताछ भेजें।',
+      callNurseKicker: 'बेडसाइड व वार्ड सहायता',
+      callNurseHeading: 'नर्स को बुलाएँ',
+      callWardDesk: 'डेस्क कॉल',
+      nurseNoteLabel: 'नर्स के लिए संदेश (वैकल्पिक)',
+      sendNurseReqBtn: 'अनुरोध भेजें',
+      myNurseRequests: 'हाल की नर्स कॉल',
+      takeAptKicker: 'परामर्श',
+      takeAptHeading: 'डॉक्टर अपॉइंटमेंट लें',
+      chooseDoctorLabel: 'डॉक्टर और विभाग चुनें',
+      preferredDateLabel: 'पसंदीदा तारीख',
+      preferredTimeLabel: 'पसंदीदा समय',
+      symptomsReasonLabel: 'लक्षण / कारण',
+      requestAppointmentBtn: 'अपॉइंटमेंट अनुरोध भेजें',
+      myAppointmentsHeading: 'मेरे अपॉइंटमेंट',
+      raiseInquiryKicker: 'सहायता डेस्क',
+      raiseInquiryHeading: 'पूछताछ दर्ज करें',
+      inquiryCategoryLabel: 'श्रेणी',
+      inquirySubjectLabel: 'विषय',
+      inquiryMessageLabel: 'रिसेप्शन के लिए संदेश',
+      submitInquiryBtn: 'पूछताछ भेजें',
+      myInquiriesHeading: 'मेरी पूछताछ और जवाब',
+      patientAlertsKicker: 'फोन व व्हाट्सएप अलर्ट',
+      patientAlertsHeading: 'आपको भेजी गई सूचनाएँ',
+      quickNotifyKicker: '1-क्लिक मरीज़ नोटिफ़ायर',
+      cancelBtn: 'रद्द करें',
+      sendNotifyNowBtn: 'अभी सूचित करें',
+      backendModalKicker: 'सर्वर और टेलीफोनी कनेक्टर',
+      backendModalHeading: 'रिसेप्शन बैकएंड और कॉलिंग ब्रिज',
+      backendModalIntro: 'ब्राउज़र स्टोरेज व WhatsApp/Phone लिंक के साथ तुरंत ऑफ़लाइन काम करता है, या साझा डेटाबेस व लाइव Twilio/Exotel API के लिए <code>server/reception-backend.mjs</code> चलाएँ।',
+      backendModeLabel: 'स्टोरेज और डिस्पैच मोड',
+      backendUrlLabel: 'बैकएंड सर्वर URL',
+      deskPhoneLabel: 'रिसेप्शन डेस्क फोन नंबर',
+      introGuidePatientTitle: 'मरीज़ पोर्टल',
+      introGuidePatientDesc: 'बेड पर नर्स बुलाएँ, डॉक्टर अपॉइंटमेंट लें, पूछताछ भेजें व अलर्ट देखें।',
+      introGuideAdminTitle: 'प्रशासनिक रिसेप्शन',
+      introGuideAdminDesc: 'मरीज़ व बीमारी दर्ज करें, बेड/रूम दें और 1-क्लिक फोन/व्हाट्सएप सूचना भेजें।',
+      wfStep1: 'मरीज़ व बीमारी दर्ज करें',
+      wfStep2: 'बेड व डॉक्टर चुनें',
+      wfStep3: '1-क्लिक फोन व व्हाट्सएप अलर्ट',
+      nfStep1: 'मरीज़ चुनें',
+      nfStep2: 'दवा / चेकअप / अपॉइंटमेंट / डिस्चार्ज चुनें',
+      nfStep3: 'नोटिफ़ाई क्लिक करें',
+      morePatientDetailsToggle: 'अतिरिक्त विवरण (व्हाट्सएप, पिन, दवा, नोट्स)',
+      addBedToggle: '+ नया बेड / रूम जोड़ें',
+      deskTabNurse: 'नर्स को बुलाएँ',
+      deskTabAppointment: 'डॉक्टर अपॉइंटमेंट',
+      deskTabInquiry: 'पूछताछ दर्ज करें',
+      deskTabAlerts: 'मेरे अलर्ट',
+      triageCardTitle: 'आपातकालीन चेतावनी — तुरंत चिकित्सा सहायता लें',
+      triageCardSub: 'सीने में दर्द, साँस लेने में कठिनाई, भारी रक्तस्राव या बेहोशी होने पर चैट का इंतज़ार न करें।',
+      triageCall112: '112 पर कॉल करें',
+      triageCallManas: 'टेली-मानस 14416',
+      offlineFailoverLabel: 'ऑफ़लाइन इंजन सक्रिय',
+      fillSamplePatient: 'नमूना मरीज़ भरें',
+      fillAdminDemo: 'एडमिन डेमो भरें',
+      fillReceptionDemo: 'रिसेप्शन डेमो भरें',
+      alertsBellLabel: 'अलर्ट',
+      inAppAlertsTitle: 'इन-ऐप सूचनाएँ',
+      markAllReadBtn: 'सभी पढ़ा हुआ चिह्नित करें',
+      openAllAlertsBtn: 'सभी अलर्ट खोलें',
+      seedDemoWardBtn: 'नमूना अस्पताल डेटा लोड करें',
+      resetDemoWardBtn: 'रीसेट',
+      livePreviewKicker: 'लाइव द्विभाषी फोन प्रीव्यू',
+      livePreviewTitle: 'व्हाट्सएप और SMS प्रीव्यू',
+      explainerPlay: 'चलाएँ',
+      explainerPause: 'रोकें',
+      explainerStopVoice: 'रोकें',
+      explainerSceneWord: 'दृश्य',
+      introEmergencyBtn: 'आपातकाल व नजदीकी अस्पताल',
+      triageNearbyHospitals: 'नजदीकी अस्पताल',
+      nearbyHospitalsKicker: 'नज़दीकी चिकित्सा केंद्र',
+      nearbyHospitalsTitle: 'नजदीकी अस्पताल और आपातकालीन देखभाल',
+      nearbyHospitalsLead: 'अपने पास के अस्पताल, दूरी, फोन नंबर और दिशा देखने के लिए लोकेशन अनुमति दें या अपना शहर/पिनकोड खोजें।',
+      call108Ambulance: '108 एम्बुलेंस',
+      openGoogleMaps: 'मैप्स खोलें',
+      useMyLocationBtn: 'मेरी लोकेशन चुनें',
+      hospitalSearchPlaceholder: 'शहर, क्षेत्र या पिनकोड लिखें (जैसे Lucknow, 226001)…',
+      searchLocationBtn: 'खोजें',
+      radiusLabel: 'दायरा',
+      hospitalFilterAll: 'सभी केंद्र',
+      hospitalFilterHospitals: 'अस्पताल',
+      hospitalFilterEmergency: '24x7 / आपातकालीन',
+      hospitalFilterClinics: 'क्लिनिक',
+      showMapBtn: 'मैप देखें',
+      hideMapBtn: 'मैप छुपाएँ',
+      openDirectionsBtn: 'दिशा देखें',
+      liveMapTitle: 'लाइव अस्पताल मैप',
+      liveTrackBtn: 'लाइव ट्रैक',
+      liveTrackActive: 'लाइव ट्रैकिंग चालू',
+      fitMapBtn: 'सभी पिन देखें',
+      legendYou: 'आप',
+      legendEmergency: 'आपातकालीन',
+      legendHospital: 'अस्पताल',
+      legendClinic: 'क्लिनिक',
+      mapWaitingHint: 'इस लाइव मैप पर नजदीकी अस्पताल देखने के लिए "मेरी लोकेशन चुनें" दबाएँ या शहर खोजें।',
+      youAreHere: 'आपकी लाइव लोकेशन',
+      liveTrackingOn: 'लाइव GPS ट्रैकिंग चालू हो गई — चलने पर मैप अपने-आप अपडेट होगा।',
+      liveTrackingOff: 'लाइव GPS ट्रैकिंग रोक दी गई।',
+      nearLocationPrefix: 'यहाँ के नज़दीकी चिकित्सा केंद्र:',
+      locatingGps: 'आपकी वर्तमान लोकेशन पता लगाई जा रही है…',
+      searchingArea: 'इस क्षेत्र में नज़दीकी अस्पताल खोजे जा रहे हैं…',
+      nearbyLoadedCount: 'केंद्र मिले, दायरा:',
+      nearbyAutoExpanded: 'नजदीकी अस्पताल खोजने के लिए दायरा स्वतः बढ़ाया गया।',
+      adminQuickAlexa: 'एलेक्सा से पूछें (मरीज़)',
+      alexaSetupBtnLabel: 'एलेक्सा इको सेटअप',
+      alexaDeskKicker: 'एलेक्सा वॉइस डेस्क',
+      alexaDeskTitle: 'एलेक्सा से पूछें अभी मेरे पास कितने पेशेंट हैं',
+      alexaSpeakBtn: 'एलेक्सा से बोलें',
+      alexaWakeBtn: '"Alexa" वेक मोड',
+      alexaConnectEchoBtn: 'असली इको जोड़ें',
+      alexaAskSubmitBtn: 'पूछें',
+      alexaReplayVoice: 'जवाब सुनें',
+      alexaModalKicker: 'अमेज़न एलेक्सा कस्टम स्किल',
+      alexaModalHeading: 'अपना इको या एलेक्सा ऐप जोड़ें',
+      alexaModalIntro: 'यह ब्राउज़र पैनल पहले से ही आपकी आवाज़ और "Alexa" वेक वर्ड पर काम करता है। अपने फिज़िकल इको स्पीकर को जोड़ने के लिए Node सर्वर को HTTPS पर चलाएं और तैयार JSON मॉडल इम्पोर्ट करें।',
+      nearbyOfflineCache: 'ऑफ़लाइन उपयोग के लिए अंतिम सेव किए गए परिणाम दिख रहे हैं।',
+      nearbyGeoDenied: 'लोकेशन की अनुमति बंद है — ऊपर अपना शहर/पिनकोड खोजें या सीधे गूगल मैप्स खोलें।',
+      nearbyGeoUnsupported: 'इस ब्राउज़र में लोकेशन उपलब्ध नहीं है — कृपया शहर या पिनकोड से खोजें।',
+      nearbyGeoUnavailable: 'GPS लोकेशन स्वतः नहीं मिल सकी — कृपया ऊपर अपना शहर, क्षेत्र या पिनकोड लिखें।',
+      nearbyPlaceNotFound: 'यह शहर या पिनकोड नहीं मिला। कृपया नज़दीकी मुख्य स्थान या ज़िले का नाम लिखें।',
+      nearbyLookupError: 'अभी लाइव अस्पताल सूची लोड नहीं हो सकी। आप 112 / 108 कॉल कर सकते हैं या गूगल मैप्स खोल सकते हैं।',
+      nearbyPromptTitle: 'तुरंत अपने पास के अस्पताल खोजें',
+      nearbyPromptText: 'दूरी, फोन नंबर और दिशा देखने के लिए "मेरी लोकेशन चुनें" दबाएँ या ऊपर शहर / पिनकोड डालें।',
+      nearbyNoMatchFilter: 'इस दायरे में चुने हुए फ़िल्टर के अनुसार कोई केंद्र नहीं मिला।',
+      expandRadiusBtn: '20 किमी तक खोजें',
+      hospitalBadgeHospital: 'अस्पताल',
+      hospitalBadgeEmergency: 'आपातकालीन',
+      hospitalBadgeClinic: 'क्लिनिक',
+      hospitalBadgeGovt: 'सरकारी',
+      hospitalBadge24x7: '24x7',
+      hospitalCallBtn: 'कॉल करें',
+      hospitalDirectionsBtn: 'रास्ता',
+      hospitalMapBtn: 'मैप',
+      hospitalAddressFallback: 'मैप पर स्थान उपलब्ध',
+      hospitalEnterQuery: 'कृपया शहर, क्षेत्र या पिनकोड दर्ज करें।',
+      kmUnit: 'किमी',
+      mUnit: 'मी'
     }
   };
 
@@ -600,6 +1050,147 @@
         en: '<p>Choose safe movement that fits your abilities and routine:</p><ul><li>Walking, gentle stretching, cycling or household activity.</li><li>Start at a comfortable level and build gradually.</li><li>Take breaks and listen to your body.</li></ul><p>Stop and seek medical advice for concerning symptoms such as chest pain, faintness or unusual breathlessness.</p>',
         hi: '<p>अपनी क्षमता और दिनचर्या के अनुकूल सुरक्षित गतिविधि चुनें:</p><ul><li>पैदल चलना, हल्की स्ट्रेचिंग, साइकिल या घर के काम।</li><li>आरामदायक स्तर से शुरुआत करें और धीरे-धीरे बढ़ाएँ।</li><li>बीच में आराम करें और शरीर के संकेतों पर ध्यान दें।</li></ul><p>सीने में दर्द, बेहोशी जैसा महसूस होना या असामान्य साँस फूलना हो तो रुकें और चिकित्सा सलाह लें।</p>'
       }
+    }
+  };
+
+  const TOPIC_ALIASES = {
+    'hand-hygiene': 'hygiene',
+    'balanced-nutrition': 'nutrition',
+    'healthy-sleep': 'sleep',
+    'everyday-movement': 'movement'
+  };
+
+  function resolveTopicKey(rawTopic) {
+    return TOPIC_ALIASES[rawTopic] || rawTopic;
+  }
+
+  // 3-Scene Animated SVG Motion Explainers for all 6 Everyday Wellness topics (100% offline, zero external assets)
+  const TOPIC_EXPLAINERS = {
+    hydration: {
+      bg: '#e6f3f5',
+      accent: '#147688',
+      scenes: [
+        {
+          en: 'Notice thirst early and keep clean drinking water within reach all day.',
+          hi: 'प्यास को समय पर पहचानें और दिनभर साफ पीने का पानी पास रखें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><circle class="exp-spin-slow" cx="130" cy="73" r="52" fill="none" stroke="#147688" stroke-opacity="0.24" stroke-width="2" stroke-dasharray="6 6"/><circle cx="130" cy="73" r="40" fill="#ffffff" fill-opacity="0.72"/><g class="exp-float-pulse"><path d="M130 34C130 34 102 65 102 85a28 28 0 0 0 56 0c0-20-28-51-28-51Z" fill="#147688" fill-opacity="0.22" stroke="#147688" stroke-width="3" stroke-linejoin="round"/><path d="M115 89c5-4 10-4 15 0s10 4 15 0" fill="none" stroke="#147688" stroke-width="2.6" stroke-linecap="round"/></g></svg>'
+        },
+        {
+          en: 'Take steady sips during warm weather, travel, or physical activity.',
+          hi: 'गर्मी, यात्रा या शारीरिक गतिविधि के दौरान थोड़ी-थोड़ी देर में पानी पिएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><defs><clipPath id="expGlassClip"><path d="M98 32h64l-8 82a6 6 0 0 1-6 6h-36a6 6 0 0 1-6-6l-8-82Z"/></clipPath></defs><g clip-path="url(#expGlassClip)"><rect class="exp-wave-fill" x="92" y="64" width="76" height="62" fill="#147688" fill-opacity="0.28"/><path class="exp-wave-fill" d="M92 68q18-8 38 0t38 0v54H92Z" fill="#147688" fill-opacity="0.5"/></g><path d="M98 32h64l-8 82a6 6 0 0 1-6 6h-36a6 6 0 0 1-6-6l-8-82Z" fill="none" stroke="#147688" stroke-width="3" stroke-linejoin="round"/><circle class="exp-float-pulse" cx="182" cy="46" r="11" fill="#ffffff" stroke="#147688" stroke-width="2.2"/><path class="exp-float-pulse" d="M182 40v12M176 46h12" stroke="#147688" stroke-width="2.2" stroke-linecap="round"/></svg>'
+        },
+        {
+          en: 'Seek urgent care for dizziness, fainting, or inability to keep fluids down.',
+          hi: 'चक्कर, बेहोशी या पानी न पी पाने पर तुरंत चिकित्सा सहायता लें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-spin-slow"><circle cx="94" cy="52" r="14" fill="#ffffff" stroke="#147688" stroke-width="2.6"/><path d="M94 28v6M94 70v6M70 52h6M112 52h6M77 35l4 4M107 65l4 4M111 35l-4 4M81 65l-4 4" stroke="#147688" stroke-width="2.2" stroke-linecap="round"/></g><g class="exp-float-pulse"><path d="M150 38l28 10v22c0 18-11 32-28 38-17-6-28-20-28-38V48l28-10Z" fill="#ffffff" stroke="#147688" stroke-width="3" stroke-linejoin="round"/><path d="M150 56v20M150 84h.01" stroke="#147688" stroke-width="3.2" stroke-linecap="round"/></g></svg>'
+        }
+      ]
+    },
+    hygiene: {
+      bg: '#e9f4ea',
+      accent: '#2e7d47',
+      scenes: [
+        {
+          en: 'Wash hands before meals, after toilet use, and after coughing or sneezing.',
+          hi: 'खाने से पहले, शौचालय के बाद और खाँसने-छींकने के बाद हाथ जरूर धोएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><circle class="exp-spin-slow" cx="130" cy="73" r="50" fill="none" stroke="#2e7d47" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="5 7"/><g class="exp-float-pulse"><path d="M130 30l30 11v23c0 21-13 37-30 44-17-7-30-23-30-44V41l30-11Z" fill="#ffffff" stroke="#2e7d47" stroke-width="3" stroke-linejoin="round"/><path d="m118 71 8 8 16-16" fill="none" stroke="#2e7d47" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+        },
+        {
+          en: 'Lather soap across palms, backs of hands, between fingers, and around nails.',
+          hi: 'साबुन से हथेलियों, उँगलियों के बीच और नाखूनों के आसपास अच्छी तरह झाग बनाएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><rect x="88" y="64" width="84" height="44" rx="20" fill="#ffffff" stroke="#2e7d47" stroke-width="3"/><path d="M106 86h48" stroke="#2e7d47" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/></g><circle class="exp-float-pulse" cx="104" cy="46" r="12" fill="#ffffff" stroke="#2e7d47" stroke-width="2.4"/><circle class="exp-wave-fill" cx="132" cy="36" r="15" fill="#2e7d47" fill-opacity="0.18" stroke="#2e7d47" stroke-width="2.4"/><circle class="exp-float-pulse" cx="158" cy="48" r="10" fill="#ffffff" stroke="#2e7d47" stroke-width="2.4"/></svg>'
+        },
+        {
+          en: 'Rinse thoroughly under clean running water and dry with a clean towel.',
+          hi: 'साफ बहते पानी से हाथ अच्छी तरह धोएँ और स्वच्छ तौलिए से सुखाएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><path d="M84 40h66a14 14 0 0 1 14 14v8" fill="none" stroke="#2e7d47" stroke-width="4" stroke-linecap="round"/><path class="exp-wave-fill" d="M164 68c0 0-12 15-12 24a12 12 0 0 0 24 0c0-9-12-24-12-24Z" fill="#2e7d47" fill-opacity="0.28" stroke="#2e7d47" stroke-width="2.8"/><path class="exp-wave-fill" d="M76 114q24-9 48 0t48 0t48 0" fill="none" stroke="#2e7d47" stroke-width="3" stroke-linecap="round"/></svg>'
+        }
+      ]
+    },
+    nutrition: {
+      bg: '#fdf0e6',
+      accent: '#c86d2d',
+      scenes: [
+        {
+          en: 'Fill half your plate with colourful vegetables and seasonal fruits.',
+          hi: 'अपनी थाली का आधा हिस्सा रंग-बिरंगी सब्ज़ियों और मौसमी फलों से भरें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><circle class="exp-spin-slow" cx="130" cy="73" r="52" fill="none" stroke="#c86d2d" stroke-opacity="0.26" stroke-width="2" stroke-dasharray="6 6"/><circle cx="130" cy="73" r="42" fill="#ffffff" stroke="#c86d2d" stroke-width="3"/><path d="M130 31v84M130 73h42" stroke="#c86d2d" stroke-width="2.4" stroke-linecap="round"/><g class="exp-float-pulse"><circle cx="110" cy="72" r="12" fill="#c86d2d" fill-opacity="0.22"/><circle cx="148" cy="56" r="9" fill="#c86d2d" fill-opacity="0.34"/></g></svg>'
+        },
+        {
+          en: 'Pair whole grains with protein sources like pulses, beans, dairy, or nuts.',
+          hi: 'साबुत अनाज के साथ दाल, फलियाँ, दूध या मेवे जैसे प्रोटीन स्रोत शामिल करें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><path d="M84 74h92a46 46 0 0 1-92 0Z" fill="#ffffff" stroke="#c86d2d" stroke-width="3" stroke-linejoin="round"/><path d="M108 118h44" stroke="#c86d2d" stroke-width="3" stroke-linecap="round"/><circle cx="112" cy="58" r="10" fill="#c86d2d" fill-opacity="0.25" stroke="#c86d2d" stroke-width="2.4"/><circle cx="134" cy="52" r="12" fill="#c86d2d" fill-opacity="0.18" stroke="#c86d2d" stroke-width="2.4"/><circle cx="152" cy="60" r="8" fill="#c86d2d" fill-opacity="0.3" stroke="#c86d2d" stroke-width="2.4"/></g></svg>'
+        },
+        {
+          en: 'Keep regular meal times and pair food with safe drinking water.',
+          hi: 'भोजन का समय नियमित रखें और साथ में सुरक्षित पीने का पानी पिएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><circle cx="104" cy="74" r="30" fill="#ffffff" stroke="#c86d2d" stroke-width="3"/><path d="M104 58v16l11 7" fill="none" stroke="#c86d2d" stroke-width="3" stroke-linecap="round"/></g><g class="exp-wave-fill"><rect x="150" y="48" width="38" height="52" rx="8" fill="#ffffff" stroke="#c86d2d" stroke-width="3"/><rect x="155" y="72" width="28" height="23" rx="4" fill="#c86d2d" fill-opacity="0.32"/></g></svg>'
+        }
+      ]
+    },
+    vaccination: {
+      bg: '#eaeff9',
+      accent: '#3b66b5',
+      scenes: [
+        {
+          en: 'Vaccines help train your body to build targeted protection against infections.',
+          hi: 'टीके शरीर को विशिष्ट संक्रमणों से सुरक्षा बनाने में मदद करते हैं।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><circle class="exp-spin-slow" cx="130" cy="73" r="52" fill="none" stroke="#3b66b5" stroke-opacity="0.25" stroke-width="2.2" stroke-dasharray="7 6"/><g class="exp-float-pulse"><path d="M130 30l32 12v25c0 22-14 38-32 45-18-7-32-23-32-45V42l32-12Z" fill="#ffffff" stroke="#3b66b5" stroke-width="3" stroke-linejoin="round"/><path d="M130 56v26M117 69h26" stroke="#3b66b5" stroke-width="3.2" stroke-linecap="round"/></g></svg>'
+        },
+        {
+          en: 'Keep your family immunization card and dates organized in one safe place.',
+          hi: 'अपना और परिवार का टीकाकरण कार्ड व तारीखें एक सुरक्षित स्थान पर रखें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><rect x="78" y="38" width="104" height="72" rx="12" fill="#ffffff" stroke="#3b66b5" stroke-width="3"/><path d="M94 58h44M94 74h62M94 90h38" stroke="#3b66b5" stroke-width="2.8" stroke-linecap="round"/><circle cx="164" cy="90" r="12" fill="#3b66b5" fill-opacity="0.16" stroke="#3b66b5" stroke-width="2.4"/><path d="m159 90 4 4 7-8" fill="none" stroke="#3b66b5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+        },
+        {
+          en: 'Ask a qualified clinician which vaccines or boosters match your age and needs.',
+          hi: 'अपनी उम्र और ज़रूरत के अनुसार टीकों व बूस्टर की सलाह डॉक्टर से लें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><path d="M144 40l22 22M134 50l16 16M96 88l38-38 16 16-38 38H96V88ZM82 114l14-14" fill="none" stroke="#3b66b5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><circle class="exp-spin-slow" cx="176" cy="96" r="16" fill="#ffffff" stroke="#3b66b5" stroke-width="2.6" stroke-dasharray="4 4"/></svg>'
+        }
+      ]
+    },
+    sleep: {
+      bg: '#f1ebfa',
+      accent: '#6f42c1',
+      scenes: [
+        {
+          en: 'Keep a consistent bedtime and wake-up hour to support your body clock.',
+          hi: 'शरीर की घड़ी को संतुलित रखने के लिए सोने और जागने का समय नियमित रखें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><circle class="exp-spin-slow" cx="130" cy="73" r="50" fill="none" stroke="#6f42c1" stroke-opacity="0.24" stroke-width="2" stroke-dasharray="5 6"/><g class="exp-float-pulse"><path d="M142 36a34 34 0 1 0 30 48 26 26 0 0 1-30-48Z" fill="#ffffff" stroke="#6f42c1" stroke-width="3" stroke-linejoin="round"/><circle cx="174" cy="44" r="4" fill="#6f42c1"/><circle cx="88" cy="50" r="3" fill="#6f42c1"/></g></svg>'
+        },
+        {
+          en: 'Dim bright screens 30–60 minutes before bed and start a calm wind-down.',
+          hi: 'सोने से 30–60 मिनट पहले तेज़ स्क्रीन कम करें और शांत दिनचर्या अपनाएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><rect x="94" y="34" width="72" height="54" rx="10" fill="#ffffff" stroke="#6f42c1" stroke-width="3"/><path d="M116 100h28M130 88v12" stroke="#6f42c1" stroke-width="3" stroke-linecap="round"/><path d="M112 52l36 20M148 52l-36 20" stroke="#6f42c1" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round"/></g><path class="exp-wave-fill" d="M74 118q28-8 56 0t56 0" fill="none" stroke="#6f42c1" stroke-width="2.6" stroke-linecap="round"/></svg>'
+        },
+        {
+          en: 'Make your sleeping area cool, dark, and quiet; consult a doctor for ongoing issues.',
+          hi: 'सोने की जगह शांत व आरामदायक रखें; लगातार समस्या हो तो डॉक्टर से मिलें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><rect x="76" y="76" width="108" height="28" rx="8" fill="#ffffff" stroke="#6f42c1" stroke-width="3"/><path d="M76 62v46M184 68v40M88 76a12 12 0 0 1 24 0" fill="none" stroke="#6f42c1" stroke-width="3" stroke-linecap="round"/></g><circle class="exp-spin-slow" cx="164" cy="44" r="11" fill="#ffffff" stroke="#6f42c1" stroke-width="2.4" stroke-dasharray="3 4"/></svg>'
+        }
+      ]
+    },
+    movement: {
+      bg: '#e8f5ef',
+      accent: '#208368',
+      scenes: [
+        {
+          en: 'Choose comfortable daily movement such as walking, stretching, or cycling.',
+          hi: 'टहलना, हल्की स्ट्रेचिंग या साइकिल जैसी आरामदायक दैनिक गतिविधि चुनें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><circle class="exp-spin-slow" cx="130" cy="73" r="50" fill="none" stroke="#208368" stroke-opacity="0.24" stroke-width="2" stroke-dasharray="6 6"/><g class="exp-float-pulse"><circle cx="130" cy="73" r="34" fill="#ffffff" stroke="#208368" stroke-width="3"/><path d="M96 75h16l8-18 11 36 10-22 6 4h17" fill="none" stroke="#208368" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+        },
+        {
+          en: 'Start at an easy pace and build duration gradually over weeks.',
+          hi: 'आसान गति से शुरुआत करें और धीरे-धीरे समय व क्षमता बढ़ाएँ।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-wave-fill"><rect x="86" y="84" width="20" height="28" rx="6" fill="#ffffff" stroke="#208368" stroke-width="2.8"/><rect x="120" y="64" width="20" height="48" rx="6" fill="#ffffff" stroke="#208368" stroke-width="2.8"/><rect x="154" y="42" width="20" height="70" rx="6" fill="#208368" fill-opacity="0.25" stroke="#208368" stroke-width="2.8"/></g><path class="exp-float-pulse" d="M84 54l44-22 44-10" fill="none" stroke="#208368" stroke-width="2.8" stroke-linecap="round"/></svg>'
+        },
+        {
+          en: 'Take breaks and stop immediately if you feel chest pain, dizziness, or breathlessness.',
+          hi: 'बीच में आराम करें; सीने में दर्द, चक्कर या साँस फूलने पर तुरंत रुकें।',
+          svg: '<svg class="explainer-svg" viewBox="0 0 260 146"><g class="exp-float-pulse"><path d="M130 108S82 81 82 54a24 24 0 0 1 48-9 24 24 0 0 1 48 9c0 27-48 54-48 54Z" fill="#ffffff" stroke="#208368" stroke-width="3" stroke-linejoin="round"/><path class="exp-wave-fill" d="M100 66h18l6-12 8 24 7-14 5 2h16" fill="none" stroke="#208368" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+        }
+      ]
     }
   };
 
@@ -679,6 +1270,9 @@
     $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === viewName));
     const navKey = ({
       overview: 'navOverview',
+      reception: 'navReception',
+      notifier: 'navNotifier',
+      'patient-desk': 'navPatientDesk',
       assistant: 'navAssistant',
       library: 'navLibrary',
       firstaid: 'navFirstAid',
@@ -688,6 +1282,7 @@
     if (navKey) $('#breadcrumbCurrent').textContent = t(navKey);
     setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.dispatchEvent(new CustomEvent('healthsakhi:navigate', { detail: { viewName } }));
   }
 
   function updateDate() {
@@ -735,167 +1330,6 @@
     const text = $('#habitRingText');
     if (fill) fill.style.strokeDashoffset = String(circumference * (1 - count / total));
     if (text) text.textContent = `${count}/${total}`;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Time-of-day Greeting, Daily Hydration Glass & Rotating Tip Clipart
-  // ---------------------------------------------------------------------------
-  const DAILY_TIPS = [
-    {
-      title: { en: '20-20-20 Eye Rest', hi: '20-20-20 आँखों का आराम' },
-      text: {
-        en: 'Every 20 minutes on a screen, look at something 20 feet away for 20 seconds to relax your eye muscles.',
-        hi: 'स्क्रीन देखते समय हर 20 मिनट में 20 सेकंड के लिए 20 फीट दूर देखें, ताकि आँखों की थकान कम हो।'
-      },
-      prompt: {
-        en: 'How can I reduce eye strain from screens naturally?',
-        hi: 'स्क्रीन से होने वाली आँखों की थकान को कम करने के आसान तरीके बताएं।'
-      },
-      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#fff7d6"/><path d="M12 32s8-12 20-12 20 12 20 12-8 12-20 12-20-12-20-12Z" fill="#e5f4fb" stroke="#0b6690" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#0e8bb8"/><circle cx="34" cy="30" r="2" fill="#ffffff"/></svg>'
-    },
-    {
-      title: { en: 'Morning Sunlight Break', hi: 'सुबह की हल्की धूप' },
-      text: {
-        en: 'Spending 10–15 minutes in gentle morning light supports your natural body clock and daytime alertness.',
-        hi: 'सुबह की हल्की धूप में 10–15 मिनट बिताना शरीर की प्राकृतिक घड़ी और दिन की स्फूर्ति में मदद करता है।'
-      },
-      prompt: {
-        en: 'Why is morning daylight helpful for sleep and vitamin D?',
-        hi: 'सुबह की धूप नींद और विटामिन D के लिए कैसे मददगार है?'
-      },
-      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" fill="#fde68a" stroke="#d49c24" stroke-width="2.2"/><path d="M32 9v6M32 49v6M9 32h6M49 32h6M16 16l4 4M44 44l4 4M48 16l-4 4M20 44l-4 4" stroke="#d49c24" stroke-width="2.4" stroke-linecap="round"/></svg>'
-    },
-    {
-      title: { en: '10-Minute Post-Meal Walk', hi: 'खाने के बाद 10 मिनट की सैर' },
-      text: {
-        en: 'A relaxed, slow walk after meals helps comfortable digestion and breaks up long periods of sitting.',
-        hi: 'भोजन के बाद आराम से 10 मिनट टहलना पाचन में सहारा देता है और लंबे समय तक बैठने की आदत तोड़ता है।'
-      },
-      prompt: {
-        en: 'What are the benefits of light walking after meals?',
-        hi: 'खाने के बाद हल्की सैर करने के क्या फायदे हैं?'
-      },
-      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#e5f4fb"/><path d="M14 36h10l5-12 6 20 5-12 4 4h6" fill="none" stroke="#0b6690" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="20" r="4" fill="#fde68a" stroke="#d49c24" stroke-width="1.6"/></svg>'
-    },
-    {
-      title: { en: 'Hydrate Before Thirst', hi: 'प्यास से पहले पानी पिएँ' },
-      text: {
-        en: 'Keep a clean bottle near your desk or bedside and take small sips regularly, especially in warm weather.',
-        hi: 'मेज़ या बिस्तर के पास साफ पानी की बोतल रखें और गर्मी में नियमित रूप से छोटे घूँट पिएँ।'
-      },
-      prompt: {
-        en: 'Give me practical hydration and ORS tips',
-        hi: 'हाइड्रेशन और ORS के व्यावहारिक टिप्स बताएं'
-      },
-      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10S17 28 17 39a15 15 0 0 0 30 0C47 28 32 10 32 10Z" fill="#38bdf8" fill-opacity="0.28" stroke="#0b6690" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 41c4-3 9-3 14 0" fill="none" stroke="#0b6690" stroke-width="2.2" stroke-linecap="round"/></svg>'
-    },
-    {
-      title: { en: 'Calm Screen-Free Wind-Down', hi: 'सोने से पहले शांत समय' },
-      text: {
-        en: 'Dimming bright screens 30 minutes before bed helps signal your mind that it is time to rest.',
-        hi: 'सोने से 30 मिनट पहले तेज़ स्क्रीन कम करना मन को आराम का संकेत देने में मदद करता है।'
-      },
-      prompt: {
-        en: 'What habits improve sleep quality naturally?',
-        hi: 'अच्छी नींद के लिए कौन-सी आदतें मदद करती हैं?'
-      },
-      svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#e5f4fb"/><path d="M36 16a14 14 0 1 0 13 19A11 11 0 0 1 36 16Z" fill="#fde68a" stroke="#0b6690" stroke-width="2.2" stroke-linejoin="round"/><circle cx="44" cy="20" r="2.2" fill="#0b6690"/></svg>'
-    }
-  ];
-
-  function updateGreeting() {
-    const pill = $('#greetingPill');
-    const icon = $('#greetingIcon');
-    const text = $('#greetingText');
-    if (!pill || !icon || !text) return;
-
-    const hour = new Date().getHours();
-    let key = 'greetingMorning';
-    let isEvening = false;
-    let svg = '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-
-    if (hour >= 12 && hour < 17) {
-      key = 'greetingAfternoon';
-    } else if (hour >= 17 || hour < 5) {
-      key = 'greetingEvening';
-      isEvening = true;
-      svg = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-    }
-
-    pill.classList.toggle('is-evening', isEvening);
-    icon.innerHTML = svg;
-    text.textContent = t(key);
-  }
-
-  function getHydrationCount() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(HYDRATION_KEY) || '{}');
-      if (saved.date === dateKey() && typeof saved.count === 'number') {
-        return Math.max(0, Math.min(8, saved.count));
-      }
-    } catch {
-      // ignore
-    }
-    return 0;
-  }
-
-  function saveHydrationCount(count) {
-    localStorage.setItem(HYDRATION_KEY, JSON.stringify({ date: dateKey(), count }));
-  }
-
-  function renderHydration() {
-    const count = getHydrationCount();
-    const panel = $('#hydrationPanel');
-    const pill = $('#hydrationCountPill');
-    const fillRect = $('#hydrationFillRect');
-    const waveTop = $('#hydrationWaveTop');
-    const statusText = $('#hydrationStatusText');
-    const dropsWrap = $('#hydrationDrops');
-    const minusBtn = $('#hydrationMinusBtn');
-
-    if (pill) pill.textContent = `${count} / 8`;
-    if (panel) panel.classList.toggle('goal-reached', count >= 8);
-    if (minusBtn) minusBtn.disabled = count <= 0;
-
-    // 74px vertical travel inside glass clip
-    const shiftY = -Math.round((count / 8) * 72);
-    if (fillRect) fillRect.style.transform = `translateY(${shiftY}px)`;
-    if (waveTop) waveTop.style.transform = `translateY(${shiftY}px)`;
-
-    if (statusText) {
-      statusText.textContent = count === 0
-        ? t('hydrationStartHint')
-        : count >= 8
-          ? t('hydrationDoneHint')
-          : t('hydrationProgressHint');
-    }
-
-    if (dropsWrap) {
-      dropsWrap.innerHTML = Array.from({ length: 8 }, (_, idx) => {
-        const filled = idx < count;
-        return `<button class="hydration-drop-btn${filled ? ' filled' : ''}" type="button" data-glass="${idx + 1}" aria-label="Set water intake to ${idx + 1} glasses"><svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></button>`;
-      }).join('');
-    }
-  }
-
-  function setHydration(nextCount) {
-    const clamped = Math.max(0, Math.min(8, nextCount));
-    const prev = getHydrationCount();
-    saveHydrationCount(clamped);
-    renderHydration();
-    if (prev < 8 && clamped === 8) {
-      showToast(t('hydrationGoalToast'));
-    }
-  }
-
-  function renderDailyTip() {
-    const tip = DAILY_TIPS[dailyTipIdx % DAILY_TIPS.length];
-    const titleEl = $('#dailyTipTitle');
-    const textEl = $('#dailyTipText');
-    const artEl = $('#dailyTipClipart');
-    if (titleEl) titleEl.textContent = tip.title[currentLanguage] || tip.title.en;
-    if (textEl) textEl.textContent = tip.text[currentLanguage] || tip.text.en;
-    if (artEl) artEl.innerHTML = tip.svg;
   }
 
   // ---------------------------------------------------------------------------
@@ -1185,6 +1619,12 @@
         callBtn.className = 'chat-inline-link urgent-link';
         callBtn.innerHTML = `${SVG.phone}<span>${escapeHtml(t('call112'))}</span>`;
         inlineActions.appendChild(callBtn);
+
+        const manasBtn = document.createElement('a');
+        manasBtn.href = 'tel:14416';
+        manasBtn.className = 'chat-inline-link';
+        manasBtn.innerHTML = `${SVG.phone}<span>14416</span>`;
+        inlineActions.appendChild(manasBtn);
       }
 
       if (actionLink && actionLink.view) {
@@ -1367,6 +1807,24 @@
       });
 
       const finalText = result.text || streamedText;
+      const triageCard = $('#chatEmergencyTriageCard');
+      if (triageCard && result.urgent) {
+        triageCard.hidden = false;
+      }
+
+      const badgeBtn = $('#aiEngineStatusBtn');
+      const badgeText = $('#aiModeBadgeText');
+      if (result.mode === 'offline-failover') {
+        if (badgeBtn) {
+          badgeBtn.classList.remove('is-live');
+          badgeBtn.classList.add('is-failover');
+        }
+        if (badgeText) badgeText.textContent = t('offlineFailoverLabel');
+      } else if (result.mode === 'live-api') {
+        if (badgeBtn) badgeBtn.classList.remove('is-failover');
+        updateAiStatusBadge();
+      }
+
       const finalNode = createMessageNode({
         role: 'bot',
         content: finalText,
@@ -1422,9 +1880,16 @@
     if (activeAbortController) activeAbortController.abort();
     stopSpeaking();
     localStorage.removeItem(CHAT_KEY);
+    const triageCard = $('#chatEmergencyTriageCard');
+    if (triageCard) triageCard.hidden = true;
     renderChatHistory();
     showToast(t('chatCleared'));
   }
+
+  $('#dismissTriageCardBtn')?.addEventListener('click', () => {
+    const triageCard = $('#chatEmergencyTriageCard');
+    if (triageCard) triageCard.hidden = true;
+  });
 
   function startVoiceInput() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1531,18 +1996,1177 @@
     }
   }
 
+  function updateExplainerControlLabels() {
+    const playBtn = $('#explainerPlayPauseBtn');
+    const playIcon = $('#explainerPlayIcon');
+    const playLabel = $('#explainerPlayLabel');
+    const listenBtn = $('#explainerListenBtn');
+    const listenIcon = $('#explainerListenIcon');
+    const listenLabel = $('#explainerListenLabel');
+
+    if (playIcon) playIcon.innerHTML = explainerPlaying ? SVG.pauseSmall : SVG.playSmall;
+    if (playLabel) playLabel.textContent = explainerPlaying ? t('explainerPause') : t('explainerPlay');
+    if (playBtn) playBtn.setAttribute('aria-label', explainerPlaying ? t('explainerPause') : t('explainerPlay'));
+
+    if (listenIcon) listenIcon.innerHTML = explainerSpeaking ? SVG.stopSmall : SVG.speaker;
+    if (listenLabel) listenLabel.textContent = explainerSpeaking ? t('explainerStopVoice') : t('listenBtn');
+    if (listenBtn) listenBtn.setAttribute('aria-pressed', String(explainerSpeaking));
+  }
+
+  function stopExplainerSpeech() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    explainerSpeaking = false;
+    updateExplainerControlLabels();
+  }
+
+  function toggleExplainerSpeech() {
+    if (!('speechSynthesis' in window)) {
+      showToast(t('speakUnavailable'));
+      return;
+    }
+    if (explainerSpeaking) {
+      stopExplainerSpeech();
+      return;
+    }
+    const key = resolveTopicKey(activeTopicModalKey);
+    const pack = TOPIC_EXPLAINERS[key];
+    const scene = pack?.scenes?.[explainerSceneIdx];
+    const text = scene ? (scene[currentLanguage] || scene.en) : '';
+    if (!text) return;
+
+    stopSpeaking();
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN';
+    utterance.rate = 0.96;
+    explainerSpeaking = true;
+    updateExplainerControlLabels();
+
+    utterance.onend = () => {
+      explainerSpeaking = false;
+      updateExplainerControlLabels();
+    };
+    utterance.onerror = () => {
+      explainerSpeaking = false;
+      updateExplainerControlLabels();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function renderExplainerScene(sceneIdx, resetAnimation = true) {
+    const box = $('#topicExplainer');
+    const key = resolveTopicKey(activeTopicModalKey);
+    const pack = TOPIC_EXPLAINERS[key];
+    if (!box || !pack) {
+      if (box) box.hidden = true;
+      return;
+    }
+
+    explainerSceneIdx = ((sceneIdx % 3) + 3) % 3;
+    const scene = pack.scenes[explainerSceneIdx];
+    box.hidden = false;
+    box.style.setProperty('--exp-bg', pack.bg);
+    box.style.setProperty('--exp-accent', pack.accent);
+    box.classList.toggle('is-paused', !explainerPlaying);
+
+    const stepPill = $('#explainerStepPill');
+    const canvas = $('#explainerCanvas');
+    const caption = $('#explainerCaption');
+
+    if (stepPill) stepPill.textContent = `${t('explainerSceneWord')} ${explainerSceneIdx + 1} / 3`;
+    if (caption) caption.textContent = scene[currentLanguage] || scene.en;
+
+    if (canvas) {
+      if (resetAnimation) {
+        canvas.style.animation = 'none';
+        void canvas.offsetWidth;
+        canvas.style.animation = '';
+      }
+      canvas.innerHTML = scene.svg;
+    }
+
+    $$('#explainerTimeline .explainer-seg').forEach((seg, idx) => {
+      seg.classList.remove('active', 'is-done');
+      if (idx < explainerSceneIdx) {
+        seg.classList.add('is-done');
+      } else if (idx === explainerSceneIdx) {
+        if (resetAnimation) void seg.offsetWidth;
+        seg.classList.add('active');
+      }
+    });
+
+    updateExplainerControlLabels();
+  }
+
+  function stopExplainerLoop() {
+    if (explainerTimer) {
+      clearInterval(explainerTimer);
+      explainerTimer = null;
+    }
+  }
+
+  function startExplainerLoop() {
+    stopExplainerLoop();
+    if (!explainerPlaying) return;
+    explainerTimer = setInterval(() => {
+      if (!activeTopicModalKey || $('#topicModal')?.hidden) {
+        stopExplainerLoop();
+        return;
+      }
+      renderExplainerScene((explainerSceneIdx + 1) % 3, true);
+    }, 3200);
+  }
+
+  function toggleExplainerPlayback() {
+    explainerPlaying = !explainerPlaying;
+    const box = $('#topicExplainer');
+    if (box) box.classList.toggle('is-paused', !explainerPlaying);
+    updateExplainerControlLabels();
+    if (explainerPlaying) {
+      startExplainerLoop();
+    } else {
+      stopExplainerLoop();
+    }
+  }
+
   function openTopic(topic) {
-    const data = topicDetails[topic];
+    const resolved = resolveTopicKey(topic);
+    const data = topicDetails[resolved];
     if (!data) return;
-    activeTopicModalKey = topic;
+    activeTopicModalKey = resolved;
     $('#modalTitle').textContent = data.title[currentLanguage] || data.title.en;
     $('#modalBody').innerHTML = data.body[currentLanguage] || data.body.en;
+
+    stopExplainerLoop();
+    stopExplainerSpeech();
+    explainerPlaying = true;
+    explainerSceneIdx = 0;
+    renderExplainerScene(0, true);
+    startExplainerLoop();
+
     $('#topicModal').hidden = false;
   }
 
   function closeTopicModal() {
+    stopExplainerLoop();
+    stopExplainerSpeech();
     $('#topicModal').hidden = true;
     activeTopicModalKey = null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Nearby Hospitals Locator (Emergency Area)
+  // ---------------------------------------------------------------------------
+  const nearbyState = {
+    items: [],
+    lat: null,
+    lon: null,
+    areaLabel: '',
+    radiusMeters: 5000,
+    filter: 'all',
+    loading: false,
+    statusKind: '',
+    statusMeta: null,
+    selectedId: null,
+    mapOpen: true,
+    selectedCoords: null,
+    lastFetchedAt: 0,
+    lastQueryLat: null,
+    lastQueryLon: null,
+    shouldFitBounds: false,
+    focusHospitalId: null,
+    watchId: null,
+    liveTracking: false,
+    autoRequestedThisSession: false,
+    activeAbort: null
+  };
+
+  const leafletMapState = {
+    map: null,
+    userLayer: null,
+    hospitalLayer: null,
+    markersById: new Map()
+  };
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function formatDistance(km) {
+    if (!Number.isFinite(km)) return '';
+    if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 10) * 10)} ${t('mUnit')}`;
+    return `${km < 10 ? km.toFixed(1) : Math.round(km)} ${t('kmUnit')}`;
+  }
+
+  function sanitizeTelHref(rawPhone) {
+    const cleaned = String(rawPhone || '').trim().replace(/[^\d+]/g, '');
+    return cleaned.length >= 3 ? `tel:${cleaned}` : '';
+  }
+
+  function buildGoogleMapsDirectionsUrl(lat, lon) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}`;
+  }
+
+  function buildGoogleMapsSearchUrl(lat, lon) {
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      return `https://www.google.com/maps/search/hospitals/@${lat.toFixed(5)},${lon.toFixed(5)},14z`;
+    }
+    return 'https://www.google.com/maps/search/hospitals+near+me/';
+  }
+
+  function getBackendOriginIfReady() {
+    if (!window.location.protocol.startsWith('http')) return null;
+    if (window.location.port === '3001') return window.location.origin;
+    if (window.HealthSakhiPortal?.isServerOnline?.()) {
+      return window.HealthSakhiPortal.getBackendUrl?.() || null;
+    }
+    return null;
+  }
+
+  async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 8000, parentSignal = null) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onParentAbort = () => controller.abort();
+    if (parentSignal) {
+      if (parentSignal.aborted) controller.abort();
+      else parentSignal.addEventListener('abort', onParentAbort, { once: true });
+    }
+    try {
+      const resp = await fetch(url, { ...options, signal: controller.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timer);
+      if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+    }
+  }
+
+  function normalizeOverpassElements(elements, originLat, originLon) {
+    const list = [];
+    for (const el of Array.isArray(elements) ? elements : []) {
+      const lat = Number(el.lat ?? el.center?.lat);
+      const lon = Number(el.lon ?? el.center?.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const tags = el.tags || {};
+      const nameEn = String(tags['name:en'] || tags.name || '').trim();
+      const nameHi = String(tags['name:hi'] || '').trim();
+      const primaryName = nameEn || nameHi;
+      if (!primaryName) continue;
+
+      const kind = (tags.amenity === 'hospital' || tags.healthcare === 'hospital') ? 'hospital' : 'clinic';
+      const rawPhone = String(tags['contact:phone'] || tags.phone || tags['contact:mobile'] || tags.mobile || tags['phone:emergency'] || '').trim();
+      const phone = rawPhone.split(/[;,/]/)[0].trim();
+      const addrParts = [
+        tags['addr:housenumber'],
+        tags['addr:street'],
+        tags['addr:suburb'] || tags['addr:neighbourhood'] || tags['addr:locality'],
+        tags['addr:city'] || tags['addr:town'] || tags['addr:district'],
+        tags['addr:postcode']
+      ].map(v => String(v || '').trim()).filter(Boolean);
+      const address = String(tags['addr:full'] || addrParts.join(', ')).trim();
+      const openingHours = String(tags.opening_hours || '').trim();
+      const specialty = String(tags['healthcare:speciality'] || '').replace(/;/g, ', ').trim();
+      const hasEmergency = tags.emergency === 'yes' || /emergency|trauma|casualty|24.?7/i.test(`${primaryName} ${openingHours} ${specialty}`);
+      const is24x7 = openingHours === '24/7' || /24\s*\/\s*7|24\s*hours|24x7/i.test(openingHours);
+      const operatorType = String(tags['operator:type'] || '').toLowerCase();
+
+      list.push({
+        id: `${el.type || 'node'}-${el.id}`,
+        name: primaryName,
+        nameHi,
+        kind,
+        lat,
+        lon,
+        distanceKm: haversineKm(originLat, originLon, lat, lon),
+        phone,
+        address,
+        openingHours,
+        specialty,
+        hasEmergency,
+        is24x7,
+        operatorType,
+        wheelchair: tags.wheelchair === 'yes'
+      });
+    }
+
+    list.sort((a, b) => {
+      const diff = a.distanceKm - b.distanceKm;
+      if (Math.abs(diff) < 0.05 && a.kind !== b.kind) return a.kind === 'hospital' ? -1 : 1;
+      return diff;
+    });
+
+    const deduped = [];
+    for (const item of list) {
+      const normName = item.name.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, '');
+      const dup = deduped.find(existing => {
+        const exNorm = existing.name.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, '');
+        return exNorm && normName && exNorm === normName && haversineKm(existing.lat, existing.lon, item.lat, item.lon) < 0.25;
+      });
+      if (dup) {
+        if (!dup.phone && item.phone) dup.phone = item.phone;
+        if (!dup.address && item.address) dup.address = item.address;
+        if (!dup.hasEmergency && item.hasEmergency) dup.hasEmergency = true;
+        if (dup.kind !== 'hospital' && item.kind === 'hospital') dup.kind = 'hospital';
+        continue;
+      }
+      deduped.push(item);
+      if (deduped.length >= 30) break;
+    }
+    return deduped;
+  }
+
+  async function geocodePlaceClient(query, signal) {
+    const backendOrigin = getBackendOriginIfReady();
+    if (backendOrigin) {
+      try {
+        const res = await fetchJsonWithTimeout(
+          `${backendOrigin}/api/emergency/geocode?q=${encodeURIComponent(query)}`,
+          {},
+          5500,
+          signal
+        );
+        if (res?.ok && Number.isFinite(res.lat) && Number.isFinite(res.lon)) {
+          return { lat: res.lat, lon: res.lon, label: res.label || query };
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+      }
+    }
+
+    try {
+      const photon = await fetchJsonWithTimeout(
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1&lat=22.5&lon=79.0`,
+        {},
+        6000,
+        signal
+      );
+      const feat = photon?.features?.[0];
+      if (feat?.geometry?.coordinates) {
+        const [lon, lat] = feat.geometry.coordinates;
+        const p = feat.properties || {};
+        const label = [p.name, p.city || p.district || p.county, p.state].filter(Boolean).slice(0, 3).join(', ') || query;
+        return { lat: Number(lat), lon: Number(lon), label };
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err;
+    }
+
+    const nomList = await fetchJsonWithTimeout(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=${encodeURIComponent(query)}`,
+      {},
+      6000,
+      signal
+    );
+    if (Array.isArray(nomList) && nomList[0]) {
+      const hit = nomList[0];
+      return {
+        lat: Number(hit.lat),
+        lon: Number(hit.lon),
+        label: String(hit.display_name || query).split(',').slice(0, 3).join(', ').trim()
+      };
+    }
+    throw new Error('Place not found');
+  }
+
+  async function reverseGeocodeClient(lat, lon, signal) {
+    const backendOrigin = getBackendOriginIfReady();
+    if (backendOrigin) {
+      try {
+        const res = await fetchJsonWithTimeout(
+          `${backendOrigin}/api/emergency/geocode?lat=${lat}&lon=${lon}`,
+          {},
+          4500,
+          signal
+        );
+        if (res?.ok && res.label) return res.label;
+      } catch {
+        // ignore reverse error
+      }
+    }
+    try {
+      const photon = await fetchJsonWithTimeout(
+        `https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`,
+        {},
+        4500,
+        signal
+      );
+      const p = photon?.features?.[0]?.properties;
+      if (p) {
+        const label = [p.locality || p.district || p.name, p.city || p.county || p.state].filter(Boolean).slice(0, 2).join(', ');
+        if (label) return label;
+      }
+    } catch {
+      // ignore
+    }
+    try {
+      const nom = await fetchJsonWithTimeout(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=14`,
+        {},
+        4500,
+        signal
+      );
+      const addr = nom?.address || {};
+      const label = [addr.suburb || addr.neighbourhood || addr.town || addr.village || addr.city_district, addr.city || addr.state_district || addr.state].filter(Boolean).slice(0, 2).join(', ') || nom?.display_name || '';
+      if (label) return label;
+    } catch {
+      // ignore
+    }
+    return '';
+  }
+
+  async function fetchNearbyHospitalsClient(lat, lon, radiusMeters, signal) {
+    const backendOrigin = getBackendOriginIfReady();
+    if (backendOrigin) {
+      try {
+        const res = await fetchJsonWithTimeout(
+          `${backendOrigin}/api/emergency/nearby-hospitals?lat=${lat}&lon=${lon}&radius=${radiusMeters}`,
+          {},
+          9500,
+          signal
+        );
+        if (res?.ok && Array.isArray(res.items)) {
+          return { items: res.items, radius: res.radius || radiusMeters };
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+      }
+    }
+
+    const query = `[out:json][timeout:12];(node["amenity"="hospital"](around:${radiusMeters},${lat},${lon});way["amenity"="hospital"](around:${radiusMeters},${lat},${lon});relation["amenity"="hospital"](around:${radiusMeters},${lat},${lon});node["healthcare"="hospital"](around:${radiusMeters},${lat},${lon});way["healthcare"="hospital"](around:${radiusMeters},${lat},${lon});node["amenity"="clinic"](around:${radiusMeters},${lat},${lon});way["amenity"="clinic"](around:${radiusMeters},${lat},${lon}););out center tags 90;`;
+    const mirrors = [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+    ];
+
+    let lastErr = null;
+    for (const endpoint of mirrors) {
+      try {
+        const json = await fetchJsonWithTimeout(
+          endpoint,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: `data=${encodeURIComponent(query)}`
+          },
+          8500,
+          signal
+        );
+        return { items: normalizeOverpassElements(json?.elements, lat, lon), radius: radiusMeters };
+      } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Overpass mirrors unavailable');
+  }
+
+  function saveNearbyCache(payload) {
+    try {
+      localStorage.setItem(NEARBY_CACHE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore quota errors
+    }
+  }
+
+  function loadNearbyCache() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(NEARBY_CACHE_KEY) || 'null');
+      if (raw && Array.isArray(raw.items) && Number.isFinite(raw.lat) && Number.isFinite(raw.lon)) {
+        return raw;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+
+  function hydrateNearbyFromCacheIfEmpty() {
+    if (nearbyState.items.length > 0 || nearbyState.loading) return;
+    const cached = loadNearbyCache();
+    if (!cached) return;
+    nearbyState.items = cached.items;
+    nearbyState.lat = cached.lat;
+    nearbyState.lon = cached.lon;
+    nearbyState.areaLabel = cached.areaLabel || '';
+    nearbyState.radiusMeters = cached.radiusMeters || 5000;
+    nearbyState.lastFetchedAt = cached.fetchedAt || 0;
+    nearbyState.lastQueryLat = cached.lat;
+    nearbyState.lastQueryLon = cached.lon;
+    nearbyState.shouldFitBounds = true;
+    nearbyState.selectedCoords = cached.items[0]
+      ? { lat: cached.items[0].lat, lon: cached.items[0].lon, name: cached.items[0].name }
+      : { lat: cached.lat, lon: cached.lon, name: cached.areaLabel || '' };
+    const radiusEl = $('#hospitalRadiusSelect');
+    if (radiusEl && [...radiusEl.options].some(o => Number(o.value) === nearbyState.radiusMeters)) {
+      radiusEl.value = String(nearbyState.radiusMeters);
+    }
+  }
+
+  function getFilteredHospitals() {
+    return nearbyState.items.filter(item => {
+      if (nearbyState.filter === 'hospital') return item.kind === 'hospital';
+      if (nearbyState.filter === 'emergency') return item.hasEmergency || item.is24x7;
+      if (nearbyState.filter === 'clinic') return item.kind === 'clinic';
+      return true;
+    });
+  }
+
+  function calculateBearingDeg(lat1, lon1, lat2, lon2) {
+    const toRad = d => (d * Math.PI) / 180;
+    const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+    const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+      Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  }
+
+  function ensureLeafletMap() {
+    if (typeof window.L === 'undefined') return null;
+    const container = $('#nearbyLeafletMap');
+    if (!container) return null;
+
+    if (!leafletMapState.map) {
+      const startLat = Number.isFinite(nearbyState.lat) ? nearbyState.lat : 22.5937;
+      const startLon = Number.isFinite(nearbyState.lon) ? nearbyState.lon : 78.9629;
+      const startZoom = Number.isFinite(nearbyState.lat) ? 13 : 5;
+      const map = window.L.map(container, {
+        zoomControl: true,
+        scrollWheelZoom: false
+      }).setView([startLat, startLon], startZoom);
+
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      leafletMapState.userLayer = window.L.layerGroup().addTo(map);
+      leafletMapState.hospitalLayer = window.L.layerGroup().addTo(map);
+      leafletMapState.map = map;
+    }
+    return leafletMapState.map;
+  }
+
+  function fitLiveMapBounds() {
+    const map = leafletMapState.map;
+    if (!map || typeof window.L === 'undefined') return;
+    const points = [];
+    if (Number.isFinite(nearbyState.lat) && Number.isFinite(nearbyState.lon)) {
+      points.push([nearbyState.lat, nearbyState.lon]);
+    }
+    for (const item of getFilteredHospitals().slice(0, 20)) {
+      points.push([item.lat, item.lon]);
+    }
+    if (points.length >= 2) {
+      map.fitBounds(window.L.latLngBounds(points), { padding: [36, 36], maxZoom: 15 });
+    } else if (points.length === 1) {
+      map.setView(points[0], 14);
+    }
+  }
+
+  function selectHospitalOnMap(id, { fly = false } = {}) {
+    const item = nearbyState.items.find(h => h.id === id);
+    if (!item) return;
+    nearbyState.selectedId = item.id;
+    nearbyState.selectedCoords = { lat: item.lat, lon: item.lon, name: item.name };
+    nearbyState.focusHospitalId = fly ? item.id : null;
+    renderNearbyHospitals();
+  }
+
+  function renderRadarFallback(filtered, hasOrigin) {
+    const radarEl = $('#nearbyRadarFallback');
+    if (!radarEl) return;
+    const radiusKm = Math.max(1, Math.round((nearbyState.radiusMeters || 5000) / 1000));
+    const cx = 180;
+    const cy = 130;
+    const maxR = 104;
+
+    const pinsSvg = hasOrigin ? filtered.slice(0, 18).map(item => {
+      const ratio = Math.min(0.92, Math.max(0.14, (item.distanceKm || 0.2) / radiusKm));
+      const angle = (calculateBearingDeg(nearbyState.lat, nearbyState.lon, item.lat, item.lon) - 90) * (Math.PI / 180);
+      const px = cx + Math.cos(angle) * maxR * ratio;
+      const py = cy + Math.sin(angle) * maxR * ratio;
+      const color = item.hasEmergency || item.is24x7 ? '#c83232' : (item.kind === 'hospital' ? '#0b6e93' : '#526f7d');
+      const selectedRing = nearbyState.selectedId === item.id ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="none" stroke="#f59e0b" stroke-width="2.2" />` : '';
+      return `
+        <g class="radar-pin-node" data-id="${escapeHtml(item.id)}" style="cursor:pointer">
+          ${selectedRing}
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
+          <title>${escapeHtml(item.name)} (${escapeHtml(formatDistance(item.distanceKm))})</title>
+        </g>
+      `;
+    }).join('') : '';
+
+    radarEl.innerHTML = `
+      <svg class="nearby-radar-svg" viewBox="0 0 360 260" role="img" aria-label="Nearby hospitals proximity radar">
+        <circle cx="${cx}" cy="${cy}" r="${maxR}" fill="#ffffff" fill-opacity="0.7" stroke="#b9d9ea" stroke-width="1.2" />
+        <circle cx="${cx}" cy="${cy}" r="${Math.round(maxR * 0.66)}" fill="none" stroke="#cde4f0" stroke-dasharray="4 4" />
+        <circle cx="${cx}" cy="${cy}" r="${Math.round(maxR * 0.33)}" fill="none" stroke="#cde4f0" stroke-dasharray="4 4" />
+        <line x1="${cx - maxR}" y1="${cy}" x2="${cx + maxR}" y2="${cy}" stroke="#d9eaf3" />
+        <line x1="${cx}" y1="${cy - maxR}" x2="${cx}" y2="${cy + maxR}" stroke="#d9eaf3" />
+        <text x="${cx}" y="${cy - maxR - 6}" text-anchor="middle" font-size="10" fill="#667b87" font-weight="700">N</text>
+        <text x="${cx}" y="${cy + maxR + 14}" text-anchor="middle" font-size="10" fill="#667b87" font-weight="700">S</text>
+        <text x="${cx + maxR + 10}" y="${cy + 3}" font-size="10" fill="#667b87" font-weight="700">E</text>
+        <text x="${cx - maxR - 14}" y="${cy + 3}" font-size="10" fill="#667b87" font-weight="700">W</text>
+        <text x="${cx + 4}" y="${cy - Math.round(maxR * 0.66) - 3}" font-size="9" fill="#667b87">${Math.round((radiusKm * 2) / 3)} ${escapeHtml(t('kmUnit'))}</text>
+        <text x="${cx + 4}" y="${cy - maxR + 12}" font-size="9" fill="#667b87">${radiusKm} ${escapeHtml(t('kmUnit'))}</text>
+        ${hasOrigin ? `<circle cx="${cx}" cy="${cy}" r="11" fill="#2563eb" fill-opacity="0.22" /><circle cx="${cx}" cy="${cy}" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />` : ''}
+        ${pinsSvg}
+      </svg>
+      <div class="nearby-radar-caption">${escapeHtml(hasOrigin ? `${filtered.length} ${t('nearbyLoadedCount')} ${radiusKm} ${t('kmUnit')}` : t('mapWaitingHint'))}</div>
+    `;
+  }
+
+  function updateNearbyMapPreview() {
+    const wrap = $('#nearbyMapWrap');
+    const leafletEl = $('#nearbyLeafletMap');
+    const radarEl = $('#nearbyRadarFallback');
+    const overlayEl = $('#nearbyMapEmptyOverlay');
+    const toggleBtn = $('#toggleHospitalMapBtn');
+    const fitBtn = $('#fitMapBoundsBtn');
+    const trackBtn = $('#liveTrackBtn');
+    const liveDot = $('#nearbyLiveDot');
+    const titleEl = $('#nearbyMapTitle');
+    const extLink = $('#nearbyMapExtLink');
+    if (!wrap) return;
+
+    const hasOrigin = Number.isFinite(nearbyState.lat) && Number.isFinite(nearbyState.lon);
+    const selectedItem = nearbyState.selectedId
+      ? nearbyState.items.find(h => h.id === nearbyState.selectedId)
+      : null;
+    const selectedDisplayName = selectedItem
+      ? (currentLanguage === 'hi' && selectedItem.nameHi ? selectedItem.nameHi : selectedItem.name)
+      : (nearbyState.selectedCoords?.name || nearbyState.areaLabel || '');
+    const coords = selectedItem
+      ? { lat: selectedItem.lat, lon: selectedItem.lon, name: selectedDisplayName }
+      : (nearbyState.selectedCoords || (
+        hasOrigin ? { lat: nearbyState.lat, lon: nearbyState.lon, name: nearbyState.areaLabel } : null
+      ));
+
+    if (toggleBtn) {
+      toggleBtn.hidden = false;
+      toggleBtn.setAttribute('aria-pressed', String(nearbyState.mapOpen));
+      const span = toggleBtn.querySelector('span');
+      if (span) span.textContent = nearbyState.mapOpen ? t('hideMapBtn') : t('showMapBtn');
+    }
+
+    if (trackBtn) {
+      trackBtn.classList.toggle('is-tracking', nearbyState.liveTracking);
+      trackBtn.setAttribute('aria-pressed', String(nearbyState.liveTracking));
+      const trackSpan = trackBtn.querySelector('span:last-child');
+      if (trackSpan) trackSpan.textContent = nearbyState.liveTracking ? t('liveTrackActive') : t('liveTrackBtn');
+    }
+    if (liveDot) {
+      liveDot.classList.toggle('is-tracking', nearbyState.liveTracking);
+    }
+
+    if (!nearbyState.mapOpen) {
+      wrap.hidden = true;
+      return;
+    }
+
+    wrap.hidden = false;
+    if (titleEl) {
+      titleEl.textContent = coords?.name
+        ? `${t('liveMapTitle')} · ${coords.name}`
+        : t('liveMapTitle');
+    }
+    if (extLink) {
+      extLink.href = coords
+        ? buildGoogleMapsDirectionsUrl(coords.lat, coords.lon)
+        : buildGoogleMapsSearchUrl(nearbyState.lat, nearbyState.lon);
+    }
+    if (overlayEl) {
+      overlayEl.hidden = hasOrigin || nearbyState.loading;
+    }
+
+    const filtered = getFilteredHospitals();
+    if (fitBtn) fitBtn.hidden = !hasOrigin;
+
+    const map = ensureLeafletMap();
+    if (map && typeof window.L !== 'undefined') {
+      if (leafletEl) leafletEl.hidden = false;
+      if (radarEl) radarEl.hidden = true;
+
+      leafletMapState.userLayer.clearLayers();
+      leafletMapState.hospitalLayer.clearLayers();
+      leafletMapState.markersById.clear();
+
+      if (hasOrigin) {
+        window.L.circle([nearbyState.lat, nearbyState.lon], {
+          radius: nearbyState.radiusMeters || 5000,
+          color: '#0b6e93',
+          fillColor: '#1aa3cc',
+          fillOpacity: 0.08,
+          weight: 1.5,
+          dashArray: '5 5'
+        }).addTo(leafletMapState.userLayer);
+
+        const userIcon = window.L.divIcon({
+          className: 'hs-leaflet-div-icon',
+          html: '<div class="hs-map-user-pin"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        window.L.marker([nearbyState.lat, nearbyState.lon], { icon: userIcon, zIndexOffset: 900 })
+          .bindPopup(`<strong>${escapeHtml(t('youAreHere'))}</strong>${nearbyState.areaLabel ? `<br>${escapeHtml(nearbyState.areaLabel)}` : ''}`)
+          .addTo(leafletMapState.userLayer);
+      }
+
+      for (const item of filtered) {
+        const displayName = currentLanguage === 'hi' && item.nameHi ? item.nameHi : item.name;
+        const pinClass = item.hasEmergency || item.is24x7
+          ? 'pin-emergency'
+          : (item.kind === 'hospital' ? 'pin-hospital' : 'pin-clinic');
+        const isSelected = nearbyState.selectedId === item.id;
+        const glyph = item.kind === 'clinic' ? '+' : 'H';
+
+        const icon = window.L.divIcon({
+          className: 'hs-leaflet-div-icon',
+          html: `<div class="hs-map-pin ${pinClass}${isSelected ? ' is-selected' : ''}"><span>${glyph}</span></div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 30],
+          popupAnchor: [0, -28]
+        });
+
+        const telHref = sanitizeTelHref(item.phone);
+        const popupHtml = `
+          <div class="hs-popup-card">
+            <div class="hs-popup-title">${escapeHtml(displayName)}</div>
+            <div class="hs-popup-meta">${escapeHtml(formatDistance(item.distanceKm))}${item.hasEmergency ? ` · ${escapeHtml(t('hospitalBadgeEmergency'))}` : ''}</div>
+            <div class="hs-popup-addr">${escapeHtml(item.address || t('hospitalAddressFallback'))}</div>
+            <div class="hs-popup-actions">
+              ${telHref ? `<a class="hs-popup-btn is-primary" href="${escapeHtml(telHref)}">${escapeHtml(t('hospitalCallBtn'))}</a>` : ''}
+              <a class="hs-popup-btn" href="${buildGoogleMapsDirectionsUrl(item.lat, item.lon)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('hospitalDirectionsBtn'))}</a>
+            </div>
+          </div>
+        `;
+
+        const marker = window.L.marker([item.lat, item.lon], {
+          icon,
+          zIndexOffset: isSelected ? 700 : 300
+        }).bindPopup(popupHtml);
+
+        marker.on('click', () => {
+          nearbyState.selectedId = item.id;
+          nearbyState.selectedCoords = { lat: item.lat, lon: item.lon, name: displayName };
+          if (titleEl) titleEl.textContent = `${t('liveMapTitle')} · ${displayName}`;
+          if (extLink) extLink.href = buildGoogleMapsDirectionsUrl(item.lat, item.lon);
+          $$('#nearbyHospitalsList .hospital-card').forEach(card => {
+            card.classList.toggle('is-selected', card.dataset.hospitalId === item.id);
+          });
+        });
+
+        marker.addTo(leafletMapState.hospitalLayer);
+        leafletMapState.markersById.set(item.id, marker);
+      }
+
+      window.setTimeout(() => {
+        if (!leafletMapState.map) return;
+        leafletMapState.map.invalidateSize();
+        if (nearbyState.focusHospitalId) {
+          const targetMarker = leafletMapState.markersById.get(nearbyState.focusHospitalId);
+          const item = nearbyState.items.find(h => h.id === nearbyState.focusHospitalId);
+          nearbyState.focusHospitalId = null;
+          if (item) {
+            leafletMapState.map.flyTo([item.lat, item.lon], 16, { duration: 0.55 });
+            if (targetMarker) targetMarker.openPopup();
+          }
+        } else if (nearbyState.shouldFitBounds) {
+          nearbyState.shouldFitBounds = false;
+          fitLiveMapBounds();
+        }
+      }, 65);
+    } else {
+      if (leafletEl) leafletEl.hidden = true;
+      if (radarEl) radarEl.hidden = false;
+      renderRadarFallback(filtered, hasOrigin);
+    }
+  }
+
+  function formatNearbyStatusText(meta) {
+    if (!meta) return '';
+    if (meta.type === 'loaded') {
+      const radiusKmLabel = `${meta.radiusKm} ${t('kmUnit')}`;
+      return meta.count > 0
+        ? `${meta.count} ${t('nearbyLoadedCount')} ${radiusKmLabel}${meta.autoExpanded ? ` · ${t('nearbyAutoExpanded')}` : ''}`
+        : `${t('nearbyNoMatchFilter')} (${radiusKmLabel})`;
+    }
+    if (meta.type === 'keys' && Array.isArray(meta.keys)) {
+      return meta.keys.map(k => t(k)).join(' · ');
+    }
+    if (meta.key) return t(meta.key);
+    return meta.text || '';
+  }
+
+  function renderNearbyHospitals() {
+    const listEl = $('#nearbyHospitalsList');
+    const statusEl = $('#nearbyStatusBanner');
+    const summaryEl = $('#nearbyLocationSummary');
+    const mapsBtn = $('#nearbyGoogleMapsBtn');
+    if (!listEl) return;
+
+    if (mapsBtn) {
+      mapsBtn.href = buildGoogleMapsSearchUrl(nearbyState.lat, nearbyState.lon);
+    }
+
+    if (summaryEl) {
+      if (nearbyState.areaLabel) {
+        summaryEl.textContent = `${t('nearLocationPrefix')} ${nearbyState.areaLabel}`;
+      } else {
+        summaryEl.innerHTML = t('nearbyHospitalsLead');
+      }
+    }
+
+    const resolvedStatusText = formatNearbyStatusText(nearbyState.statusMeta);
+    if (statusEl) {
+      if (resolvedStatusText) {
+        statusEl.hidden = false;
+        statusEl.className = `nearby-status-banner is-${nearbyState.statusKind || 'ok'}`;
+        statusEl.innerHTML = `
+          <span class="nearby-status-left">
+            ${nearbyState.loading ? '<span class="nearby-spinner" aria-hidden="true"></span>' : ''}
+            <span>${escapeHtml(resolvedStatusText)}</span>
+          </span>
+        `;
+      } else {
+        statusEl.hidden = true;
+      }
+    }
+
+    updateNearbyMapPreview();
+
+    if (nearbyState.loading && nearbyState.items.length === 0) {
+      listEl.innerHTML = '';
+      return;
+    }
+
+    const filtered = getFilteredHospitals();
+    if (filtered.length === 0) {
+      const hasAnyItems = nearbyState.items.length > 0;
+      const mapsHref = buildGoogleMapsSearchUrl(nearbyState.lat, nearbyState.lon);
+      listEl.innerHTML = `
+        <div class="nearby-empty-card">
+          <strong>${escapeHtml(hasAnyItems ? t('nearbyNoMatchFilter') : t('nearbyPromptTitle'))}</strong>
+          <p>${escapeHtml(hasAnyItems ? '' : t('nearbyPromptText'))}</p>
+          <div class="nearby-empty-actions">
+            ${Number.isFinite(nearbyState.lat) && nearbyState.radiusMeters < 20000 ? `
+              <button type="button" class="btn btn-primary btn-small nearby-expand-radius-btn">${escapeHtml(t('expandRadiusBtn'))}</button>
+            ` : ''}
+            <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+              ${SVG.pin}
+              <span>${escapeHtml(t('openGoogleMaps'))}</span>
+            </a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => {
+      const displayName = currentLanguage === 'hi' && item.nameHi ? item.nameHi : item.name;
+      const telHref = sanitizeTelHref(item.phone);
+      const isSelected = nearbyState.selectedId === item.id;
+      const badges = [];
+      badges.push(`<span class="hospital-badge ${item.kind === 'hospital' ? 'badge-hospital' : 'badge-clinic'}">${escapeHtml(t(item.kind === 'hospital' ? 'hospitalBadgeHospital' : 'hospitalBadgeClinic'))}</span>`);
+      if (item.hasEmergency) {
+        badges.push(`<span class="hospital-badge badge-emergency">${escapeHtml(t('hospitalBadgeEmergency'))}</span>`);
+      }
+      if (item.is24x7) {
+        badges.push(`<span class="hospital-badge badge-hours">${escapeHtml(t('hospitalBadge24x7'))}</span>`);
+      }
+      if (item.operatorType === 'government' || item.operatorType === 'public') {
+        badges.push(`<span class="hospital-badge badge-govt">${escapeHtml(t('hospitalBadgeGovt'))}</span>`);
+      }
+
+      const metaParts = [];
+      if (item.specialty) metaParts.push(item.specialty);
+      if (item.openingHours && !item.is24x7) metaParts.push(item.openingHours);
+
+      return `
+        <article class="hospital-card${isSelected ? ' is-selected' : ''}" data-hospital-id="${escapeHtml(item.id)}">
+          <div class="hospital-card-top">
+            <div class="hospital-badges">${badges.join('')}</div>
+            <span class="hospital-distance-pill">${escapeHtml(formatDistance(item.distanceKm))}</span>
+          </div>
+          <h4 class="hospital-name">${escapeHtml(displayName)}</h4>
+          <p class="hospital-address">
+            ${SVG.pin}
+            <span>${escapeHtml(item.address || t('hospitalAddressFallback'))}</span>
+          </p>
+          ${metaParts.length ? `<div class="hospital-meta-line">${escapeHtml(metaParts.join(' · '))}</div>` : ''}
+          <div class="hospital-card-actions">
+            ${telHref ? `
+              <a href="${escapeHtml(telHref)}" class="btn btn-primary btn-small">
+                ${SVG.phone}
+                <span>${escapeHtml(t('hospitalCallBtn'))} · ${escapeHtml(item.phone)}</span>
+              </a>
+            ` : ''}
+            <a href="${buildGoogleMapsDirectionsUrl(item.lat, item.lon)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+              ${SVG.directions}
+              <span>${escapeHtml(t('hospitalDirectionsBtn'))}</span>
+            </a>
+            <button type="button" class="btn btn-outline btn-small hospital-map-btn" data-id="${escapeHtml(item.id)}" data-lat="${item.lat}" data-lon="${item.lon}" data-name="${escapeHtml(displayName)}">
+              ${SVG.map}
+              <span>${escapeHtml(t('hospitalMapBtn'))}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  async function loadHospitalsAtCoords(lat, lon, { areaLabel = '', radiusMeters = null, loadingKey = 'searchingArea' } = {}) {
+    if (nearbyState.activeAbort) nearbyState.activeAbort.abort();
+    const controller = new AbortController();
+    nearbyState.activeAbort = controller;
+
+    const requestedRadius = Number(radiusMeters || $('#hospitalRadiusSelect')?.value || nearbyState.radiusMeters || 5000);
+    nearbyState.lat = lat;
+    nearbyState.lon = lon;
+    nearbyState.radiusMeters = requestedRadius;
+    nearbyState.areaLabel = areaLabel || '';
+    nearbyState.loading = true;
+    nearbyState.statusKind = 'loading';
+    nearbyState.statusMeta = { key: loadingKey || 'searchingArea' };
+    renderNearbyHospitals();
+
+    const reversePromise = areaLabel ? Promise.resolve(areaLabel) : reverseGeocodeClient(lat, lon, controller.signal);
+
+    try {
+      let result = await fetchNearbyHospitalsClient(lat, lon, requestedRadius, controller.signal);
+      let usedRadius = result.radius || requestedRadius;
+      let autoExpanded = false;
+
+      if (result.items.length === 0 && usedRadius < 20000) {
+        usedRadius = 20000;
+        const expanded = await fetchNearbyHospitalsClient(lat, lon, usedRadius, controller.signal);
+        result = expanded;
+        autoExpanded = expanded.items.length > 0;
+        const radiusEl = $('#hospitalRadiusSelect');
+        if (radiusEl && autoExpanded) radiusEl.value = '20000';
+      }
+
+      const resolvedArea = await reversePromise;
+      if (controller.signal.aborted) return;
+
+      nearbyState.items = result.items;
+      nearbyState.radiusMeters = usedRadius;
+      nearbyState.areaLabel = resolvedArea || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      nearbyState.lastFetchedAt = Date.now();
+      nearbyState.lastQueryLat = lat;
+      nearbyState.lastQueryLon = lon;
+      nearbyState.shouldFitBounds = true;
+      nearbyState.loading = false;
+      nearbyState.selectedId = result.items[0]?.id || null;
+      nearbyState.selectedCoords = result.items[0]
+        ? { lat: result.items[0].lat, lon: result.items[0].lon, name: result.items[0].name }
+        : { lat, lon, name: nearbyState.areaLabel };
+
+      nearbyState.statusKind = result.items.length ? 'ok' : 'warn';
+      nearbyState.statusMeta = {
+        type: 'loaded',
+        count: result.items.length,
+        radiusKm: Math.round(usedRadius / 1000),
+        autoExpanded
+      };
+
+      saveNearbyCache({
+        lat,
+        lon,
+        areaLabel: nearbyState.areaLabel,
+        radiusMeters: usedRadius,
+        fetchedAt: nearbyState.lastFetchedAt,
+        items: result.items
+      });
+      renderNearbyHospitals();
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      nearbyState.loading = false;
+      const cached = loadNearbyCache();
+      if (cached && cached.items.length) {
+        nearbyState.items = cached.items;
+        nearbyState.areaLabel = cached.areaLabel || nearbyState.areaLabel;
+        nearbyState.statusKind = 'warn';
+        nearbyState.statusMeta = { key: 'nearbyOfflineCache' };
+      } else {
+        nearbyState.statusKind = 'error';
+        nearbyState.statusMeta = { key: 'nearbyLookupError' };
+      }
+      renderNearbyHospitals();
+    } finally {
+      if (nearbyState.activeAbort === controller) nearbyState.activeAbort = null;
+    }
+  }
+
+  function locateAndLoadHospitals() {
+    if (!('geolocation' in navigator)) {
+      nearbyState.statusKind = 'warn';
+      nearbyState.statusMeta = { key: 'nearbyGeoUnsupported' };
+      renderNearbyHospitals();
+      return;
+    }
+
+    nearbyState.loading = true;
+    nearbyState.statusKind = 'loading';
+    nearbyState.statusMeta = { key: 'locatingGps' };
+    renderNearbyHospitals();
+
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        loadHospitalsAtCoords(lat, lon, { loadingKey: 'searchingArea' });
+      },
+      err => {
+        nearbyState.loading = false;
+        const cached = loadNearbyCache();
+        const errKey = err?.code === 1 ? 'nearbyGeoDenied' : 'nearbyGeoUnavailable';
+        if (cached && cached.items.length && nearbyState.items.length === 0) {
+          hydrateNearbyFromCacheIfEmpty();
+          nearbyState.statusKind = 'warn';
+          nearbyState.statusMeta = { type: 'keys', keys: [errKey, 'nearbyOfflineCache'] };
+        } else {
+          nearbyState.statusKind = 'warn';
+          nearbyState.statusMeta = { key: errKey };
+        }
+        renderNearbyHospitals();
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 120000 }
+    );
+  }
+
+  function stopLiveTracking({ silent = false } = {}) {
+    if (nearbyState.watchId !== null && 'geolocation' in navigator) {
+      navigator.geolocation.clearWatch(nearbyState.watchId);
+    }
+    nearbyState.watchId = null;
+    if (nearbyState.liveTracking) {
+      nearbyState.liveTracking = false;
+      if (!silent) showToast(t('liveTrackingOff'));
+      updateNearbyMapPreview();
+    }
+  }
+
+  function toggleLiveTracking() {
+    if (nearbyState.liveTracking) {
+      stopLiveTracking();
+      return;
+    }
+    if (!('geolocation' in navigator)) {
+      nearbyState.statusKind = 'warn';
+      nearbyState.statusMeta = { key: 'nearbyGeoUnsupported' };
+      renderNearbyHospitals();
+      return;
+    }
+    nearbyState.liveTracking = true;
+    nearbyState.mapOpen = true;
+    showToast(t('liveTrackingOn'));
+    updateNearbyMapPreview();
+
+    nearbyState.watchId = navigator.geolocation.watchPosition(
+      pos => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const movedSinceQuery = Number.isFinite(nearbyState.lastQueryLat) && Number.isFinite(nearbyState.lastQueryLon)
+          ? haversineKm(nearbyState.lastQueryLat, nearbyState.lastQueryLon, lat, lon)
+          : 999;
+
+        nearbyState.lat = lat;
+        nearbyState.lon = lon;
+        if (nearbyState.items.length > 0) {
+          nearbyState.items = nearbyState.items
+            .map(item => ({ ...item, distanceKm: haversineKm(lat, lon, item.lat, item.lon) }))
+            .sort((a, b) => a.distanceKm - b.distanceKm);
+        }
+        if (movedSinceQuery > 0.6 && !nearbyState.loading) {
+          loadHospitalsAtCoords(lat, lon, { loadingKey: 'searchingArea' });
+        } else {
+          renderNearbyHospitals();
+        }
+      },
+      err => {
+        stopLiveTracking({ silent: true });
+        nearbyState.statusKind = 'warn';
+        nearbyState.statusMeta = { key: err?.code === 1 ? 'nearbyGeoDenied' : 'nearbyGeoUnavailable' };
+        renderNearbyHospitals();
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }
+    );
+  }
+
+  async function searchHospitalsByQuery(rawQuery) {
+    const query = String(rawQuery || '').trim();
+    if (!query) {
+      showToast(t('hospitalEnterQuery'));
+      $('#hospitalSearchInput')?.focus();
+      return;
+    }
+    stopLiveTracking({ silent: true });
+
+    if (nearbyState.activeAbort) nearbyState.activeAbort.abort();
+    const controller = new AbortController();
+    nearbyState.activeAbort = controller;
+
+    nearbyState.loading = true;
+    nearbyState.statusKind = 'loading';
+    nearbyState.statusMeta = { key: 'searchingArea' };
+    renderNearbyHospitals();
+
+    try {
+      const place = await geocodePlaceClient(query, controller.signal);
+      if (controller.signal.aborted) return;
+      if (nearbyState.activeAbort === controller) nearbyState.activeAbort = null;
+      await loadHospitalsAtCoords(place.lat, place.lon, { areaLabel: place.label || query });
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      nearbyState.loading = false;
+      nearbyState.statusKind = 'error';
+      nearbyState.statusMeta = { key: 'nearbyPlaceNotFound' };
+      renderNearbyHospitals();
+    } finally {
+      if (nearbyState.activeAbort === controller) nearbyState.activeAbort = null;
+    }
+  }
+
+  async function handleEmergencyViewActivated() {
+    hydrateNearbyFromCacheIfEmpty();
+    renderNearbyHospitals();
+
+    const isFresh = nearbyState.items.length > 0 && (Date.now() - nearbyState.lastFetchedAt < 180000);
+    if (isFresh || nearbyState.loading || nearbyState.autoRequestedThisSession) return;
+
+    nearbyState.autoRequestedThisSession = true;
+    if (!('geolocation' in navigator)) {
+      if (!nearbyState.items.length) {
+        nearbyState.statusKind = 'warn';
+        nearbyState.statusMeta = { key: 'nearbyGeoUnsupported' };
+        renderNearbyHospitals();
+      }
+      return;
+    }
+
+    try {
+      if (navigator.permissions?.query) {
+        const perm = await navigator.permissions.query({ name: 'geolocation' });
+        if (perm.state === 'denied') {
+          if (!nearbyState.items.length) {
+            nearbyState.statusKind = 'warn';
+            nearbyState.statusMeta = { key: 'nearbyGeoDenied' };
+            renderNearbyHospitals();
+          }
+          return;
+        }
+      }
+    } catch {
+      // ignore permissions query error and try geolocation directly
+    }
+
+    locateAndLoadHospitals();
   }
 
   // ---------------------------------------------------------------------------
@@ -1551,11 +3175,14 @@
   function applyTranslations() {
     document.documentElement.lang = currentLanguage;
     $$('[data-i18n]').forEach(el => {
-      const value = t(el.dataset.i18n);
+      const key = el.dataset.i18n;
+      const value = translations[currentLanguage]?.[key] ?? translations.en[key];
       if (value !== undefined) el.innerHTML = value;
     });
     $$('[data-i18n-placeholder]').forEach(el => {
-      el.placeholder = t(el.dataset.i18nPlaceholder);
+      const key = el.dataset.i18nPlaceholder;
+      const value = translations[currentLanguage]?.[key] ?? translations.en[key];
+      if (value !== undefined) el.placeholder = value;
     });
     $('#chatLanguageLabel').textContent = currentLanguage.toUpperCase();
     $('#languageSelect').value = currentLanguage;
@@ -1567,6 +3194,9 @@
       const viewName = active.id.replace('view-', '');
       const navKey = ({
         overview: 'navOverview',
+        reception: 'navReception',
+        notifier: 'navNotifier',
+        'patient-desk': 'navPatientDesk',
         assistant: 'navAssistant',
         library: 'navLibrary',
         firstaid: 'navFirstAid',
@@ -1577,20 +3207,31 @@
     }
 
     updateAiStatusBadge();
-    updateGreeting();
-    renderHydration();
-    renderDailyTip();
     renderReminders();
+    renderNearbyHospitals();
     renderChatHistory();
     updateBreathingUI(
       breathingRunning ? ['inhale', 'hold', 'exhale'][breathingStepIdx] : null,
       breathingSecLeft
     );
+    if (activeTopicModalKey && !$('#topicModal')?.hidden) {
+      const modalData = topicDetails[resolveTopicKey(activeTopicModalKey)];
+      if (modalData) {
+        $('#modalTitle').textContent = modalData.title[currentLanguage] || modalData.title.en;
+        $('#modalBody').innerHTML = modalData.body[currentLanguage] || modalData.body.en;
+      }
+      stopExplainerSpeech();
+      renderExplainerScene(explainerSceneIdx, false);
+    }
+    document.dispatchEvent(new CustomEvent('healthsakhi:langchange', { detail: { lang: currentLanguage } }));
   }
 
   // Event bindings
   $$('.nav-item').forEach(btn => btn.addEventListener('click', () => navigate(btn.dataset.view)));
-  $$('[data-go]').forEach(btn => btn.addEventListener('click', () => navigate(btn.dataset.go)));
+  document.addEventListener('click', event => {
+    const goEl = event.target.closest('[data-go]');
+    if (goEl) navigate(goEl.dataset.go);
+  });
   $('#mobileMenu')?.addEventListener('click', () => setSidebarOpen(!$('#sidebar').classList.contains('open')));
   $('#mobileCloseBtn')?.addEventListener('click', () => setSidebarOpen(false));
   $('#sidebarBackdrop')?.addEventListener('click', () => setSidebarOpen(false));
@@ -1615,13 +3256,14 @@
     document.body.classList.remove('intro-active');
     if (shell) {
       shell.classList.remove('app-locked');
-      shell.classList.add('app-revealed');
       shell.removeAttribute('aria-hidden');
     }
 
+    intro.classList.remove('is-leaving');
     intro.classList.add('is-leaving');
     window.setTimeout(() => {
       intro.hidden = true;
+      intro.classList.remove('is-leaving');
       if (targetView === 'assistant') {
         $('#chatInput')?.focus({ preventScroll: true });
       } else {
@@ -1630,31 +3272,120 @@
     }, 560);
   }
 
+  function lockToIntro() {
+    const intro = $('#introScreen');
+    const shell = $('#appShell');
+    if (!intro) return;
+    intro.hidden = false;
+    intro.scrollTop = 0;
+    intro.classList.remove('is-leaving');
+    document.body.classList.add('intro-active');
+    if (shell) {
+      shell.classList.add('app-locked');
+      shell.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  window.HealthSakhiUI = {
+    navigate,
+    showToast,
+    getLanguage: () => currentLanguage,
+    escapeHtml,
+    enterMainWebsite,
+    lockToIntro
+  };
+
   $('#startAppBtn')?.addEventListener('click', () => enterMainWebsite());
-  $('#startAskAiBtn')?.addEventListener('click', () => enterMainWebsite('assistant'));
-
-  // Hydration tracker & Daily gentle tip controls
-  $('#hydrationPlusBtn')?.addEventListener('click', () => setHydration(getHydrationCount() + 1));
-  $('#hydrationMinusBtn')?.addEventListener('click', () => setHydration(getHydrationCount() - 1));
-  $('#hydrationDrops')?.addEventListener('click', event => {
-    const btn = event.target.closest('.hydration-drop-btn');
-    if (!btn) return;
-    const target = Number(btn.dataset.glass);
-    const current = getHydrationCount();
-    setHydration(target === current ? target - 1 : target);
+  $('#startAskAiBtn')?.addEventListener('click', () => {
+    if (window.HealthSakhiPortal?.loginAsGuest) {
+      window.HealthSakhiPortal.loginAsGuest('assistant');
+    } else {
+      enterMainWebsite('assistant');
+    }
+  });
+  $('#startEmergencyBtn')?.addEventListener('click', () => {
+    if (window.HealthSakhiPortal?.loginAsGuest) {
+      window.HealthSakhiPortal.loginAsGuest('emergency');
+    } else {
+      enterMainWebsite('emergency');
+    }
   });
 
-  $('#nextTipBtn')?.addEventListener('click', () => {
-    dailyTipIdx = (dailyTipIdx + 1) % DAILY_TIPS.length;
-    renderDailyTip();
+  // Nearby Hospitals (Emergency View)
+  $('#locateHospitalsBtn')?.addEventListener('click', locateAndLoadHospitals);
+  $('#liveTrackBtn')?.addEventListener('click', toggleLiveTracking);
+  $('#fitMapBoundsBtn')?.addEventListener('click', () => {
+    nearbyState.focusHospitalId = null;
+    nearbyState.shouldFitBounds = true;
+    updateNearbyMapPreview();
   });
-
-  $('#dailyTipAskBtn')?.addEventListener('click', () => {
-    const tip = DAILY_TIPS[dailyTipIdx % DAILY_TIPS.length];
-    const prompt = tip.prompt[currentLanguage] || tip.prompt.en;
-    if (prompt) {
-      navigate('assistant');
-      sendChatMessage(prompt);
+  $('#hospitalLocationForm')?.addEventListener('submit', event => {
+    event.preventDefault();
+    searchHospitalsByQuery($('#hospitalSearchInput')?.value || '');
+  });
+  $('#hospitalRadiusSelect')?.addEventListener('change', event => {
+    const nextRadius = Number(event.target.value) || 5000;
+    nearbyState.radiusMeters = nextRadius;
+    if (Number.isFinite(nearbyState.lat) && Number.isFinite(nearbyState.lon)) {
+      loadHospitalsAtCoords(nearbyState.lat, nearbyState.lon, {
+        areaLabel: nearbyState.areaLabel,
+        radiusMeters: nextRadius
+      });
+    }
+  });
+  $('#nearbyFilterPills')?.addEventListener('click', event => {
+    const pill = event.target.closest('[data-hospital-filter]');
+    if (!pill) return;
+    nearbyState.filter = pill.dataset.hospitalFilter || 'all';
+    nearbyState.shouldFitBounds = true;
+    $$('#nearbyFilterPills .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+    renderNearbyHospitals();
+  });
+  $('#toggleHospitalMapBtn')?.addEventListener('click', () => {
+    nearbyState.mapOpen = !nearbyState.mapOpen;
+    if (nearbyState.mapOpen) nearbyState.shouldFitBounds = true;
+    updateNearbyMapPreview();
+  });
+  $('#closeHospitalMapBtn')?.addEventListener('click', () => {
+    nearbyState.mapOpen = false;
+    updateNearbyMapPreview();
+  });
+  $('#nearbyRadarFallback')?.addEventListener('click', event => {
+    const pin = event.target.closest('.radar-pin-node');
+    if (pin?.dataset.id) selectHospitalOnMap(pin.dataset.id);
+  });
+  $('#nearbyHospitalsList')?.addEventListener('click', event => {
+    const expandBtn = event.target.closest('.nearby-expand-radius-btn');
+    if (expandBtn && Number.isFinite(nearbyState.lat) && Number.isFinite(nearbyState.lon)) {
+      const radiusEl = $('#hospitalRadiusSelect');
+      if (radiusEl) radiusEl.value = '20000';
+      loadHospitalsAtCoords(nearbyState.lat, nearbyState.lon, {
+        areaLabel: nearbyState.areaLabel,
+        radiusMeters: 20000
+      });
+      return;
+    }
+    const mapBtn = event.target.closest('.hospital-map-btn');
+    if (!mapBtn) return;
+    const lat = Number(mapBtn.dataset.lat);
+    const lon = Number(mapBtn.dataset.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    nearbyState.mapOpen = true;
+    selectHospitalOnMap(mapBtn.dataset.id || '', { fly: true });
+    $('#nearbyMapWrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  window.addEventListener('resize', () => {
+    if (leafletMapState.map && nearbyState.mapOpen && $('#view-emergency')?.classList.contains('active')) {
+      leafletMapState.map.invalidateSize();
+    }
+  });
+  document.addEventListener('healthsakhi:navigate', event => {
+    if (event.detail?.viewName === 'emergency') {
+      window.setTimeout(() => {
+        if (!document.body.classList.contains('intro-active')) {
+          handleEmergencyViewActivated();
+        }
+      }, 60);
     }
   });
 
@@ -1818,6 +3549,17 @@
   }));
   $('#librarySearch')?.addEventListener('input', filterLibraryTopics);
   $$('.topic-open').forEach(btn => btn.addEventListener('click', () => openTopic(btn.dataset.topic)));
+  $('#explainerPlayPauseBtn')?.addEventListener('click', toggleExplainerPlayback);
+  $('#explainerListenBtn')?.addEventListener('click', toggleExplainerSpeech);
+  $('#explainerTimeline')?.addEventListener('click', event => {
+    const seg = event.target.closest('[data-scene]');
+    if (!seg) return;
+    const targetIdx = Number(seg.dataset.scene);
+    if (Number.isNaN(targetIdx)) return;
+    stopExplainerSpeech();
+    renderExplainerScene(targetIdx, true);
+    if (explainerPlaying) startExplainerLoop();
+  });
   $('#closeTopicModal')?.addEventListener('click', closeTopicModal);
   $('#topicModal')?.addEventListener('click', event => {
     if (event.target === $('#topicModal')) closeTopicModal();

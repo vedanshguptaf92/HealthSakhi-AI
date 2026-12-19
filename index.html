@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b6690" />
   <meta name="description" content="HealthSakhi AI is a bilingual health awareness and intelligent companion web application." />
@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -112,152 +113,156 @@
       </label>
     </div>
 
-    <div class="intro-card">
+    <div class="intro-card intro-auth-card">
       <div class="intro-content">
-        <span class="intro-kicker" data-i18n="introKicker">BILINGUAL HEALTH AWARENESS &amp; CARE</span>
-        <h1 id="introTitle" data-i18n="introTitle">Your calm space for <em>everyday health.</em></h1>
-        <p class="intro-lead" data-i18n="introLead">Explore trusted wellness habits, bilingual AI awareness guidance, first-aid basics and medicine reminders — all in one private space.</p>
+        <span class="intro-kicker" data-i18n="introKicker">BILINGUAL HEALTH AWARENESS &amp; HOSPITAL CARE</span>
+        <h1 id="introTitle" data-i18n="introTitle">Your calm space for <em>everyday health &amp; care.</em></h1>
+        <p class="intro-lead" data-i18n="introLead">One simple portal that adapts to your role — calm self-care for patients, or instant desk control for reception.</p>
 
-        <div class="intro-bento-row">
-          <div class="intro-bento-item">
+        <div class="intro-role-guide">
+          <div class="intro-guide-item">
             <span class="intro-bento-icon" aria-hidden="true">
-              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </span>
             <div>
-              <strong>20+</strong>
-              <span data-i18n="introStatTopics">Health Topics</span>
+              <strong data-i18n="introGuidePatientTitle">Patient Portal</strong>
+              <span data-i18n="introGuidePatientDesc">Call nurse to bedside, book doctor appointments, raise inquiries &amp; track alerts.</span>
             </div>
           </div>
-          <div class="intro-bento-item">
+          <div class="intro-guide-item">
             <span class="intro-bento-icon icon-butter" aria-hidden="true">
-              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             </span>
             <div>
-              <strong>EN · HI</strong>
-              <span data-i18n="introStatAi">Smart AI Guide</span>
-            </div>
-          </div>
-          <div class="intro-bento-item">
-            <span class="intro-bento-icon" aria-hidden="true">
-              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <div>
-              <strong>100%</strong>
-              <span data-i18n="introStatPrivate">On-Device</span>
+              <strong data-i18n="introGuideAdminTitle">Administrative Reception</strong>
+              <span data-i18n="introGuideAdminDesc">Record patients &amp; illnesses, assign beds/rooms &amp; send 1-click Phone + WhatsApp alerts.</span>
             </div>
           </div>
         </div>
 
         <div class="intro-cta-row">
-          <button class="intro-start-btn" id="startAppBtn" type="button">
-            <span class="start-btn-glow" aria-hidden="true"></span>
-            <span class="start-btn-text" data-i18n="introStartBtn">Start HealthSakhi</span>
+          <button class="intro-quick-btn" id="startAskAiBtn" type="button">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
+            <span data-i18n="introQuickAiBtn">Guest AI Chat</span>
+          </button>
+          <button class="intro-quick-btn intro-emergency-btn" id="startEmergencyBtn" type="button">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span data-i18n="introEmergencyBtn">Emergency &amp; Hospitals</span>
+          </button>
+          <span class="intro-note">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="introNote">Works offline &amp; with live server</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Dual Login System Panel (Patient Login + Administrative Login) -->
+      <div class="intro-login-panel" id="introLoginPanel">
+        <div class="auth-role-tabs" role="tablist" aria-label="Select login portal">
+          <button class="auth-role-tab active" type="button" role="tab" aria-selected="true" data-auth-tab="patient">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-i18n="authTabPatient">Patient Login</span>
+          </button>
+          <button class="auth-role-tab" type="button" role="tab" aria-selected="false" data-auth-tab="admin">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="authTabAdmin">Administrative Login</span>
+          </button>
+        </div>
+
+        <!-- Patient Sign In Form -->
+        <form class="auth-form" id="patientLoginForm">
+          <div class="auth-form-head">
+            <strong data-i18n="patientLoginHeading">Patient Care Portal</strong>
+            <span data-i18n="patientLoginSub">Book doctor appointments, call nurse, raise inquiries &amp; view alerts.</span>
+          </div>
+          <label for="patientLoginIdentifier" data-i18n="patientIdPhoneLabel">Patient ID or Phone Number</label>
+          <input id="patientLoginIdentifier" type="text" required placeholder="e.g. PT-1001 or +919876543210" autocomplete="username" />
+
+          <label for="patientLoginPin" data-i18n="patientPinLabel">Access PIN</label>
+          <input id="patientLoginPin" type="password" required placeholder="Demo PIN: 1234" value="1234" autocomplete="current-password" />
+
+          <div class="auth-error" id="patientAuthError" hidden></div>
+
+          <button class="intro-start-btn auth-submit-btn" type="submit">
+            <span class="start-btn-text" data-i18n="patientSignInBtn">Enter Patient Portal</span>
             <span class="start-btn-icon" aria-hidden="true">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </span>
           </button>
-          <button class="intro-quick-btn" id="startAskAiBtn" type="button">
-            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
-            <span data-i18n="introQuickAiBtn">Open AI Chat</span>
+
+          <div class="auth-demo-row">
+            <span class="auth-demo-label" data-i18n="quickDemoLabel">Quick demo:</span>
+            <button type="button" class="auth-demo-chip" id="fillSamplePatientBtn" data-i18n="fillSamplePatient">Fill Sample Patient</button>
+            <button type="button" class="auth-demo-chip" data-demo-patient="PT-1001">Aarav · Bed 101</button>
+            <button type="button" class="auth-demo-chip" data-demo-patient="PT-1002">Priya · Room 201</button>
+            <button type="button" class="auth-link-btn" id="togglePatientRegisterBtn" data-i18n="newPatientRegister">New Patient? Register</button>
+          </div>
+        </form>
+
+        <!-- New Patient Registration Form -->
+        <form class="auth-form" id="patientRegisterForm" hidden>
+          <div class="auth-form-head">
+            <strong data-i18n="registerPatientHeading">New Patient Registration</strong>
+            <span data-i18n="registerPatientSub">Creates your patient profile &amp; signs you in immediately.</span>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="regPatientName" data-i18n="fullNameLabel">Full Name</label>
+              <input id="regPatientName" type="text" required placeholder="e.g. Anjali Verma" />
+            </div>
+            <div>
+              <label for="regPatientAge" data-i18n="ageLabel">Age</label>
+              <input id="regPatientAge" type="number" min="1" max="120" value="28" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="regPatientPhone" data-i18n="phoneLabel">Phone / WhatsApp</label>
+              <input id="regPatientPhone" type="tel" required placeholder="+91 98XXXXXXXX" />
+            </div>
+            <div>
+              <label for="regPatientPin" data-i18n="createPinLabel">Create PIN</label>
+              <input id="regPatientPin" type="password" required value="1234" maxlength="8" />
+            </div>
+          </div>
+          <label for="regPatientIlls" data-i18n="illsReasonLabel">Health Concern / Symptoms</label>
+          <input id="regPatientIlls" type="text" placeholder="e.g. Fever, checkup, headache" />
+
+          <div class="auth-error" id="patientRegError" hidden></div>
+
+          <div class="auth-reg-actions">
+            <button type="button" class="btn btn-outline" id="backToPatientLoginBtn" data-i18n="backToLogin">Back</button>
+            <button type="submit" class="btn btn-primary" data-i18n="registerAndEnterBtn">Register &amp; Enter</button>
+          </div>
+        </form>
+
+        <!-- Administrative / Receptionist Login Form -->
+        <form class="auth-form" id="adminLoginForm" hidden>
+          <div class="auth-form-head">
+            <strong data-i18n="adminLoginHeading">Reception &amp; Hospital Administration</strong>
+            <span data-i18n="adminLoginSub">Manage patient records, illnesses, beds/rooms, doctor appointments &amp; 1-click Phone/WhatsApp alerts.</span>
+          </div>
+          <label for="adminLoginUser" data-i18n="staffUserLabel">Staff Username</label>
+          <input id="adminLoginUser" type="text" required placeholder="admin or reception" autocomplete="username" />
+
+          <label for="adminLoginPass" data-i18n="staffPassLabel">Password / Access PIN</label>
+          <input id="adminLoginPass" type="password" required placeholder="Enter staff password" autocomplete="current-password" />
+
+          <div class="auth-error" id="adminAuthError" hidden></div>
+
+          <button class="intro-start-btn auth-submit-btn auth-admin-btn" type="submit">
+            <span class="start-btn-text" data-i18n="adminSignInBtn">Enter Receptionist Backend</span>
+            <span class="start-btn-icon" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
           </button>
-        </div>
 
-        <p class="intro-note">
-          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span data-i18n="introNote">Private on this device · Awareness &amp; wellness only</span>
-        </p>
-      </div>
-
-      <div class="intro-visual" aria-hidden="true">
-        <div class="intro-float-chip chip-top">
-          <span class="chip-dot"></span>
-          <span data-i18n="introChipAi">Smart AI · Ready</span>
-        </div>
-
-        <!-- Custom Minimalist Vector Clipart Illustration (100% SVG, zero emojis/raster images) -->
-        <div class="intro-clipart">
-          <svg class="intro-clipart-svg" viewBox="0 0 280 200" role="img">
-            <defs>
-              <linearGradient id="clipTealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#085478" />
-                <stop offset="52%" stop-color="#0e8bb8" />
-                <stop offset="100%" stop-color="#22b8b2" />
-              </linearGradient>
-              <linearGradient id="clipMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fff8d9" />
-                <stop offset="55%" stop-color="#fde9a2" />
-                <stop offset="100%" stop-color="#d7eff9" />
-              </linearGradient>
-              <linearGradient id="clipLeafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="50%" stop-color="#1aa3cc" />
-                <stop offset="100%" stop-color="#0b6690" />
-              </linearGradient>
-            </defs>
-
-            <!-- Soft ground shadow & butter-yellow / ocean-blue aura backdrop -->
-            <ellipse cx="140" cy="172" rx="84" ry="11" fill="#0b6690" fill-opacity="0.1" />
-            <circle class="clip-aura" cx="140" cy="98" r="68" fill="url(#clipMintGrad)" opacity="0.82" />
-            <circle class="clip-aura-ring" cx="140" cy="98" r="78" fill="none" stroke="#0e8bb8" stroke-opacity="0.26" stroke-width="1.4" stroke-dasharray="5 6" />
-
-            <!-- Botanical Wellness Leaves Clipart (left & right) -->
-            <g class="clip-leaf-left">
-              <path d="M84 148C64 134 57 108 66 84c20 9 34 27 33 52-4 5-9 9-15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
-              <path d="M68 92c8 16 14 33 17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
-            </g>
-            <g class="clip-leaf-right">
-              <path d="M196 148c20-14 27-40 18-64-20 9-34 27-33 52 4 5 9 9 15 12Z" fill="url(#clipLeafGrad)" fill-opacity="0.84" />
-              <path d="M212 92c-8 16-14 33-17 52" fill="none" stroke="#eef9fd" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
-            </g>
-
-            <!-- Central Heart & ECG Clipart Emblem -->
-            <g class="clip-heart-group">
-              <path d="M140 148S84 114.5 84 74.5a30 30 0 0 1 56-14.8 30 30 0 0 1 56 14.8c0 40-56 73.5-56 73.5Z" fill="url(#clipTealGrad)" />
-              <path d="M140 142S91 112 91 76.5a24 24 0 0 1 45.5-10.5l3.5 6.8 3.5-6.8A24 24 0 0 1 189 76.5c0 35.5-49 65.5-49 65.5Z" fill="#ffffff" fill-opacity="0.14" />
-              <path d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-              <path class="clip-ecg-sweep" d="M98 92h22l8.5-18 11 35 10-22 6.5 5H182" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-
-            <!-- Floating Clipart Badge 1: Medical Shield Cross (top-left) -->
-            <g class="clip-float-a" transform="translate(36 42)">
-              <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
-              <path d="M19 9l9 3.6v6.8c0 5.4-3.7 9.9-9 11.6-5.3-1.7-9-6.2-9-11.6v-6.8L19 9Z" fill="#e5f4fb" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
-              <path d="M19 15v7M15.5 18.5h7" stroke="#0b6690" stroke-width="1.8" stroke-linecap="round" />
-            </g>
-
-            <!-- Floating Clipart Badge 2: Hydration Droplet (top-right) -->
-            <g class="clip-float-b" transform="translate(206 38)">
-              <rect x="0" y="0" width="38" height="38" rx="12" fill="#ffffff" stroke="#cfe7f3" stroke-width="1.4" />
-              <path d="M19 9.5S12.5 17 12.5 21.5a6.5 6.5 0 0 0 13 0C25.5 17 19 9.5 19 9.5Z" fill="#38bdf8" fill-opacity="0.25" stroke="#0b6690" stroke-width="1.7" stroke-linejoin="round" />
-              <path d="M16 22c1 1.5 2.4 2 4 1.8" fill="none" stroke="#0b6690" stroke-width="1.4" stroke-linecap="round" />
-            </g>
-
-            <!-- Floating Clipart Badge 3: Butter-Yellow Care Sparkle (bottom-right) -->
-            <g class="clip-float-c" transform="translate(216 122)">
-              <circle cx="15" cy="15" r="15" fill="#fff7d6" stroke="#f5d87a" stroke-width="1.4" />
-              <path d="M15 7.5l1.6 4.4 4.4 1.6-4.4 1.6L15 19.5l-1.6-4.4-4.4-1.6 4.4-1.6L15 7.5Z" fill="#eab32e" />
-            </g>
-
-            <!-- Minimalist floating dot & sparkle accents -->
-            <circle class="clip-twinkle" cx="62" cy="134" r="4.2" fill="#f6cb4d" />
-            <circle class="clip-twinkle clip-twinkle-delay" cx="195" cy="24" r="3.2" fill="#1aa3cc" />
-          </svg>
-        </div>
-
-        <div class="intro-pillars">
-          <span class="intro-pillar">
-            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
-            <span data-i18n="introPillarAi">Smart AI Guide</span>
-          </span>
-          <span class="intro-pillar">
-            <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span data-i18n="introPillarFirstAid">First-Aid Basics</span>
-          </span>
-          <span class="intro-pillar">
-            <svg class="icon icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
-            <span data-i18n="introPillarReminders">Daily Reminders</span>
-          </span>
-        </div>
+          <div class="auth-demo-row">
+            <span class="auth-demo-label" data-i18n="demoCredentialsLabel">Quick fill:</span>
+            <button type="button" class="auth-demo-chip" id="fillDemoAdminBtn" data-i18n="fillAdminDemo">Fill Admin Demo</button>
+            <button type="button" class="auth-demo-chip" id="fillDemoReceptionBtn" data-i18n="fillReceptionDemo">Fill Reception Demo</button>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -284,41 +289,61 @@
         </button>
       </div>
 
-      <div class="sidebar-label" data-i18n="workspace">WORKSPACE</div>
+      <div class="sidebar-label" id="sidebarWorkspaceLabel" data-i18n="workspace">WORKSPACE</div>
       <nav class="nav-list" aria-label="Main navigation">
-        <button class="nav-item active" data-view="overview" type="button">
+        <button class="nav-item active" data-view="overview" data-roles="patient,admin" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
           </span>
-          <span data-i18n="navOverview">Overview</span>
+          <span id="navOverviewLabel" data-i18n="navOverview">Overview</span>
         </button>
-        <button class="nav-item" data-view="assistant" type="button">
+        <button class="nav-item" data-view="reception" data-roles="admin" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>
+          </span>
+          <span data-i18n="navReception">Reception Backend</span>
+          <span class="nav-badge" id="navDeskQueueBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="notifier" data-roles="admin" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </span>
+          <span data-i18n="navNotifier">Phone &amp; WhatsApp Notifier</span>
+        </button>
+        <button class="nav-item" data-view="patient-desk" data-roles="patient" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
+          <span data-i18n="navPatientDesk">Care Desk &amp; Nurse</span>
+          <span class="nav-badge" id="navPatientAlertBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="assistant" data-roles="patient,admin" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/><path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z"/><path d="M19 14l.7 1.6L21.3 16l-1.6.7L19 18.3l-.7-1.6-1.6-.7 1.6-.7L19 14z"/></svg>
           </span>
           <span data-i18n="navAssistant">AI Assistant</span>
           <span class="nav-dot" aria-hidden="true"></span>
         </button>
-        <button class="nav-item" data-view="library" type="button">
+        <button class="nav-item" data-view="library" data-roles="patient,admin" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg>
           </span>
           <span data-i18n="navLibrary">Health library</span>
         </button>
-        <button class="nav-item" data-view="firstaid" type="button">
+        <button class="nav-item" data-view="firstaid" data-roles="patient,admin" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 5V3h6v2"/><path d="M12 10v6M9 13h6"/></svg>
           </span>
           <span data-i18n="navFirstAid">First-aid guide</span>
         </button>
-        <button class="nav-item" data-view="reminders" type="button">
+        <button class="nav-item" data-view="reminders" data-roles="patient" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
           </span>
           <span data-i18n="navReminders">Medicine reminders</span>
           <span class="nav-badge" id="navReminderBadge" hidden>0</span>
         </button>
-        <button class="nav-item emergency-nav" data-view="emergency" type="button">
+        <button class="nav-item emergency-nav" data-view="emergency" data-roles="patient,admin" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 8v4M10 10h4"/></svg>
           </span>
@@ -352,10 +377,29 @@
           <strong id="breadcrumbCurrent">Overview</strong>
         </div>
         <div class="topbar-actions">
-          <span class="privacy-chip">
-            <span class="privacy-dot" aria-hidden="true"></span>
-            <span data-i18n="privateOnDevice">Private · on this device</span>
-          </span>
+          <div class="role-session-pill" id="roleSessionPill">
+            <span class="role-session-dot" aria-hidden="true"></span>
+            <span id="roleSessionLabel">Patient Portal</span>
+          </div>
+          <div class="inapp-bell-wrap" data-roles="patient">
+            <button class="btn btn-outline btn-small inapp-bell-btn" id="patientInAppBellBtn" type="button" aria-expanded="false" aria-controls="patientInAppDrawer" title="In-App Notifications">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span data-i18n="alertsBellLabel">Alerts</span>
+              <span class="inapp-bell-badge" id="patientTopBellBadge" hidden>0</span>
+            </button>
+            <div class="inapp-drawer" id="patientInAppDrawer" hidden>
+              <div class="inapp-drawer-head">
+                <strong data-i18n="inAppAlertsTitle">In-App Notifications</strong>
+                <button type="button" class="auth-link-btn" id="markAllAlertsReadBtn" data-i18n="markAllReadBtn">Mark all read</button>
+              </div>
+              <div class="inapp-drawer-list" id="patientInAppDrawerList"></div>
+              <button type="button" class="btn btn-primary btn-small btn-wide" id="openFullAlertsBtn" data-go="patient-desk" data-desk-focus="alerts" data-i18n="openAllAlertsBtn">Open Full Alerts Tab</button>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-small topbar-logout-btn" id="switchPortalBtn" type="button" title="Switch Login / Logout">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span data-i18n="switchLoginBtn">Switch Login</span>
+          </button>
           <label class="language-select-wrap" for="languageSelect">
             <span class="language-symbol" aria-hidden="true">
               <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
@@ -376,27 +420,70 @@
         <section class="view active" id="view-overview">
           <div class="welcome-row">
             <div>
-              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="welcomeEyebrow">YOUR EVERYDAY HEALTH COMPANION</span></div>
-              <h1 data-i18n="welcomeTitle">A healthier you, <em>one step at a time.</em></h1>
-              <p class="lead" data-i18n="welcomeLead">Simple health awareness, helpful reminders and first-aid basics — in the language you’re comfortable with.</p>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span id="overviewEyebrowText" data-i18n="welcomeEyebrow">YOUR EVERYDAY HEALTH COMPANION</span></div>
+              <h1 id="overviewTitleText" data-i18n="welcomeTitle">A healthier you, <em>one step at a time.</em></h1>
+              <p class="lead" id="overviewLeadText" data-i18n="welcomeLead">Simple health awareness, helpful reminders and first-aid basics — in the language you’re comfortable with.</p>
             </div>
-            <div class="welcome-pills">
-              <div class="greeting-pill" id="greetingPill">
-                <span class="greeting-icon" id="greetingIcon" aria-hidden="true">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                </span>
-                <span id="greetingText">Good morning</span>
-              </div>
-              <div class="date-pill">
-                <span class="date-icon" aria-hidden="true">
-                  <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                </span>
-                <span id="todayDate">Today</span>
-              </div>
+            <div class="date-pill">
+              <span class="date-icon" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </span>
+              <span id="todayDate">Today</span>
             </div>
           </div>
 
-          <div class="hero-banner">
+          <!-- Role-Adaptive Overview Strip: PATIENT -->
+          <div class="role-overview-strip" id="patientOverviewStrip" data-roles="patient" hidden>
+            <div class="role-kpi-grid" id="patientOverviewKpis"></div>
+            <div class="role-action-bar">
+              <button class="btn btn-primary btn-small" type="button" data-go="patient-desk" data-desk-focus="nurse">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span data-i18n="callNurseBtn">Call Nurse Now</span>
+              </button>
+              <button class="btn btn-outline btn-small" type="button" data-go="patient-desk" data-desk-focus="appointment">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span data-i18n="bookAppointmentBtn">Book Doctor Appointment</span>
+              </button>
+              <button class="btn btn-outline btn-small" type="button" data-go="patient-desk" data-desk-focus="inquiry">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="raiseInquiryBtn">Raise Inquiry</span>
+              </button>
+              <a class="btn btn-outline btn-small" href="tel:+918299529290">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span data-i18n="callDeskDirect">Call Desk (+91-82995-29290)</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Role-Adaptive Overview Strip: ADMINISTRATIVE / RECEPTIONIST -->
+          <div class="role-overview-strip" id="adminOverviewStrip" data-roles="admin" hidden>
+            <div class="role-kpi-grid" id="adminOverviewKpis"></div>
+            <div id="adminLiveAlertStrip"></div>
+            <div class="role-action-bar">
+              <button class="btn btn-primary btn-small" type="button" data-go="reception" data-rec-tab="patients">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                <span data-i18n="adminQuickAddPatient">Record Patient &amp; Ills</span>
+              </button>
+              <button class="btn btn-outline btn-small" type="button" data-go="reception" data-rec-tab="beds">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>
+                <span data-i18n="adminQuickBeds">Bed &amp; Room Matrix</span>
+              </button>
+              <button class="btn btn-outline btn-small" type="button" data-go="reception" data-rec-tab="appointments">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span data-i18n="adminQuickApts">Doctor Appointments</span>
+              </button>
+              <button class="btn btn-outline btn-small" type="button" data-go="notifier">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span data-i18n="adminQuickNotify">1-Click Phone &amp; WhatsApp Notifier</span>
+              </button>
+              <button class="btn btn-outline btn-small" type="button" data-go="reception" data-alexa-focus="1">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span data-i18n="adminQuickAlexa">Ask Alexa (Live Count)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-banner" data-roles="patient">
             <div class="hero-copy">
               <span class="hero-kicker" data-i18n="heroKicker">A LITTLE CARE GOES A LONG WAY</span>
               <h2 data-i18n="heroTitle">Your health deserves<br>everyday attention.</h2>
@@ -465,7 +552,7 @@
             </div>
           </div>
 
-          <div class="section-heading">
+          <div class="section-heading" data-roles="patient">
             <div>
               <span class="section-kicker" data-i18n="quickAccess">QUICK ACCESS</span>
               <h2 data-i18n="makeItEasy">What would you like to do?</h2>
@@ -473,7 +560,7 @@
             <span class="muted-caption" data-i18n="chooseAction">Choose an action to get started</span>
           </div>
 
-          <div class="quick-grid">
+          <div class="quick-grid" data-roles="patient">
             <button class="quick-card quick-ai" data-go="assistant" type="button">
               <span class="quick-icon" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/><path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z"/></svg>
@@ -519,7 +606,7 @@
             </button>
           </div>
 
-          <div class="lower-grid">
+          <div class="lower-grid" data-roles="patient">
             <div class="panel habit-panel">
               <div class="panel-head">
                 <div>
@@ -619,79 +706,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Interactive Hydration & Daily Tip Bento Row -->
-          <div class="wellness-bento-row">
-            <div class="panel hydration-panel" id="hydrationPanel">
-              <div class="panel-head">
-                <div>
-                  <span class="section-kicker" data-i18n="hydrationKicker">DAILY HYDRATION</span>
-                  <h3 data-i18n="hydrationTitle">Water check-in</h3>
-                </div>
-                <span class="hydration-count-pill" id="hydrationCountPill">0 / 8</span>
-              </div>
-
-              <div class="hydration-body">
-                <div class="hydration-glass-wrap" aria-hidden="true">
-                  <svg class="hydration-glass-svg" viewBox="0 0 92 108">
-                    <defs>
-                      <clipPath id="glassInnerClip">
-                        <path d="M20 22 L72 22 L65 90 Q64 96 58 96 L34 96 Q28 96 27 90 Z" />
-                      </clipPath>
-                      <linearGradient id="waterFillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8" />
-                        <stop offset="100%" stop-color="#0b6e93" />
-                      </linearGradient>
-                    </defs>
-                    <g clip-path="url(#glassInnerClip)">
-                      <rect class="hydration-fill-rect" id="hydrationFillRect" x="14" y="96" width="64" height="82" fill="url(#waterFillGrad)" />
-                      <path class="hydration-wave-top" id="hydrationWaveTop" d="M12 96 Q28 90 46 96 T80 96 L80 106 L12 106 Z" fill="#7dd3fc" opacity="0.65" />
-                    </g>
-                    <path d="M18 18 L74 18 L66 91 Q65 98 58 98 L34 98 Q27 98 26 91 Z" fill="none" stroke="#0b6690" stroke-width="2.4" stroke-linejoin="round" />
-                    <path d="M27 32 L30 78" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round" />
-                  </svg>
-                </div>
-
-                <div class="hydration-controls-col">
-                  <p class="hydration-status-text" id="hydrationStatusText" data-i18n="hydrationStartHint">Tap + to log each glass of water you drink today.</p>
-                  <div class="hydration-drops" id="hydrationDrops" role="group" aria-label="Water glasses"></div>
-                  <div class="hydration-btn-row">
-                    <button class="btn btn-outline btn-small" id="hydrationMinusBtn" type="button" aria-label="Decrease water glass">
-                      <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
-                    </button>
-                    <button class="btn btn-primary btn-small" id="hydrationPlusBtn" type="button">
-                      <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                      <span data-i18n="addGlassBtn">Add 1 glass</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel tip-panel" id="dailyTipPanel">
-              <div class="panel-head">
-                <div>
-                  <span class="section-kicker" data-i18n="tipKicker">TODAY'S GENTLE TIP</span>
-                  <h3 id="dailyTipTitle">20-20-20 Eye Rest</h3>
-                </div>
-                <button class="btn btn-outline btn-small" id="nextTipBtn" type="button">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                  <span data-i18n="nextTipBtn">Next tip</span>
-                </button>
-              </div>
-
-              <div class="tip-body">
-                <div class="tip-clipart" id="dailyTipClipart" aria-hidden="true"></div>
-                <div class="tip-copy">
-                  <p id="dailyTipText"></p>
-                  <button class="text-link" id="dailyTipAskBtn" type="button">
-                    <span data-i18n="tipAskAi">Ask HealthSakhi more</span>
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
         </section>
 
         <!-- ASSISTANT -->
@@ -733,6 +747,34 @@
                     <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                   </button>
                   <span class="chat-language" id="chatLanguageLabel">EN</span>
+                </div>
+              </div>
+
+              <!-- High-Visibility Red-Flag Emergency Triage Card -->
+              <div class="chat-triage-card" id="chatEmergencyTriageCard" role="alert" hidden>
+                <div class="triage-card-main">
+                  <span class="triage-icon" aria-hidden="true">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                  </span>
+                  <div class="triage-copy">
+                    <strong data-i18n="triageCardTitle">Urgent Red-Flag Alert — Seek Immediate Care</strong>
+                    <span data-i18n="triageCardSub">Do not wait for chat guidance if someone has chest pain, trouble breathing, heavy bleeding, or is unresponsive.</span>
+                  </div>
+                </div>
+                <div class="triage-actions">
+                  <a class="btn btn-light btn-small triage-call-btn" href="tel:112">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span data-i18n="triageCall112">Call 112</span>
+                  </a>
+                  <a class="btn btn-outline btn-small triage-manas-btn" href="tel:14416">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span data-i18n="triageCallManas">Tele-MANAS 14416</span>
+                  </a>
+                  <button type="button" class="btn btn-outline btn-small triage-manas-btn" data-go="emergency">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span data-i18n="triageNearbyHospitals">Nearby Hospitals</span>
+                  </button>
+                  <button type="button" class="triage-dismiss-btn" id="dismissTriageCardBtn" aria-label="Dismiss alert">×</button>
                 </div>
               </div>
 
@@ -1171,6 +1213,100 @@
             </div>
           </div>
 
+          <div class="panel nearby-hospitals-panel" id="nearbyHospitalsPanel">
+            <div class="nearby-hospitals-head">
+              <div>
+                <span class="section-kicker" data-i18n="nearbyHospitalsKicker">NEAREST CARE FACILITIES</span>
+                <h3 data-i18n="nearbyHospitalsTitle">Nearby Hospitals &amp; Emergency Care</h3>
+                <p class="nearby-subtitle" id="nearbyLocationSummary" data-i18n="nearbyHospitalsLead">Allow location access or search your city/area to see hospitals near you with distance, phone numbers, and directions.</p>
+              </div>
+              <div class="nearby-quick-helplines">
+                <a href="tel:108" class="btn btn-outline btn-small nearby-amb-btn">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span data-i18n="call108Ambulance">108 Ambulance</span>
+                </a>
+                <a id="nearbyGoogleMapsBtn" href="https://www.google.com/maps/search/hospitals+near+me/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span data-i18n="openGoogleMaps">Open Maps</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="nearby-controls-bar">
+              <button type="button" class="btn btn-primary btn-small nearby-locate-btn" id="locateHospitalsBtn">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7"/></svg>
+                <span data-i18n="useMyLocationBtn">Use My Location</span>
+              </button>
+
+              <button type="button" class="btn btn-outline btn-small nearby-track-btn" id="liveTrackBtn" aria-pressed="false">
+                <span class="track-pulse-dot" aria-hidden="true"></span>
+                <span data-i18n="liveTrackBtn">Live Track</span>
+              </button>
+
+              <form id="hospitalLocationForm" class="nearby-search-form">
+                <input id="hospitalSearchInput" type="search" data-i18n-placeholder="hospitalSearchPlaceholder" placeholder="City, area or PIN code (e.g. Lucknow, 226001)…" aria-label="Search city, area or PIN code for nearby hospitals" />
+                <button type="submit" class="btn btn-outline btn-small" id="searchHospitalsBtn">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <span data-i18n="searchLocationBtn">Search</span>
+                </button>
+              </form>
+
+              <label class="nearby-radius-wrap" for="hospitalRadiusSelect">
+                <span data-i18n="radiusLabel">Radius</span>
+                <select id="hospitalRadiusSelect" aria-label="Search radius">
+                  <option value="3000">3 km</option>
+                  <option value="5000" selected>5 km</option>
+                  <option value="10000">10 km</option>
+                  <option value="20000">20 km</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="nearby-filter-row">
+              <div class="nearby-filter-pills" id="nearbyFilterPills" role="group" aria-label="Filter nearby care facilities">
+                <button type="button" class="filter-pill active" data-hospital-filter="all" data-i18n="hospitalFilterAll">All Facilities</button>
+                <button type="button" class="filter-pill" data-hospital-filter="hospital" data-i18n="hospitalFilterHospitals">Hospitals</button>
+                <button type="button" class="filter-pill" data-hospital-filter="emergency" data-i18n="hospitalFilterEmergency">24x7 / Emergency</button>
+                <button type="button" class="filter-pill" data-hospital-filter="clinic" data-i18n="hospitalFilterClinics">Clinics</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-small" id="toggleHospitalMapBtn" aria-pressed="true">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                <span data-i18n="hideMapBtn">Hide Map</span>
+              </button>
+            </div>
+
+            <div class="nearby-status-banner" id="nearbyStatusBanner" aria-live="polite" hidden></div>
+
+            <div class="nearby-map-wrap" id="nearbyMapWrap">
+              <div class="nearby-map-head">
+                <div class="nearby-map-title-group">
+                  <span class="nearby-live-dot" id="nearbyLiveDot" aria-hidden="true"></span>
+                  <strong id="nearbyMapTitle" data-i18n="liveMapTitle">Live Hospital Map</strong>
+                </div>
+                <div class="nearby-map-legend" aria-hidden="true">
+                  <span class="legend-chip"><i class="legend-dot dot-you"></i><span data-i18n="legendYou">You</span></span>
+                  <span class="legend-chip"><i class="legend-dot dot-emergency"></i><span data-i18n="legendEmergency">Emergency</span></span>
+                  <span class="legend-chip"><i class="legend-dot dot-hospital"></i><span data-i18n="legendHospital">Hospital</span></span>
+                  <span class="legend-chip"><i class="legend-dot dot-clinic"></i><span data-i18n="legendClinic">Clinic</span></span>
+                </div>
+                <div class="nearby-map-actions">
+                  <button type="button" class="auth-link-btn" id="fitMapBoundsBtn" data-i18n="fitMapBtn" hidden>Fit All</button>
+                  <a id="nearbyMapExtLink" href="https://www.google.com/maps/search/hospitals+near+me/" target="_blank" rel="noopener noreferrer" class="auth-link-btn" data-i18n="openDirectionsBtn">Directions</a>
+                  <button type="button" class="auth-link-btn" id="closeHospitalMapBtn" data-i18n="hideMapBtn">Hide Map</button>
+                </div>
+              </div>
+              <div class="nearby-live-stage" id="nearbyLiveMapStage">
+                <div id="nearbyLeafletMap" class="nearby-leaflet-map" aria-label="Interactive live hospital map"></div>
+                <div id="nearbyRadarFallback" class="nearby-radar-fallback" hidden></div>
+                <div id="nearbyMapEmptyOverlay" class="nearby-map-overlay" hidden>
+                  <span data-i18n="mapWaitingHint">Tap "Use My Location" or search your city to pin nearby hospitals on this live map.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="nearby-hospitals-grid" id="nearbyHospitalsList"></div>
+          </div>
+
           <div class="emergency-content-grid">
             <div class="panel emergency-steps">
               <span class="section-kicker" data-i18n="whatToDo">WHAT TO DO</span>
@@ -1203,6 +1339,633 @@
             <span><span data-i18n="emergencySource">India's Ministry of Home Affairs describes 112 as the nationwide Emergency Response Support System number.</span> <a href="https://www.mha.gov.in/emergency-response-support-system-erss" target="_blank" rel="noopener noreferrer">Ministry of Home Affairs</a></span>
           </div>
         </section>
+
+        <!-- RECEPTIONIST BACKEND (Administrative Portal Only) -->
+        <section class="view" id="view-reception" data-roles="admin">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="recEyebrow">RECEPTIONIST &amp; WARD BACKEND</span></div>
+              <h1 data-i18n="recTitle">Patient, Bed &amp; <em>Appointment Desk.</em></h1>
+              <p class="lead" data-i18n="recLead">Record patient details, illnesses, bed &amp; room allocation, manage doctor appointments, and handle live patient inquiries and nurse calls.</p>
+            </div>
+            <div class="rec-header-actions">
+              <span class="backend-sync-pill" id="backendSyncPill">
+                <span class="sync-dot" aria-hidden="true"></span>
+                <span id="backendSyncText">Local Sync Ready</span>
+              </span>
+              <button class="btn btn-outline btn-small" id="seedDemoWardBtn" type="button" title="Seed 9 sample patients, ICU/Private/General beds &amp; 2 active nurse calls">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-i18n="seedDemoWardBtn">Load Sample Hospital Data</span>
+              </button>
+              <button class="btn btn-outline btn-small" id="resetDemoWardBtn" type="button" title="Reset hospital data to clean baseline">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span data-i18n="resetDemoWardBtn">Reset</span>
+              </button>
+              <button class="btn btn-outline btn-small" id="openBackendModalBtn" type="button" title="Backend &amp; Telephony Settings">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.72 0-1.25.4-1.51 1Z"/></svg>
+                <span data-i18n="backendBtnLabel">Backend</span>
+              </button>
+              <button class="btn btn-outline btn-small" id="openAlexaSetupBtn" type="button" title="Amazon Echo / Alexa Skill Setup">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16a4 4 0 1 0-4-4"/><path d="M12 20v-4"/></svg>
+                <span data-i18n="alexaSetupBtnLabel">Alexa Setup</span>
+              </button>
+              <button class="btn btn-primary btn-small" id="recOpenNotifierBtn" type="button" data-go="notifier">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span data-i18n="openNotifierHub">Notifier Hub</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Simple 3-Step Flow Guide -->
+          <div class="workflow-guide-strip" aria-label="How Reception Works">
+            <button type="button" class="wf-step" data-rec-tab="patients">
+              <span class="wf-num">1</span>
+              <span data-i18n="wfStep1">Record Patient &amp; Illness</span>
+            </button>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+            <button type="button" class="wf-step" data-rec-tab="beds">
+              <span class="wf-num">2</span>
+              <span data-i18n="wfStep2">Assign Bed &amp; Doctor</span>
+            </button>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+            <button type="button" class="wf-step" data-go="notifier">
+              <span class="wf-num">3</span>
+              <span data-i18n="wfStep3">1-Click Notify (Phone &amp; WhatsApp)</span>
+            </button>
+          </div>
+
+          <!-- Alexa Voice Desk (Built-in Voice Assistant + Amazon Alexa Skill Webhook Bridge) -->
+          <div class="panel alexa-voice-panel" id="alexaVoiceDeskPanel">
+            <div class="alexa-panel-head">
+              <div class="alexa-brand-wrap">
+                <span class="alexa-ring-dot" id="alexaRingDot" aria-hidden="true"></span>
+                <div>
+                  <span class="section-kicker" data-i18n="alexaDeskKicker">ALEXA VOICE DESK · LIVE PATIENT COUNT</span>
+                  <strong data-i18n="alexaDeskTitle">Ask Alexa: “Is time mere paas kitne patient hain?”</strong>
+                </div>
+              </div>
+              <div class="alexa-head-actions">
+                <button type="button" class="btn btn-primary btn-small" id="alexaSpeakNowBtn">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  <span id="alexaSpeakBtnLabel" data-i18n="alexaSpeakBtn">Talk to Alexa</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-small" id="alexaWakeToggleBtn" aria-pressed="false">
+                  <span data-i18n="alexaWakeBtn">Wake Word “Alexa”: Off</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-small" id="alexaSetupInlineBtn" data-i18n="alexaConnectEchoBtn">Connect Amazon Echo</button>
+              </div>
+            </div>
+
+            <form class="alexa-query-row" id="alexaAskForm">
+              <input id="alexaTextInput" type="text" placeholder="Bol kar ya likh kar poochein: Alexa is time mere paas kitne patient hain?" aria-label="Ask Alexa query" />
+              <button type="submit" class="btn btn-primary btn-small" data-i18n="alexaAskSubmitBtn">Ask</button>
+            </form>
+
+            <div class="alexa-chip-row">
+              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa is time mere paas kitne patient hain?">Is time mere paas kitne patient hain?</button>
+              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa how many patients do I have right now?">How many patients right now?</button>
+              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa kitne bed khali hain?">Kitne bed khali hain?</button>
+              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa aaj kitne appointment aur nurse call hain?">Appointments &amp; Nurse calls?</button>
+            </div>
+
+            <div class="alexa-response-card" id="alexaResponseCard">
+              <div class="alexa-response-top">
+                <span class="status-badge status-confirmed" id="alexaIntentTag">Ready</span>
+                <span class="alexa-stat-pills" id="alexaStatPills"></span>
+                <button type="button" class="auth-link-btn" id="alexaReplayBtn" data-i18n="alexaReplayVoice">Speak Answer</button>
+              </div>
+              <p class="alexa-reply-text" id="alexaReplyText">Tap “Talk to Alexa” or click any prompt above to hear your live patient count.</p>
+            </div>
+          </div>
+
+          <div class="rec-subtabs" role="tablist" aria-label="Reception modules">
+            <button class="rec-subtab active" type="button" data-rec-tab="patients" data-i18n="recTabPatients">Patients &amp; Illnesses</button>
+            <button class="rec-subtab" type="button" data-rec-tab="beds" data-i18n="recTabBeds">Beds &amp; Rooms</button>
+            <button class="rec-subtab" type="button" data-rec-tab="appointments" data-i18n="recTabAppointments">Doctor Appointments</button>
+            <button class="rec-subtab" type="button" data-rec-tab="desk-queue">
+              <span data-i18n="recTabQueue">Inquiries &amp; Nurse Calls</span>
+              <span class="subtab-count" id="recQueueCountBadge">0</span>
+            </button>
+          </div>
+
+          <!-- SUB-PANEL 1: PATIENTS & ILLNESSES -->
+          <div class="rec-panel active" id="recPanel-patients">
+            <div class="rec-split-layout">
+              <div class="panel rec-form-panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="patientRecordKicker">PATIENT RECORD</span>
+                    <h3 id="patientFormTitle" data-i18n="addPatientHeading">Register / Update Patient</h3>
+                  </div>
+                  <button type="button" class="btn btn-outline btn-small" id="resetPatientFormBtn" data-i18n="newEntryBtn">New</button>
+                </div>
+
+                <form id="receptionPatientForm" class="clinical-form">
+                  <input type="hidden" id="recPatientEditId" />
+                  <div class="form-row">
+                    <div>
+                      <label for="recPtName" data-i18n="fullNameLabel">Full Name</label>
+                      <input id="recPtName" type="text" required placeholder="e.g. Aarav Sharma" />
+                    </div>
+                    <div>
+                      <label for="recPtAge" data-i18n="ageGenderLabel">Age</label>
+                      <input id="recPtAge" type="number" min="0" max="125" value="32" required />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div>
+                      <label for="recPtPhone" data-i18n="phoneLabel">Phone Number</label>
+                      <input id="recPtPhone" type="tel" required placeholder="+91 9876543210" />
+                    </div>
+                    <div>
+                      <label for="recPtAdmission" data-i18n="admissionStatusLabel">Care Type</label>
+                      <select id="recPtAdmission">
+                        <option value="admitted">Admitted (IPD)</option>
+                        <option value="opd">Outpatient (OPD)</option>
+                        <option value="discharged">Discharged</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <label for="recPtIlls" data-i18n="illsDiagnosisLabel">Illness / Chief Complaint</label>
+                  <input id="recPtIlls" type="text" required placeholder="e.g. Viral fever, migraine, post-op care" />
+
+                  <div class="form-row">
+                    <div>
+                      <label for="recPtDoctor" data-i18n="assignedDoctorLabel">Assigned Doctor</label>
+                      <select id="recPtDoctor"></select>
+                    </div>
+                    <div>
+                      <label for="recPtBed" data-i18n="assignBedRoomLabel">Assign Bed / Room</label>
+                      <select id="recPtBed"></select>
+                    </div>
+                  </div>
+
+                  <details class="form-more-details">
+                    <summary data-i18n="morePatientDetailsToggle">More details (WhatsApp, PIN, Medicines, Notes)</summary>
+                    <div class="form-more-body">
+                      <div class="form-row">
+                        <div>
+                          <label for="recPtGender" data-i18n="genderLabel">Gender</label>
+                          <select id="recPtGender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label for="recPtBlood" data-i18n="bloodGroupLabel">Blood Group</label>
+                          <select id="recPtBlood">
+                            <option value="O+">O+</option>
+                            <option value="A+">A+</option>
+                            <option value="B+">B+</option>
+                            <option value="AB+">AB+</option>
+                            <option value="O-">O-</option>
+                            <option value="A-">A-</option>
+                            <option value="B-">B-</option>
+                            <option value="AB-">AB-</option>
+                            <option value="Unknown">Unknown</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="form-row">
+                        <div>
+                          <label for="recPtWhatsapp" data-i18n="whatsappLabel">WhatsApp Number</label>
+                          <input id="recPtWhatsapp" type="tel" placeholder="Same as phone if blank" />
+                        </div>
+                        <div>
+                          <label for="recPtPin" data-i18n="portalPinLabel">Patient Login PIN</label>
+                          <input id="recPtPin" type="text" maxlength="8" value="1234" placeholder="1234" />
+                        </div>
+                      </div>
+
+                      <label for="recPtMedicines" data-i18n="medicinesScheduleLabel">Medicine Schedule / Allergies</label>
+                      <input id="recPtMedicines" type="text" placeholder="e.g. Paracetamol 500mg (8 AM, 8 PM) · Allergy: None" />
+
+                      <label for="recPtNotes" data-i18n="clinicalNotesLabel">Doctor / Ward Notes</label>
+                      <textarea id="recPtNotes" rows="2" placeholder="Vitals check interval, dietary notes, special care…"></textarea>
+                    </div>
+                  </details>
+
+                  <button class="btn btn-primary btn-wide" type="submit">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                    <span id="recPtSubmitLabel" data-i18n="savePatientBtn">Save Patient Record</span>
+                  </button>
+                </form>
+              </div>
+
+              <div class="rec-list-col">
+                <div class="panel rec-list-toolbar">
+                  <div class="library-search rec-search-wrap">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="recPatientSearch" type="search" placeholder="Search patient by name, ID, illness, phone or bed…" />
+                  </div>
+                  <div class="rec-filter-pills">
+                    <button type="button" class="filter-pill active" data-pt-filter="all">All</button>
+                    <button type="button" class="filter-pill" data-pt-filter="admitted">Admitted</button>
+                    <button type="button" class="filter-pill" data-pt-filter="opd">OPD</button>
+                    <button type="button" class="filter-pill" data-pt-filter="discharged">Discharged</button>
+                  </div>
+                </div>
+                <div class="rec-card-list" id="recPatientList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2: BEDS & ROOMS -->
+          <div class="rec-panel" id="recPanel-beds" hidden>
+            <div class="panel bed-toolbar-panel">
+              <div class="bed-toolbar-top">
+                <div class="bed-filters">
+                  <button type="button" class="filter-pill active" data-bed-filter="all">All Wards</button>
+                  <button type="button" class="filter-pill" data-bed-filter="General">General</button>
+                  <button type="button" class="filter-pill" data-bed-filter="Semi-Private">Semi-Private</button>
+                  <button type="button" class="filter-pill" data-bed-filter="Private">Private Suite</button>
+                  <button type="button" class="filter-pill" data-bed-filter="ICU">ICU</button>
+                </div>
+                <div class="bed-occupancy-summary" id="bedOccupancySummary"></div>
+              </div>
+              <details class="bed-add-details">
+                <summary data-i18n="addBedToggle">+ Add New Bed / Room</summary>
+                <form id="addBedForm" class="inline-bed-form">
+                  <input id="newBedWard" type="text" required placeholder="Ward (e.g. Ward B)" />
+                  <input id="newBedRoom" type="text" required placeholder="Room (e.g. Room 205)" />
+                  <input id="newBedNum" type="text" required placeholder="Bed (e.g. Bed 2)" />
+                  <select id="newBedType">
+                    <option value="General">General</option>
+                    <option value="Semi-Private">Semi-Private</option>
+                    <option value="Private">Private</option>
+                    <option value="ICU">ICU</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-small" data-i18n="addBedBtn">+ Add Bed</button>
+                </form>
+              </details>
+            </div>
+            <div class="bed-grid" id="recBedGrid"></div>
+          </div>
+
+          <!-- SUB-PANEL 3: DOCTOR APPOINTMENTS -->
+          <div class="rec-panel" id="recPanel-appointments" hidden>
+            <div class="rec-split-layout">
+              <div class="panel rec-form-panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="scheduleAppointmentKicker">SCHEDULE APPOINTMENT</span>
+                    <h3 data-i18n="bookAptAdminHeading">Book Doctor Appointment</h3>
+                  </div>
+                </div>
+                <form id="adminAppointmentForm" class="clinical-form">
+                  <label for="adminAptPatient" data-i18n="selectPatientLabel">Select Patient</label>
+                  <select id="adminAptPatient" required></select>
+
+                  <label for="adminAptDoctor" data-i18n="selectDoctorLabel">Select Doctor</label>
+                  <select id="adminAptDoctor" required></select>
+
+                  <div class="form-row">
+                    <div>
+                      <label for="adminAptDate" data-i18n="dateLabel">Date</label>
+                      <input id="adminAptDate" type="date" required />
+                    </div>
+                    <div>
+                      <label for="adminAptTime" data-i18n="timeLabel">Time</label>
+                      <input id="adminAptTime" type="time" required value="10:30" />
+                    </div>
+                  </div>
+
+                  <label for="adminAptReason" data-i18n="reasonLabel">Visit Reason / Checkup Type</label>
+                  <input id="adminAptReason" type="text" required placeholder="e.g. Follow-up checkup, ECG review" />
+
+                  <button type="submit" class="btn btn-primary btn-wide" data-i18n="createAppointmentBtn">Confirm &amp; Schedule</button>
+                </form>
+
+                <div class="doctor-roster-mini">
+                  <span class="section-kicker" data-i18n="doctorsOnDutyKicker">DOCTORS ON DUTY</span>
+                  <div id="adminDoctorRosterList" class="doctor-roster-list"></div>
+                </div>
+              </div>
+
+              <div class="rec-list-col">
+                <div class="panel rec-list-toolbar">
+                  <div class="rec-filter-pills">
+                    <button type="button" class="filter-pill active" data-apt-filter="all">All</button>
+                    <button type="button" class="filter-pill" data-apt-filter="pending">Pending</button>
+                    <button type="button" class="filter-pill" data-apt-filter="confirmed">Confirmed</button>
+                    <button type="button" class="filter-pill" data-apt-filter="completed">Completed</button>
+                  </div>
+                </div>
+                <div class="rec-card-list" id="adminAppointmentList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 4: INQUIRIES & NURSE CALLS -->
+          <div class="rec-panel" id="recPanel-desk-queue" hidden>
+            <div class="desk-queue-grid">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="nurseCallQueueKicker">WARD ASSISTANCE</span>
+                    <h3 data-i18n="nurseCallQueueTitle">Live Nurse Call Requests</h3>
+                  </div>
+                </div>
+                <div id="adminNurseCallList" class="queue-list"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="inquiryQueueKicker">PATIENT QUERIES</span>
+                    <h3 data-i18n="inquiryQueueTitle">Patient Inquiries &amp; Replies</h3>
+                  </div>
+                </div>
+                <div id="adminInquiryList" class="queue-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ONE-CLICK PHONE & WHATSAPP NOTIFIER HUB (Administrative Portal Only) -->
+        <section class="view" id="view-notifier" data-roles="admin">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="notifierEyebrow">ONE-CLICK PHONE &amp; WHATSAPP DISPATCH</span></div>
+              <h1 data-i18n="notifierTitle">Instant <em>Patient Notifier.</em></h1>
+              <p class="lead" data-i18n="notifierLead">Select a patient and notification type, or just click 1-click Notify buttons below to reach patients on Phone &amp; WhatsApp for medicine, appointments, checkups, discharge, and more.</p>
+            </div>
+          </div>
+
+          <div class="workflow-guide-strip" aria-label="How Notifier Works">
+            <span class="wf-step is-static"><span class="wf-num">1</span><span data-i18n="nfStep1">Pick Patient</span></span>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+            <span class="wf-step is-static"><span class="wf-num">2</span><span data-i18n="nfStep2">Choose Medicine / Checkup / Appointment / Discharge</span></span>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+            <span class="wf-step is-static"><span class="wf-num">3</span><span data-i18n="nfStep3">Click Notify (Phone + WhatsApp)</span></span>
+          </div>
+
+          <div class="notifier-layout">
+            <div class="panel notifier-composer-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="composeAlertKicker">SEND INSTANT ALERT</span>
+                  <h3 data-i18n="composeAlertTitle">Phone &amp; WhatsApp Notifier</h3>
+                </div>
+              </div>
+
+              <div class="template-pill-row" id="notifierTemplatePills">
+                <button type="button" class="filter-pill active" data-tpl="medicine">Medicine</button>
+                <button type="button" class="filter-pill" data-tpl="appointment">Appointment</button>
+                <button type="button" class="filter-pill" data-tpl="checkup">Checkup</button>
+                <button type="button" class="filter-pill" data-tpl="discharge">Discharge</button>
+                <button type="button" class="filter-pill" data-tpl="bed">Bed / Room</button>
+                <button type="button" class="filter-pill" data-tpl="custom">Custom</button>
+              </div>
+
+              <form id="notifierHubForm" class="clinical-form">
+                <label for="notifierPatientSelect" data-i18n="selectPatientLabel">Select Patient</label>
+                <select id="notifierPatientSelect"></select>
+
+                <div class="form-row">
+                  <div>
+                    <label for="notifierPhoneInput" data-i18n="phoneLabel">Phone Number</label>
+                    <input id="notifierPhoneInput" type="tel" required placeholder="+91 9876543210" />
+                  </div>
+                  <div>
+                    <label for="notifierWhatsappInput" data-i18n="whatsappLabel">WhatsApp Number</label>
+                    <input id="notifierWhatsappInput" type="tel" placeholder="+91 9876543210" />
+                  </div>
+                </div>
+
+                <label data-i18n="channelLabel">Delivery Channels</label>
+                <div class="channel-radio-row">
+                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="both" checked /> <span>Phone + WhatsApp</span></label>
+                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="whatsapp" /> <span>WhatsApp Only</span></label>
+                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="phone" /> <span>Phone / SMS Only</span></label>
+                </div>
+
+                <label for="notifierTitleInput" data-i18n="alertTitleLabel">Alert Subject</label>
+                <input id="notifierTitleInput" type="text" required value="Medicine Schedule Reminder" />
+
+                <label for="notifierMessageInput" data-i18n="alertMessageLabel">Message (auto-filled from template, editable)</label>
+                <textarea id="notifierMessageInput" rows="4" required></textarea>
+
+                <label class="checkbox-row">
+                  <input id="notifierVoiceCallCheck" type="checkbox" />
+                  <span data-i18n="voiceCallOption">Also place automated Voice Call readout (when Twilio/Exotel backend is active)</span>
+                </label>
+
+                <div class="notifier-submit-row">
+                  <button type="submit" class="btn btn-primary">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span data-i18n="notifyNowBtn">Notify Now (Phone &amp; WhatsApp)</span>
+                  </button>
+                  <button type="button" class="btn btn-outline" id="notifierDirectCallBtn">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span data-i18n="bridgeCallPatientBtn">Call via Desk Bridge</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="notifier-right-col">
+              <!-- Live Bilingual Phone-Screen Preview & Closed-Loop Receipt -->
+              <div class="panel notifier-sandbox-panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="livePreviewKicker">LIVE BILINGUAL PHONE PREVIEW</span>
+                    <h3 data-i18n="livePreviewTitle">WhatsApp &amp; SMS Preview</h3>
+                  </div>
+                  <span class="rec-id-tag" id="previewRecipientLabel">Aarav Sharma · +919876543210</span>
+                </div>
+
+                <div class="phone-preview-shell" id="notifierPhonePreview">
+                  <div class="phone-preview-topbar">
+                    <span class="phone-wa-dot" aria-hidden="true"></span>
+                    <div>
+                      <strong>HealthSakhi Care Desk</strong>
+                      <small>Verified Hospital Notifier · WhatsApp &amp; SMS</small>
+                    </div>
+                  </div>
+                  <div class="phone-preview-bubbles">
+                    <div class="phone-bubble">
+                      <span class="phone-lang-tag">EN</span>
+                      <p id="previewEnText"></p>
+                    </div>
+                    <div class="phone-bubble phone-bubble-hi">
+                      <span class="phone-lang-tag">HI</span>
+                      <p id="previewHiText"></p>
+                    </div>
+                  </div>
+                  <div class="delivery-receipt-bar" id="notifierDeliveryReceipt">
+                    <span class="receipt-step" data-receipt-step="queued">Queued</span>
+                    <span class="receipt-sep">→</span>
+                    <span class="receipt-step" data-receipt-step="sent">Sent via WhatsApp/SMS</span>
+                    <span class="receipt-sep">→</span>
+                    <span class="receipt-step" data-receipt-step="delivered">Delivered + In-App</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="oneClickMatrixKicker">INSTANT 1-CLICK TRIGGERS</span>
+                    <h3 data-i18n="oneClickMatrixTitle">Just Click to Notify Patients</h3>
+                  </div>
+                </div>
+                <div id="quickNotifyMatrix" class="quick-notify-matrix"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <span class="section-kicker" data-i18n="notifyLogKicker">DISPATCH HISTORY</span>
+                    <h3 data-i18n="notifyLogTitle">Notification Log</h3>
+                  </div>
+                </div>
+                <div id="notifierLogList" class="notifier-log-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PATIENT CARE DESK (Patient Portal Only) -->
+        <section class="view" id="view-patient-desk" data-roles="patient">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="patientDeskEyebrow">PATIENT CARE &amp; WARD DESK</span></div>
+              <h1 data-i18n="patientDeskTitle">Appointments, Nurse Call &amp; <em>Inquiries.</em></h1>
+              <p class="lead" data-i18n="patientDeskLead">View your room &amp; care plan, call a nurse to your bedside, book a doctor appointment, or send an inquiry directly to reception.</p>
+            </div>
+          </div>
+
+          <div class="patient-care-banner panel" id="patientCareBanner"></div>
+
+          <div class="rec-subtabs patient-desk-tabs" role="tablist" aria-label="Patient care actions">
+            <button class="rec-subtab active" type="button" data-desk-tab="nurse" data-i18n="deskTabNurse">Call Nurse</button>
+            <button class="rec-subtab" type="button" data-desk-tab="appointment" data-i18n="deskTabAppointment">Doctor Appointment</button>
+            <button class="rec-subtab" type="button" data-desk-tab="inquiry" data-i18n="deskTabInquiry">Raise Inquiry</button>
+            <button class="rec-subtab" type="button" data-desk-tab="alerts">
+              <span data-i18n="deskTabAlerts">My Alerts</span>
+              <span class="subtab-count" id="ptAlertsCountBadge">0</span>
+            </button>
+          </div>
+
+          <div class="patient-desk-single">
+            <!-- Call Nurse -->
+            <div class="panel nurse-call-panel desk-tab-panel" id="patientNurseSection" data-desk-panel="nurse">
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="callNurseKicker">BEDSIDE &amp; WARD HELP</span>
+                  <h3 data-i18n="callNurseHeading">Call Nurse</h3>
+                </div>
+                <a class="btn btn-outline btn-small" href="tel:+918299529290">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span data-i18n="callWardDesk">Call Desk</span>
+                </a>
+              </div>
+
+              <div class="nurse-quick-grid">
+                <button type="button" class="nurse-action-btn urgent" data-nurse-req="Urgent Nurse Help" data-urgency="urgent">
+                  <strong>Urgent Nurse Help</strong>
+                  <span>Immediate bedside attention</span>
+                </button>
+                <button type="button" class="nurse-action-btn" data-nurse-req="Medicine / IV Help" data-urgency="normal">
+                  <strong>Medicine / IV Help</strong>
+                  <span>Scheduled dose or IV check</span>
+                </button>
+                <button type="button" class="nurse-action-btn" data-nurse-req="Pain / Discomfort" data-urgency="high">
+                  <strong>Pain / Discomfort</strong>
+                  <span>Request nurse assessment</span>
+                </button>
+                <button type="button" class="nurse-action-btn" data-nurse-req="Water / Room Comfort" data-urgency="normal">
+                  <strong>Water / Room Comfort</strong>
+                  <span>Water, linen or room assistance</span>
+                </button>
+              </div>
+
+              <form id="patientNurseNoteForm" class="clinical-form compact-form">
+                <label for="patientNurseNoteInput" data-i18n="nurseNoteLabel">Optional note for nurse</label>
+                <div class="input-with-btn">
+                  <input id="patientNurseNoteInput" type="text" placeholder="e.g. Need BP check or fresh water in Bed 101" />
+                  <button type="submit" class="btn btn-primary btn-small" data-i18n="sendNurseReqBtn">Request</button>
+                </div>
+              </form>
+
+              <div class="sub-list-head" data-i18n="myNurseRequests">Recent Nurse Calls</div>
+              <div id="patientNurseCallList" class="queue-list"></div>
+            </div>
+
+            <!-- Take Doctor Appointment -->
+            <div class="panel desk-tab-panel" id="patientAppointmentSection" data-desk-panel="appointment" hidden>
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="takeAptKicker">CONSULTATION</span>
+                  <h3 data-i18n="takeAptHeading">Take Doctor Appointment</h3>
+                </div>
+              </div>
+              <form id="patientAppointmentForm" class="clinical-form">
+                <label for="ptAptDoctor" data-i18n="chooseDoctorLabel">Choose Doctor &amp; Department</label>
+                <select id="ptAptDoctor" required></select>
+                <div class="form-row">
+                  <div>
+                    <label for="ptAptDate" data-i18n="preferredDateLabel">Preferred Date</label>
+                    <input id="ptAptDate" type="date" required />
+                  </div>
+                  <div>
+                    <label for="ptAptTime" data-i18n="preferredTimeLabel">Preferred Time</label>
+                    <input id="ptAptTime" type="time" required value="11:00" />
+                  </div>
+                </div>
+                <label for="ptAptReason" data-i18n="symptomsReasonLabel">Symptoms / Reason for Visit</label>
+                <input id="ptAptReason" type="text" required placeholder="e.g. Fever checkup, follow-up consultation" />
+                <button type="submit" class="btn btn-primary btn-wide" data-i18n="requestAppointmentBtn">Request Appointment</button>
+              </form>
+              <div class="sub-list-head" data-i18n="myAppointmentsHeading">My Appointments</div>
+              <div id="patientAppointmentList" class="queue-list"></div>
+            </div>
+
+            <!-- Raise Inquiry -->
+            <div class="panel desk-tab-panel" id="patientInquirySection" data-desk-panel="inquiry" hidden>
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="raiseInquiryKicker">HELP DESK</span>
+                  <h3 data-i18n="raiseInquiryHeading">Raise an Inquiry</h3>
+                </div>
+              </div>
+              <form id="patientInquiryForm" class="clinical-form">
+                <label for="ptInqCategory" data-i18n="inquiryCategoryLabel">Category</label>
+                <select id="ptInqCategory">
+                  <option value="Reports & Lab">Reports &amp; Lab</option>
+                  <option value="Billing & Insurance">Billing &amp; Insurance</option>
+                  <option value="Medicine & Diet">Medicine &amp; Diet</option>
+                  <option value="Discharge Process">Discharge Process</option>
+                  <option value="Room & Facility">Room &amp; Facility</option>
+                  <option value="General">General Query</option>
+                </select>
+                <label for="ptInqSubject" data-i18n="inquirySubjectLabel">Subject</label>
+                <input id="ptInqSubject" type="text" required placeholder="e.g. Lab report timing or discharge summary" />
+                <label for="ptInqMessage" data-i18n="inquiryMessageLabel">Message to Reception</label>
+                <textarea id="ptInqMessage" rows="3" required placeholder="Describe your question for the reception desk…"></textarea>
+                <button type="submit" class="btn btn-primary btn-wide" data-i18n="submitInquiryBtn">Submit Inquiry</button>
+              </form>
+              <div class="sub-list-head" data-i18n="myInquiriesHeading">My Inquiries &amp; Replies</div>
+              <div id="patientInquiryList" class="queue-list"></div>
+            </div>
+
+            <!-- My Notifications Inbox -->
+            <div class="panel desk-tab-panel" id="patientAlertsSection" data-desk-panel="alerts" hidden>
+              <div class="panel-head">
+                <div>
+                  <span class="section-kicker" data-i18n="patientAlertsKicker">PHONE &amp; WHATSAPP ALERTS</span>
+                  <h3 data-i18n="patientAlertsHeading">Notifications Sent to You</h3>
+                </div>
+              </div>
+              <div id="patientNotificationList" class="notifier-log-list"></div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <footer class="app-footer">
@@ -1215,6 +1978,21 @@
     </main>
   </div>
 
+  <!-- Floating Live In-App Patient Notification Banner -->
+  <div class="inapp-alert-banner" id="inAppAlertBanner" role="status" aria-live="polite" hidden>
+    <div class="inapp-alert-icon" aria-hidden="true">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </div>
+    <div class="inapp-alert-copy">
+      <strong id="inAppAlertTitle">New Hospital Notification</strong>
+      <p id="inAppAlertMsg"></p>
+    </div>
+    <div class="inapp-alert-actions">
+      <button type="button" class="btn btn-primary btn-small" id="inAppAlertViewBtn" data-go="patient-desk" data-desk-focus="alerts">View</button>
+      <button type="button" class="btn btn-outline btn-small" id="inAppAlertDismissBtn">OK</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Topic Guide Modal -->
@@ -1225,6 +2003,28 @@
       </button>
       <span class="section-kicker" data-i18n="healthGuide">HEALTH GUIDE</span>
       <h2 id="modalTitle"></h2>
+      <div class="topic-explainer" id="topicExplainer" hidden>
+        <div class="explainer-stage" id="explainerStage">
+          <span class="explainer-step-pill" id="explainerStepPill">1 / 3</span>
+          <div class="explainer-canvas" id="explainerCanvas" aria-hidden="true"></div>
+          <p class="explainer-caption" id="explainerCaption"></p>
+        </div>
+        <div class="explainer-controls">
+          <button type="button" class="explainer-btn" id="explainerPlayPauseBtn" aria-label="Pause animation">
+            <span class="explainer-btn-icon" id="explainerPlayIcon" aria-hidden="true"></span>
+            <span id="explainerPlayLabel">Pause</span>
+          </button>
+          <div class="explainer-timeline" id="explainerTimeline" role="tablist" aria-label="Explainer scenes">
+            <button type="button" class="explainer-seg active" data-scene="0" aria-label="Scene 1"><span class="explainer-seg-fill"></span></button>
+            <button type="button" class="explainer-seg" data-scene="1" aria-label="Scene 2"><span class="explainer-seg-fill"></span></button>
+            <button type="button" class="explainer-seg" data-scene="2" aria-label="Scene 3"><span class="explainer-seg-fill"></span></button>
+          </div>
+          <button type="button" class="explainer-btn" id="explainerListenBtn" aria-pressed="false" aria-label="Listen to scene caption">
+            <span class="explainer-btn-icon" id="explainerListenIcon" aria-hidden="true"></span>
+            <span id="explainerListenLabel">Listen</span>
+          </button>
+        </div>
+      </div>
       <div id="modalBody" class="modal-body"></div>
       <div class="modal-actions">
         <button class="btn btn-primary" id="modalAskAiBtn" type="button">
@@ -1294,7 +2094,128 @@
     </div>
   </div>
 
+  <!-- Quick 1-Click Notify Modal -->
+  <div class="modal-backdrop" id="quickNotifyModal" hidden>
+    <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="quickNotifyModalTitle">
+      <button class="modal-close" id="closeQuickNotifyModal" type="button" aria-label="Close">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="section-kicker" data-i18n="quickNotifyKicker">1-CLICK PATIENT NOTIFIER</span>
+      <h2 id="quickNotifyModalTitle">Notify Patient on Phone &amp; WhatsApp</h2>
+      <p class="settings-intro" id="quickNotifyRecipientMeta"></p>
+
+      <form id="quickNotifyModalForm" class="settings-form">
+        <input type="hidden" id="qnPatientId" />
+        <input type="hidden" id="qnCategory" value="medicine" />
+        <div class="template-pill-row" id="qnTemplatePills">
+          <button type="button" class="filter-pill active" data-qn-tpl="medicine">Medicine</button>
+          <button type="button" class="filter-pill" data-qn-tpl="appointment">Appointment</button>
+          <button type="button" class="filter-pill" data-qn-tpl="checkup">Checkup</button>
+          <button type="button" class="filter-pill" data-qn-tpl="discharge">Discharge</button>
+          <button type="button" class="filter-pill" data-qn-tpl="bed">Bed / Room</button>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="qnPhoneInput" data-i18n="phoneLabel">Phone</label>
+            <input id="qnPhoneInput" type="tel" required />
+          </div>
+          <div>
+            <label for="qnWhatsappInput" data-i18n="whatsappLabel">WhatsApp</label>
+            <input id="qnWhatsappInput" type="tel" />
+          </div>
+        </div>
+
+        <label for="qnChannelSelect" data-i18n="channelLabel">Channel</label>
+        <select id="qnChannelSelect">
+          <option value="both">Phone + WhatsApp (Both)</option>
+          <option value="whatsapp">WhatsApp Only</option>
+          <option value="phone">Phone / SMS Only</option>
+        </select>
+
+        <label for="qnMessageInput" data-i18n="alertMessageLabel">Notification Message</label>
+        <textarea id="qnMessageInput" rows="4" required></textarea>
+
+        <div class="settings-actions">
+          <button type="button" class="btn btn-outline" id="cancelQuickNotifyBtn" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="sendNotifyNowBtn">Click to Notify Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reception Backend & Telephony Bridge Settings Modal -->
+  <div class="modal-backdrop" id="backendSettingsModal" hidden>
+    <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="backendModalTitle">
+      <button class="modal-close" id="closeBackendModal" type="button" aria-label="Close">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="section-kicker" data-i18n="backendModalKicker">SERVER &amp; TELEPHONY CONNECTOR</span>
+      <h2 id="backendModalTitle" data-i18n="backendModalHeading">Receptionist Backend &amp; Calling Bridge</h2>
+      <p class="settings-intro" data-i18n="backendModalIntro">Works out-of-the-box offline with browser storage + WhatsApp/Phone links, or connect <code>server/reception-backend.mjs</code> for shared multi-device database &amp; automated Twilio/Exotel Voice, SMS &amp; WhatsApp API.</p>
+
+      <form id="backendSettingsForm" class="settings-form">
+        <label for="backendModeSelect" data-i18n="backendModeLabel">Storage &amp; Dispatch Mode</label>
+        <select id="backendModeSelect">
+          <option value="hybrid">Auto / Hybrid (Sync server if running, else local)</option>
+          <option value="local">Browser Local + WhatsApp/Phone Links</option>
+          <option value="server">Live Node.js Reception Server</option>
+        </select>
+
+        <label for="backendUrlInput" data-i18n="backendUrlLabel">Backend Server URL</label>
+        <input id="backendUrlInput" type="url" placeholder="http://localhost:3001" />
+
+        <label for="backendDeskPhoneInput" data-i18n="deskPhoneLabel">Reception Desk Phone Number</label>
+        <input id="backendDeskPhoneInput" type="tel" value="+918299529290" />
+
+        <div class="ai-test-status" id="backendTestStatus" hidden></div>
+
+        <div class="settings-actions">
+          <button type="button" class="btn btn-outline" id="testBackendConnBtn" data-i18n="testConnection">Test connection</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveAiSettings">Save settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Amazon Alexa Skill Setup Modal -->
+  <div class="modal-backdrop" id="alexaSetupModal" hidden>
+    <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="alexaModalTitle">
+      <button class="modal-close" id="closeAlexaSetupModal" type="button" aria-label="Close">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="section-kicker" data-i18n="alexaModalKicker">AMAZON ECHO &amp; ALEXA APP SKILL</span>
+      <h2 id="alexaModalTitle" data-i18n="alexaModalHeading">Connect Real Alexa Device</h2>
+      <p class="settings-intro" data-i18n="alexaModalIntro">HealthSakhi already includes the built-in browser Alexa Voice Desk above, plus a ready-to-connect Amazon Alexa Skill webhook on your Node server.</p>
+
+      <div class="alexa-setup-steps">
+        <div class="alexa-step-item">
+          <strong>1. Start Node Server &amp; Expose HTTPS URL</strong>
+          <p>Run <code>node server/reception-backend.mjs</code>, then expose port <code>3001</code> via HTTPS (for example <code>ngrok http 3001</code> or Cloudflare Tunnel) and set Alexa Endpoint to:</p>
+          <div class="alexa-code-row">
+            <code id="alexaWebhookUrlCode">http://localhost:3001/api/alexa</code>
+            <button type="button" class="btn btn-outline btn-small" id="copyAlexaEndpointBtn">Copy URL</button>
+          </div>
+        </div>
+        <div class="alexa-step-item">
+          <strong>2. Create Skill in Alexa Developer Console</strong>
+          <p>In <code>developer.amazon.com/alexa/console/ask</code>, create a Custom Skill (English India <code>en-IN</code> &amp; Hindi <code>hi-IN</code>), paste the Interaction Model JSON below into JSON Editor, and save/build:</p>
+          <div class="alexa-copy-actions">
+            <button type="button" class="btn btn-primary btn-small" id="copyAlexaEnModelBtn">Copy English (en-IN) Skill JSON</button>
+            <button type="button" class="btn btn-outline btn-small" id="copyAlexaHiModelBtn">Copy Hindi (hi-IN) Skill JSON</button>
+          </div>
+        </div>
+        <div class="alexa-step-item">
+          <strong>3. Speak to your Echo or Alexa Phone App</strong>
+          <p>Say: <code>“Alexa, ask Health Sakhi is time mere paas kitne patient hain”</code> or <code>“Alexa, ask Health Sakhi how many patients do I have right now”</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';document.head.appendChild(s);"></script>
   <script src="ai.js"></script>
   <script src="app.js"></script>
+  <script src="portal.js"></script>
 </body>
 </html>

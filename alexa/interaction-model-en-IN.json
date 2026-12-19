@@ -1,0 +1,82 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "health sakhi",
+      "intents": [
+        {
+          "name": "GetPatientCountIntent",
+          "slots": [],
+          "samples": [
+            "how many patients do I have right now",
+            "how many patients are there right now",
+            "how many patients are admitted",
+            "total patient count",
+            "patient count",
+            "tell me my patient count",
+            "is time mere paas kitne patient hain",
+            "abhi mere paas kitne patient hain",
+            "kitne patient hain"
+          ]
+        },
+        {
+          "name": "GetBedStatusIntent",
+          "slots": [],
+          "samples": [
+            "how many beds are available",
+            "bed availability",
+            "ward and bed status",
+            "check empty beds",
+            "kitne bed khali hain"
+          ]
+        },
+        {
+          "name": "GetAppointmentStatusIntent",
+          "slots": [],
+          "samples": [
+            "how many appointments today",
+            "pending appointments",
+            "check doctor appointments",
+            "aaj kitne appointment hain"
+          ]
+        },
+        {
+          "name": "GetNurseCallStatusIntent",
+          "slots": [],
+          "samples": [
+            "any active nurse calls",
+            "check nurse calls and inquiries",
+            "urgent ward alerts",
+            "koi nurse call hai kya"
+          ]
+        },
+        {
+          "name": "GetHospitalSummaryIntent",
+          "slots": [],
+          "samples": [
+            "hospital status",
+            "clinic summary",
+            "give me full reception update",
+            "status report"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": []
+    }
+  }
+}

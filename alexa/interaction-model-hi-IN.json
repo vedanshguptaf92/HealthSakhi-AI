@@ -1,0 +1,75 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "हेल्थ सखी",
+      "intents": [
+        {
+          "name": "GetPatientCountIntent",
+          "slots": [],
+          "samples": [
+            "इस टाइम मेरे पास कितने पेशेंट हैं",
+            "अभी मेरे पास कितने पेशेंट हैं",
+            "अभी मेरे पास कितने मरीज़ हैं",
+            "कुल कितने मरीज़ हैं",
+            "कितने पेशेंट एडमिट हैं",
+            "मरीज़ों की संख्या बताओ",
+            "पेशेंट काउंट बताओ"
+          ]
+        },
+        {
+          "name": "GetBedStatusIntent",
+          "slots": [],
+          "samples": [
+            "कितने बेड खाली हैं",
+            "बेड का स्टेटस बताओ",
+            "अस्पताल में कौन से बेड खाली हैं"
+          ]
+        },
+        {
+          "name": "GetAppointmentStatusIntent",
+          "slots": [],
+          "samples": [
+            "आज कितने अपॉइंटमेंट हैं",
+            "पेंडिंग अपॉइंटमेंट बताओ",
+            "डॉक्टर अपॉइंटमेंट का स्टेटस बताओ"
+          ]
+        },
+        {
+          "name": "GetNurseCallStatusIntent",
+          "slots": [],
+          "samples": [
+            "कोई नर्स कॉल है क्या",
+            "नर्स कॉल और पूछताछ बताओ",
+            "वार्ड में कोई अलर्ट है"
+          ]
+        },
+        {
+          "name": "GetHospitalSummaryIntent",
+          "slots": [],
+          "samples": [
+            "अस्पताल का पूरा स्टेटस बताओ",
+            "रिसेप्शन रिपोर्ट बताओ",
+            "आज का हाल बताओ"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": []
+    }
+  }
+}

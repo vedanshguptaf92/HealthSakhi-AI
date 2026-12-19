@@ -950,14 +950,56 @@
     },
     {
       kind: 'medical',
-      regex: /(can't breathe|cannot breathe|difficulty breathing|trouble breathing|shortness of breath|gasping|choking|chest pain|tightness in chest|heart attack|stroke|slurred speech|face droop|unconscious|not responding|won't wake|seizure|convulsion|fits|severe bleeding|won't stop bleeding|poison|overdose|snake ?bite|anaphylaxis|swollen throat|बेहोश|सांस नहीं|साँस नहीं|सांस लेने में|साँस लेने में|सीने में दर्द|खून नहीं रुक|दौरा|जहर|ज़हर|साँप|लकवा|स्ट्रोक|saans nahi|saans phool|seene mein dard|seene me dard|bahut khoon|behosh|zeher)/i
+      regex: /(can't breathe|cannot breathe|difficulty breathing|trouble breathing|shortness of breath|gasping|choking|chest pain|tightness in chest|heart attack|stroke|slurred speech|face droop|unconscious|not responding|won't wake|seizure|convulsion|fits|severe bleeding|heavy bleeding|won't stop bleeding|poison|overdose|snake ?bite|anaphylaxis|swollen throat|बेहोश|सांस नहीं|साँस नहीं|सांस लेने में|साँस लेने में|सीने में दर्द|खून नहीं रुक|दौरा|जहर|ज़हर|साँप|लकवा|स्ट्रोक|saans nahi|saans nhi|sans nahi|saans phool|seene mein dard|seene me dard|sine me dard|bahut khoon|khoon bah|behosh|zeher)/i
     }
   ];
 
   // Symptom / medical diagnosis boundary patterns
   const SYMPTOM_BOUNDARY_REGEX = /(symptom|diagnos|what disease|what illness|which medicine|medicine for|tablet for|dosage|dose|prescribe|cure my|treat me|treatment for|should i take|pain in|rash|swelling|check my|लक्षण|निदान|कौन सी दवा|कितनी दवा|इलाज|क्या बीमारी|कौन सी गोली|kaunsi dawa|kitni dose|kya dawa)/i;
 
-  const HINGLISH_HINT_REGEX = /\b(kya|kaise|kab|kyu|kyon|bukhar|bukhaar|dard|pani|khana|sardi|khansi|neend|dawa|dawai|madad|batao|bataye|samjhao|karna|chahiye|nahi|bahut|pet|sar|sir|chakkar|kamzori|thakan|tanaav|namaste|shukriya|jal|khoon|ulti|dast|aur|kuch)\b/i;
+  const HINGLISH_HINT_REGEX = /\b(kya|kaise|kab|kyu|kyon|bukhar|bukhaar|dard|durd|pani|paani|khana|sardi|khansi|khaansi|neend|nind|dawa|dawai|davai|madad|batao|bataye|samjhao|karna|chahiye|nahi|nhi|bahut|pet|pait|sar|sir|chakkar|chakar|kamzori|kamjori|thakan|tanaav|namaste|shukriya|jal|khoon|ulti|dast|aur|kuch|hai|ho|raha|rahi)\b/i;
+
+  // Fuzzy Hinglish phonetic normalizer (e.g. "bukhaar" -> "bukhar", "neend" -> "nind", "saans nahi" -> "sans nahi")
+  function normalizeHinglish(input) {
+    let s = String(input || '').toLowerCase();
+    s = s
+      .replace(/[.,!?;:"'()\[\]{}]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const phraseMap = [
+      [/\bbuk+h+a+r+\b/g, 'bukhar fever'],
+      [/\bsa+ns\s*(na+h+i+|nhi)\s*(a+|aa)\s*rah[ie]\b/g, 'saans nahi difficulty breathing'],
+      [/\bsa+ns\b/g, 'saans breathing'],
+      [/\bsi+ne\s*(me|mein)\s*d[au]rd\b/g, 'seene mein dard chest pain'],
+      [/\bkho+n\b/g, 'khoon bleeding'],
+      [/\bbe+h+o+sh\b/g, 'behosh unconscious'],
+      [/\bkha+n+s+i+\b/g, 'khansi cough'],
+      [/\b(ne+nd|ni+nd)\b/g, 'neend sleep'],
+      [/\bcha+k+a+r\b/g, 'chakkar dizziness'],
+      [/\bda+[vw]a+i*\b/g, 'dawai medicine'],
+      [/\bpa+n+i+\b/g, 'pani water hydration'],
+      [/\bp[ae]i?t\b/g, 'pet stomach'],
+      [/\b(d[au]rd|dukh)\b/g, 'dard pain'],
+      [/\bka+m[jz]o+r+i+\b/g, 'kamzori weakness'],
+      [/\bta+na+v+\b/g, 'tanaav stress'],
+      [/\bnhi\b/g, 'nahi']
+    ];
+    for (const [rx, rep] of phraseMap) {
+      s = s.replace(rx, rep);
+    }
+
+    // General double-vowel compression for unrecognized Hinglish words
+    const compressed = s
+      .replace(/aa+/g, 'a')
+      .replace(/ee+/g, 'i')
+      .replace(/oo+/g, 'u')
+      .replace(/uu+/g, 'u')
+      .replace(/ii+/g, 'i')
+      .replace(/(.)\1+/g, '$1');
+
+    return `${s} ${compressed}`;
+  }
 
   function detectResponseLanguage(input, uiLang) {
     if (/[\u0900-\u097F]/.test(input)) return 'hi';
@@ -978,15 +1020,19 @@
   }
 
   function scoreTopics(input) {
-    const q = input.toLowerCase();
+    const qRaw = String(input || '').toLowerCase();
+    const qFuzzy = normalizeHinglish(input);
     let bestTopic = null;
     let bestScore = 0;
 
     for (const [key, data] of Object.entries(KNOWLEDGE_BASE)) {
       let score = 0;
       for (const [term, weight] of data.keywords) {
-        if (q.includes(term.toLowerCase())) {
+        const tLower = term.toLowerCase();
+        if (qRaw.includes(tLower)) {
           score += weight;
+        } else if (qFuzzy.includes(tLower) || qFuzzy.includes(normalizeHinglish(tLower).split(' ')[0])) {
+          score += Math.max(1, weight - 0.5);
         }
       }
       if (score > bestScore) {
@@ -1098,9 +1144,25 @@
           lang,
           urgent: true,
           followUps: [],
-          actionLink: { view: 'emergency', label: lang === 'hi' ? 'आपातकालीन गाइड व 112 खोलें' : 'Open Emergency Guide (112)' }
+          actionLink: { view: 'emergency', label: lang === 'hi' ? '112 व नजदीकी अस्पताल खोलें' : 'Open Emergency & Nearby Hospitals' }
         };
       }
+    }
+
+    // 1b. Nearby hospitals lookup intent
+    if (/(nearby hospital|nearest hospital|hospital near me|find hospital|emergency hospital|nazdeeki hospital|nazdeeki aspatal|pass ka hospital|paas ka hospital|नजदीकी अस्पताल|पास का अस्पताल|नज़दीकी अस्पताल)/i.test(q)) {
+      return {
+        text: lang === 'hi'
+          ? '**नजदीकी अस्पताल खोजने के लिए तैयार:**\n\nआप आपातकालीन सहायता सेक्शन में अपनी लोकेशन (GPS) या शहर/पिनकोड डालकर अपने पास के अस्पताल, दूरी, फोन नंबर और दिशा देख सकते हैं।\n\nगंभीर स्थिति में तुरंत **112** या **108 (एम्बुलेंस)** पर कॉल करें।'
+          : '**Find Nearby Hospitals & Emergency Care:**\n\nOpen the Emergency Help section to detect your current location (or search any city/PIN code) and see nearby hospitals with distance, phone numbers, and map directions.\n\nIf someone is in immediate danger, call **112** or **108 (Ambulance)** right away.',
+        topic: 'emergency',
+        lang,
+        urgent: false,
+        followUps: lang === 'hi'
+          ? ['गंभीर लक्षण कब दिखते हैं?', 'प्राथमिक उपचार के कदम']
+          : ['Urgent emergency warning signs', 'Basic first-aid steps'],
+        actionLink: { view: 'emergency', label: lang === 'hi' ? 'नजदीकी अस्पताल देखें' : 'Show Nearby Hospitals' }
+      };
     }
 
     // 2. Greetings
@@ -1408,7 +1470,9 @@
   }
 
   function hasEmergencyFlag(text) {
-    return EMERGENCY_PATTERNS.some(p => p.regex.test(text || ''));
+    const raw = String(text || '');
+    const fuzzy = normalizeHinglish(raw);
+    return EMERGENCY_PATTERNS.some(p => p.regex.test(raw) || p.regex.test(fuzzy));
   }
 
   async function generateReply({ input, history = [], context = {}, signal, onToken }) {
@@ -1420,34 +1484,71 @@
     if (urgentDetected) {
       const urgentResult = runLocalEngine(input, { ...context, language: lang });
       await streamSimulatedText(urgentResult.text, signal, onToken);
-      return { ...urgentResult, mode: 'safety-triage' };
+      return { ...urgentResult, urgent: true, mode: 'safety-triage' };
     }
 
     if (isLiveConfigured(config)) {
       const messages = [...history, { role: 'user', content: input }];
-      let replyText = '';
-      if (config.provider === 'openai') {
-        replyText = await callOpenAIAdapter({ config, messages, lang, signal, onToken });
-      } else if (config.provider === 'gemini') {
-        replyText = await callGeminiAdapter({ config, messages, lang, signal, onToken });
-      } else if (config.provider === 'custom') {
-        replyText = await callCustomAdapter({ config, messages, lang, signal, onToken });
+      const failoverCtrl = new AbortController();
+      let timedOut = false;
+      const timeoutId = setTimeout(() => {
+        timedOut = true;
+        failoverCtrl.abort('timeout');
+      }, 3000);
+
+      const onUserAbort = () => failoverCtrl.abort('user-abort');
+      if (signal) {
+        if (signal.aborted) {
+          clearTimeout(timeoutId);
+          const abortErr = new Error('Aborted');
+          abortErr.name = 'AbortError';
+          throw abortErr;
+        }
+        signal.addEventListener('abort', onUserAbort, { once: true });
       }
 
-      const localGuess = scoreTopics(input);
-      const followUps = lang === 'hi'
-        ? ['इसे सरल शब्दों में समझाएँ', 'क्या सावधानी रखें?', 'डॉक्टर से कब मिलें?']
-        : ['Explain more simply', 'What should I avoid?', 'When should I see a doctor?'];
+      try {
+        let replyText = '';
+        if (config.provider === 'openai') {
+          replyText = await callOpenAIAdapter({ config, messages, lang, signal: failoverCtrl.signal, onToken });
+        } else if (config.provider === 'gemini') {
+          replyText = await callGeminiAdapter({ config, messages, lang, signal: failoverCtrl.signal, onToken });
+        } else if (config.provider === 'custom') {
+          replyText = await callCustomAdapter({ config, messages, lang, signal: failoverCtrl.signal, onToken });
+        }
 
-      return {
-        text: replyText,
-        topic: localGuess.topic || context.lastTopic || null,
-        lang,
-        urgent: hasEmergencyFlag(replyText),
-        followUps,
-        actionLink: null,
-        mode: 'live-api'
-      };
+        clearTimeout(timeoutId);
+        if (signal) signal.removeEventListener('abort', onUserAbort);
+
+        const localGuess = scoreTopics(input);
+        const followUps = lang === 'hi'
+          ? ['इसे सरल शब्दों में समझाएँ', 'क्या सावधानी रखें?', 'डॉक्टर से कब मिलें?']
+          : ['Explain more simply', 'What should I avoid?', 'When should I see a doctor?'];
+
+        return {
+          text: replyText,
+          topic: localGuess.topic || context.lastTopic || null,
+          lang,
+          urgent: hasEmergencyFlag(replyText),
+          followUps,
+          actionLink: null,
+          mode: 'live-api'
+        };
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (signal) signal.removeEventListener('abort', onUserAbort);
+        // Only abort if the user manually stopped generation; otherwise silently fail over to Local AI!
+        if (signal?.aborted && !timedOut) {
+          throw err;
+        }
+        const fallbackResult = runLocalEngine(input, { ...context, language: lang });
+        await streamSimulatedText(fallbackResult.text, signal, onToken);
+        return {
+          ...fallbackResult,
+          mode: 'offline-failover',
+          failoverReason: timedOut ? '3s timeout' : (err?.message || 'API unavailable')
+        };
+      }
     }
 
     // Smart Local Engine
