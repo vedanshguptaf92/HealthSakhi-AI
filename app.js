@@ -1259,8 +1259,11 @@
   }
 
   function setSidebarOpen(open) {
-    $('#sidebar')?.classList.toggle('open', open);
-    $('#sidebarBackdrop')?.classList.toggle('show', open);
+    const isOpen = Boolean(open);
+    $('#sidebar')?.classList.toggle('open', isOpen);
+    $('#sidebarBackdrop')?.classList.toggle('show', isOpen);
+    $('#mobileMenu')?.setAttribute('aria-expanded', String(isOpen));
+    document.body.classList.toggle('sidebar-open', isOpen);
   }
 
   function navigate(viewName) {
@@ -3375,6 +3378,9 @@
     $('#nearbyMapWrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   window.addEventListener('resize', () => {
+    if (window.innerWidth > 960 && $('#sidebar')?.classList.contains('open')) {
+      setSidebarOpen(false);
+    }
     if (leafletMapState.map && nearbyState.mapOpen && $('#view-emergency')?.classList.contains('active')) {
       leafletMapState.map.invalidateSize();
     }
@@ -3384,6 +3390,9 @@
       window.setTimeout(() => {
         if (!document.body.classList.contains('intro-active')) {
           handleEmergencyViewActivated();
+          if (leafletMapState.map && nearbyState.mapOpen) {
+            leafletMapState.map.invalidateSize();
+          }
         }
       }, 60);
     }
