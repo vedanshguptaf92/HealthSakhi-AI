@@ -639,7 +639,7 @@
       const target = db.notifications.find(n => n.id === entry.id);
       if (target) {
         target.status = 'sent';
-        target.providerResult = 'Sent via WhatsApp / SMS';
+        target.providerResult = 'Sent via Background WhatsApp';
         saveLocalDb(db, 'notify_progress');
         renderNotifierLog();
       }
@@ -672,57 +672,104 @@
     }, 9500);
   }
 
-  async function dispatchPatientNotification({ patientId, patientName, phone, whatsapp, category, channel, title, message, makeVoiceCall = false }) {
+  function getNotifierBaseUrl() {
+    const raw = (getBackendConfig().url || 'http://localhost:3001').trim().replace(/\/+$/, '');
+    return raw || 'http://localhost:3001';
+  }
+
+  async function dispatchPatientNotification({ patientId, patientName, room, phone, whatsapp, category, channel = 'whatsapp', title, message, makeVoiceCall = false }) {
     const cleanPhone = normalizePhone(phone);
     const cleanWa = normalizePhone(whatsapp || phone);
     const patient = db.patients.find(p => p.id === patientId);
-
-    const serverRes = await apiRequest('/api/notify', {
-      method: 'POST',
-      body: JSON.stringify({
-        patientId,
-        patientName: patientName || patient?.name || 'Patient',
-        phone: cleanPhone,
-        whatsapp: cleanWa,
-        category,
-        channel,
-        title,
-        message,
-        makeVoiceCall
-      })
-    });
+    const targetName = patientName || patient?.name || 'Patient';
+    const targetRoom = room || patient?.wardRoom || 'OPD';
 
     let dispatchedLive = false;
-    let waMeUrl = cleanWa ? `https://wa.me/${cleanWa.replace(/[^\d]/g, '')}?text=${encodeURIComponent(message)}` : '';
-    let telUrl = cleanPhone ? `tel:${cleanPhone}` : '';
-    let smsUrl = cleanPhone ? `sms:${cleanPhone}?body=${encodeURIComponent(message)}` : '';
-
     let entry = null;
-    if (serverRes.ok && serverRes.data?.ok) {
-      dispatchedLive = Boolean(serverRes.data.dispatch?.dispatchedLive);
-      if (serverRes.data.notification) {
-        entry = { ...serverRes.data.notification, read: false };
-        db.notifications.unshift(entry);
+    let bgError = '';
+
+    // 1) Zero-Click Background WhatsApp Notifier (whatsapp-web.js via server/notifier.mjs)
+    if (cleanWa || cleanPhone) {
+      try {
+        const bgRes = await fetch(`${getNotifierBaseUrl()}/api/send-now`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patientName: targetName,
+            room: targetRoom,
+            phone: cleanWa || cleanPhone,
+            subject: title || 'HealthSakhi AI WhatsApp Alert',
+            message
+          })
+        });
+        const bgData = await bgRes.json().catch(() => ({}));
+        if (bgRes.ok && bgData.ok) {
+          dispatchedLive = true;
+          entry = {
+            id: makeId('NTF'),
+            patientId: patient?.id || patientId || 'DIRECT',
+            patientName: targetName,
+            phone: cleanPhone,
+            whatsapp: cleanWa || cleanPhone,
+            category: category || 'general',
+            channel: 'whatsapp',
+            title: title || 'HealthSakhi WhatsApp Notification',
+            message,
+            status: 'delivered',
+            read: false,
+            providerResult: 'Background WhatsApp Sent',
+            createdAt: bgData.sentAt || new Date().toISOString()
+          };
+          db.notifications.unshift(entry);
+        } else if (bgData?.error) {
+          bgError = bgData.error;
+        }
+      } catch {
+        // Fallback to reception backend / In-App Inbox below if notifier.mjs is offline
       }
-      if (serverRes.data.dispatch?.waMeUrl) waMeUrl = serverRes.data.dispatch.waMeUrl;
-      if (serverRes.data.dispatch?.telUrl) telUrl = serverRes.data.dispatch.telUrl;
-      if (serverRes.data.dispatch?.smsUrl) smsUrl = serverRes.data.dispatch.smsUrl;
+    }
+
+    // 2) Reception backend /api/notify fallback (Meta / Twilio / shared DB log) — never opens external wa.me links
+    if (!dispatchedLive) {
+      const serverRes = await apiRequest('/api/notify', {
+        method: 'POST',
+        body: JSON.stringify({
+          patientId,
+          patientName: targetName,
+          room: targetRoom,
+          phone: cleanPhone,
+          whatsapp: cleanWa || cleanPhone,
+          category,
+          channel: 'whatsapp',
+          title,
+          message,
+          makeVoiceCall
+        })
+      });
+
+      if (serverRes.ok && serverRes.data?.ok) {
+        dispatchedLive = Boolean(serverRes.data.dispatch?.dispatchedLive);
+        if (serverRes.data.notification) {
+          entry = { ...serverRes.data.notification, read: false };
+          db.notifications.unshift(entry);
+        }
+      }
     }
 
     if (!entry) {
       entry = {
         id: makeId('NTF'),
         patientId: patient?.id || patientId || 'DIRECT',
-        patientName: patientName || patient?.name || 'Patient',
+        patientName: targetName,
         phone: cleanPhone,
-        whatsapp: cleanWa,
+        whatsapp: cleanWa || cleanPhone,
         category: category || 'general',
-        channel: channel || 'both',
-        title: title || 'HealthSakhi Notification',
+        channel: 'whatsapp',
+        title: title || 'HealthSakhi WhatsApp Notification',
         message,
         status: 'queued',
         read: false,
-        providerResult: 'Queued → WhatsApp / SMS + In-App',
+        providerResult: bgError ? `In-App Saved (${bgError})` : 'Saved to Patient In-App Inbox',
         createdAt: new Date().toISOString()
       };
       db.notifications.unshift(entry);
@@ -731,26 +778,18 @@
     saveLocalDb(db, 'notify_created');
     renderNotifierLog();
     renderPatientNotifications();
-    runClosedLoopReceiptProgression(entry);
-
-    if (!dispatchedLive) {
-      if ((channel === 'whatsapp' || channel === 'both') && waMeUrl) {
-        window.open(waMeUrl, '_blank', 'noopener,noreferrer');
-      }
-      if ((channel === 'phone' || channel === 'both') && (smsUrl || telUrl)) {
-        const trigger = document.createElement('a');
-        trigger.href = makeVoiceCall && telUrl ? telUrl : (smsUrl || telUrl);
-        trigger.style.display = 'none';
-        document.body.appendChild(trigger);
-        trigger.click();
-        trigger.remove();
-      }
+    if (dispatchedLive) {
+      setReceiptStep('delivered');
+    } else {
+      runClosedLoopReceiptProgression(entry);
     }
 
     ui().showToast(
       dispatchedLive
-        ? `Sent live via API (${entry.providerResult})`
-        : `Dispatched for ${patientName || patient?.name || 'Patient'} — Delivered to Patient In-App Alerts`
+        ? `WhatsApp sent in background to ${targetName}`
+        : (bgError
+            ? `${bgError} — Saved to Patient In-App Alerts`
+            : `Saved to Patient In-App Alerts (start node server/notifier.mjs & scan WhatsApp QR for live background delivery)`)
     );
   }
 
@@ -1185,6 +1224,13 @@
       const tpl = buildNotificationTemplate(notifierTemplateKey, pt);
       if ($('#notifierTitleInput')) $('#notifierTitleInput').value = tpl.title;
       if ($('#notifierMessageInput')) $('#notifierMessageInput').value = tpl.message;
+
+      // Sync Schedule Reminder defaults when patient selection updates
+      if ($('#schedPatientName')) $('#schedPatientName').value = pt.name || '';
+      if ($('#schedRoom')) $('#schedRoom').value = pt.wardRoom || 'OPD';
+      if ($('#schedPhone')) $('#schedPhone').value = pt.whatsapp || pt.phone || '';
+      if ($('#schedSubject')) $('#schedSubject').value = tpl.title || 'HealthSakhi Medication Reminder';
+      if ($('#schedMessage')) $('#schedMessage').value = tpl.message || '';
     } else if (sel.value === 'CUSTOM') {
       const tpl = buildNotificationTemplate(notifierTemplateKey, { name: 'Valued Patient', wardRoom: 'OPD' });
       if ($('#notifierTitleInput')) $('#notifierTitleInput').value = tpl.title;
@@ -2783,17 +2829,17 @@
     e.preventDefault();
     const selVal = $('#notifierPatientSelect').value;
     const pt = db.patients.find(p => p.id === selVal);
-    const channel = document.querySelector('input[name="notifyChannel"]:checked')?.value || 'both';
+    const channel = document.querySelector('input[name="notifyChannel"]:checked')?.value || 'whatsapp';
     await dispatchPatientNotification({
       patientId: pt?.id || 'DIRECT',
       patientName: pt?.name || 'Patient',
-      phone: $('#notifierPhoneInput').value.trim(),
-      whatsapp: $('#notifierWhatsappInput').value.trim(),
+      room: pt?.wardRoom || 'OPD',
+      phone: ($('#notifierPhoneInput')?.value || '').trim(),
+      whatsapp: ($('#notifierWhatsappInput')?.value || '').trim(),
       category: notifierTemplateKey,
       channel,
-      title: $('#notifierTitleInput').value.trim(),
-      message: $('#notifierMessageInput').value.trim(),
-      makeVoiceCall: $('#notifierVoiceCallCheck').checked
+      title: ($('#notifierTitleInput')?.value || '').trim(),
+      message: ($('#notifierMessageInput')?.value || '').trim()
     });
   });
 
@@ -3002,11 +3048,299 @@
     }
   });
 
+  // ---------------------------------------------------------------------------
+  // Zero-Click Background Notifier & Scheduled Alerts Queue (server/notifier.mjs)
+  // ---------------------------------------------------------------------------
+  function ensureDefaultScheduleTime() {
+    const input = $('#schedRunAt');
+    if (!input || input.value) return;
+    const target = new Date(Date.now() + 15 * 60 * 1000);
+    const pad = n => String(n).padStart(2, '0');
+    input.value = `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}`;
+  }
+
+  function updateWaStatusBadges({ online, waReady }) {
+    const badges = [
+      { el: $('#waStatusBadge'), readyText: 'WhatsApp & Alexa Ready' },
+      { el: $('#emergencyWaStatusBadge'), readyText: 'WhatsApp & Alexa Ready' }
+    ].filter(item => item.el);
+
+    badges.forEach(({ el: badge, readyText }) => {
+      badge.classList.remove('is-ready', 'is-waiting', 'is-offline');
+      const labelEl = badge.querySelector('span:last-child') || badge;
+      if (!online) {
+        badge.classList.add('is-offline');
+        labelEl.textContent = 'Server Offline';
+      } else if (waReady) {
+        badge.classList.add('is-ready');
+        labelEl.textContent = readyText;
+      } else {
+        badge.classList.add('is-waiting');
+        labelEl.textContent = 'WhatsApp: Waiting for QR';
+      }
+    });
+  }
+
+  function formatJobDateTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString([], {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function renderScheduledJobsTable(jobs = []) {
+    const tbody = $('#scheduledJobsTableBody');
+    if (!tbody) return;
+    if (!jobs.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="jobs-empty-cell">No scheduled WhatsApp alerts yet. Use the Schedule WhatsApp Reminder form above to queue alerts.</td></tr>';
+      return;
+    }
+
+    const labelMap = {
+      scheduled: 'Scheduled',
+      sent: 'Sent',
+      failed: 'Failed',
+      cancelled: 'Cancelled'
+    };
+
+    tbody.innerHTML = jobs.map(job => {
+      const status = ['scheduled', 'sent', 'failed', 'cancelled'].includes(job.status) ? job.status : 'scheduled';
+      const statusLabel = labelMap[status] || status;
+      const previewMsg = (job.message || '').length > 90
+        ? `${esc(job.message.slice(0, 90))}…`
+        : esc(job.message || '');
+
+      return `
+        <tr>
+          <td data-label="Patient & Room">
+            <strong>${esc(job.patientName || 'Patient')}</strong>
+            <span class="job-sub-meta">${esc(job.room || 'General')}</span>
+          </td>
+          <td data-label="WhatsApp Number">${job.phone ? esc(job.phone) : '<span class="job-sub-meta">—</span>'}</td>
+          <td data-label="Alert Message">
+            <div>${esc(job.subject || 'HealthSakhi Reminder')}</div>
+            <span class="job-sub-meta">${previewMsg}</span>
+            ${job.error ? `<span class="job-error-note">${esc(job.error)}</span>` : ''}
+          </td>
+          <td data-label="Scheduled Time">
+            <div>${esc(formatJobDateTime(job.runAt))}</div>
+            ${job.executedAt ? `<span class="job-sub-meta">Ran: ${esc(formatJobDateTime(job.executedAt))}</span>` : ''}
+          </td>
+          <td data-label="Status">
+            <span class="status-badge status-${esc(status)}">${esc(statusLabel)}</span>
+          </td>
+          <td data-label="Action">
+            ${status === 'scheduled'
+              ? `<button type="button" class="btn btn-outline btn-small" data-cancel-job="${esc(job.id)}">Cancel</button>`
+              : '<span class="job-sub-meta">—</span>'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function pollJobsAndStatus() {
+    try {
+      const res = await fetch(`${getNotifierBaseUrl()}/api/jobs`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' }
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        updateWaStatusBadges({ online: true, waReady: Boolean(data.waReady) });
+        renderScheduledJobsTable(Array.isArray(data.jobs) ? data.jobs : []);
+        return data;
+      }
+      updateWaStatusBadges({ online: false, waReady: false });
+    } catch {
+      updateWaStatusBadges({ online: false, waReady: false });
+    }
+    return null;
+  }
+
+  function formatEmergencyChannelChip(label, result) {
+    if (!result) return `❌ ${label}`;
+    if (result.ok || result === 'triggered' || result === 'sent') {
+      return `✅ ${label}`;
+    }
+    const reason = result.error || result.status || 'failed';
+    return `❌ ${label} (${reason})`;
+  }
+
+  $('#emergencyInstantAlertForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#emergencySendNowBtn');
+    const btnLabel = btn?.querySelector('span');
+    const origBtnText = btnLabel ? btnLabel.textContent : '';
+    const statusText = $('#emergencySendStatusText');
+    const patientName = ($('#emAlertPatient')?.value || '').trim() || 'Unspecified Patient';
+    const message = ($('#emAlertMessage')?.value || '').trim();
+
+    if (!message) {
+      ui().showToast('Enter an emergency alert message.');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    if (btnLabel) btnLabel.textContent = 'Sending Alert…';
+    if (statusText) statusText.textContent = 'Sending to Doctor, Receptionist & Alexa Echo Dot...';
+
+    try {
+      const res = await fetch('http://localhost:3001/api/emergency-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ patientName, message })
+      });
+      const data = await res.json().catch(() => ({}));
+      const r = data.results || {};
+      const hasResults = Boolean(data.results);
+
+      if (hasResults) {
+        const line = [
+          formatEmergencyChannelChip('Doctor', r.doctor),
+          formatEmergencyChannelChip('Receptionist', r.receptionist),
+          formatEmergencyChannelChip('Alexa', r.alexa)
+        ].join(' · ');
+        if (statusText) statusText.textContent = line;
+
+        db.notifications.unshift({
+          id: makeId('NTF'),
+          patientId: 'EMERGENCY',
+          patientName,
+          phone: '',
+          whatsapp: '',
+          category: 'emergency',
+          channel: 'emergency',
+          title: 'Emergency Ward Alert',
+          message,
+          status: data.ok ? 'delivered' : 'failed',
+          read: false,
+          providerResult: line,
+          createdAt: new Date().toISOString()
+        });
+        saveLocalDb(db, 'emergency_alert_sent');
+        renderNotifierLog();
+        ui().showToast(data.ok ? `Emergency alert processed: ${line}` : `Emergency alert failed: ${line}`);
+        pollJobsAndStatus();
+      } else {
+        const errMsg = data.error || `Emergency alert failed (${res.status})`;
+        if (statusText) statusText.textContent = errMsg;
+        ui().showToast(errMsg);
+      }
+    } catch {
+      if (statusText) statusText.textContent = 'Server Offline — start node server/notifier.mjs first.';
+      ui().showToast('Notifier server offline. Start node server/notifier.mjs first.');
+    } finally {
+      if (btn) btn.disabled = false;
+      if (btnLabel) btnLabel.textContent = origBtnText || 'Send Emergency Alert';
+    }
+  });
+
+  $('#scheduleReminderForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#scheduleReminderBtn');
+    const patientName = ($('#schedPatientName')?.value || '').trim() || 'Patient';
+    const room = ($('#schedRoom')?.value || '').trim() || 'OPD';
+    const phone = ($('#schedPhone')?.value || '').trim();
+    const subject = ($('#schedSubject')?.value || '').trim() || 'HealthSakhi Medication & Follow-Up Reminder';
+    const runAtRaw = $('#schedRunAt')?.value || '';
+    const message = ($('#schedMessage')?.value || '').trim();
+
+    if (!phone) {
+      ui().showToast('Provide a WhatsApp number with country code.');
+      return;
+    }
+    if (!runAtRaw) {
+      ui().showToast('Pick a future date and time for the reminder.');
+      return;
+    }
+    const runAtDate = new Date(runAtRaw);
+    if (Number.isNaN(runAtDate.getTime()) || runAtDate.getTime() <= Date.now()) {
+      ui().showToast('Scheduled date & time must be in the future.');
+      return;
+    }
+    if (!message) {
+      ui().showToast('Enter a WhatsApp reminder message.');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(`${getNotifierBaseUrl()}/api/schedule`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patientName,
+          room,
+          phone,
+          subject,
+          message,
+          runAt: runAtDate.toISOString()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        ui().showToast(`Scheduled WhatsApp reminder for ${patientName} at ${formatJobDateTime(data.job?.runAt)}`);
+        await pollJobsAndStatus();
+      } else {
+        ui().showToast(data.error || 'Could not schedule reminder.');
+      }
+    } catch {
+      ui().showToast('Notifier server offline. Start node server/notifier.mjs first.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  $('#scheduledJobsTableBody')?.addEventListener('click', async e => {
+    const cancelBtn = e.target.closest('[data-cancel-job]');
+    if (!cancelBtn) return;
+    const jobId = cancelBtn.getAttribute('data-cancel-job');
+    if (!jobId) return;
+
+    cancelBtn.disabled = true;
+    try {
+      const res = await fetch(`${getNotifierBaseUrl()}/api/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        ui().showToast(`Cancelled scheduled alert for ${data.job?.patientName || jobId}`);
+        await pollJobsAndStatus();
+      } else {
+        ui().showToast(data.error || 'Failed to cancel alert.');
+        cancelBtn.disabled = false;
+      }
+    } catch {
+      ui().showToast('Notifier server offline.');
+      cancelBtn.disabled = false;
+    }
+  });
+
+  $('#refreshJobsBtn')?.addEventListener('click', () => {
+    pollJobsAndStatus();
+  });
+
+  ensureDefaultScheduleTime();
+  pollJobsAndStatus();
+  setInterval(() => {
+    if (!document.hidden) {
+      pollJobsAndStatus();
+    }
+  }, 5000);
+
   window.HealthSakhiPortal = {
     loginAsGuest,
     openQuickNotifyModal,
     openAlexaSetupModal,
     askAlexa: askHealthSakhiAlexa,
+    pollJobsAndStatus,
     isServerOnline: () => serverOnline,
     getBackendUrl: () => getBackendConfig().url,
     refresh: renderAll

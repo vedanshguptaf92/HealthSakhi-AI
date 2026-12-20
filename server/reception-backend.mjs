@@ -887,44 +887,59 @@ async function sendMetaWhatsApp({ to, message }) {
   return { provider: 'meta-whatsapp', messageId: data?.messages?.[0]?.id || null, status: 'sent' };
 }
 
-async function dispatchNotification({ phone, whatsapp, channel, message, makeVoiceCall = false }) {
+async function dispatchNotification({ phone, whatsapp, patientName = '', room = '', title = '', message, makeVoiceCall = false }) {
   const results = [];
   const cleanPhone = normalizePhone(phone);
   const cleanWa = normalizePhone(whatsapp || phone);
 
-  if ((channel === 'whatsapp' || channel === 'both') && cleanWa) {
+  if (cleanWa) {
     try {
       const metaRes = await sendMetaWhatsApp({ to: cleanWa, message });
       if (metaRes) {
         results.push(metaRes);
       } else {
         const twilioWa = await sendTwilioMessage({ to: cleanWa, body: message, channel: 'whatsapp' });
-        if (twilioWa) results.push(twilioWa);
+        if (twilioWa) {
+          results.push(twilioWa);
+        } else {
+          // Forward to local whatsapp-web.js background notifier when running
+          const notifierBase = (process.env.NOTIFIER_URL || 'http://localhost:3001').replace(/\/+$/, '');
+          const bgResp = await fetch(`${notifierBase}/api/send-now`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              patientName,
+              room,
+              phone: cleanWa,
+              subject: title || 'HealthSakhi WhatsApp Alert',
+              message
+            })
+          });
+          const bgData = await bgResp.json().catch(() => ({}));
+          if (bgResp.ok && bgData.ok) {
+            results.push({ provider: 'whatsapp-web.js', status: 'sent' });
+          } else {
+            results.push({ provider: 'whatsapp-web.js', status: 'error', error: bgData.error || 'Background WhatsApp notifier not ready' });
+          }
+        }
       }
     } catch (err) {
       results.push({ provider: 'whatsapp', status: 'error', error: err.message });
     }
   }
 
-  if ((channel === 'phone' || channel === 'both') && cleanPhone) {
+  if (makeVoiceCall && cleanPhone) {
     try {
-      const twilioSms = await sendTwilioMessage({ to: cleanPhone, body: message, channel: 'sms' });
-      if (twilioSms) results.push(twilioSms);
-      if (makeVoiceCall) {
-        const voiceRes = await sendTwilioVoiceAnnouncement({ to: cleanPhone, message });
-        if (voiceRes) results.push(voiceRes);
-      }
+      const voiceRes = await sendTwilioVoiceAnnouncement({ to: cleanPhone, message });
+      if (voiceRes) results.push(voiceRes);
     } catch (err) {
-      results.push({ provider: 'phone', status: 'error', error: err.message });
+      results.push({ provider: 'voice', status: 'error', error: err.message });
     }
   }
 
-  const waDigits = (cleanWa || '').replace(/[^\d]/g, '');
   return {
     dispatchedLive: results.some(r => r.status !== 'error'),
     results,
-    waMeUrl: waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}` : null,
-    smsUrl: cleanPhone ? `sms:${cleanPhone}?body=${encodeURIComponent(message)}` : null,
     telUrl: cleanPhone ? `tel:${cleanPhone}` : null
   };
 }
@@ -1520,17 +1535,19 @@ const server = http.createServer(async (req, res) => {
       const phone = normalizePhone(body.phone || patient?.phone);
       const whatsapp = normalizePhone(body.whatsapp || patient?.whatsapp || phone);
       const message = String(body.message || '').trim();
-      const channel = ['phone', 'whatsapp', 'both'].includes(body.channel) ? body.channel : 'both';
+      const title = String(body.title || 'HealthSakhi WhatsApp Alert').trim();
 
       if (!message || (!phone && !whatsapp)) {
-        sendJson(res, 400, { ok: false, error: 'Notification message and recipient phone/WhatsApp number are required.' });
+        sendJson(res, 400, { ok: false, error: 'Notification message and recipient WhatsApp number are required.' });
         return;
       }
 
       const dispatch = await dispatchNotification({
         phone,
         whatsapp,
-        channel,
+        patientName: patient?.name || String(body.patientName || 'Patient'),
+        room: patient?.wardRoom || String(body.room || ''),
+        title,
         message,
         makeVoiceCall: Boolean(body.makeVoiceCall)
       });
@@ -1544,11 +1561,11 @@ const server = http.createServer(async (req, res) => {
           phone: phone || '',
           whatsapp: whatsapp || '',
           category: String(body.category || 'general'),
-          channel,
-          title: String(body.title || 'HealthSakhi Alert'),
+          channel: 'whatsapp',
+          title,
           message,
-          status: dispatch.dispatchedLive ? 'delivered-api' : 'dispatched-link',
-          providerResult: dispatch.results.map(r => `${r.provider}:${r.status}`).join(', ') || 'Deep-link + In-App Alert',
+          status: dispatch.dispatchedLive ? 'delivered' : 'queued',
+          providerResult: dispatch.results.map(r => `${r.provider}:${r.status}`).join(', ') || 'In-App Alert Queued',
           createdAt: new Date().toISOString()
         };
         curDb.notifications.unshift(logEntry);

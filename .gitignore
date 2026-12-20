@@ -1,0 +1,19 @@
+# Environment secrets (never commit)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# WhatsApp Web LocalAuth session & Chromium cache
+.wwebjs_auth/
+.wwebjs_cache/
+server/.wwebjs_auth/
+server/.wwebjs_cache/
+
+# Persisted runtime database & logs
+server/data/
+server/jobs.json
+*.log
+npm-debug.log*

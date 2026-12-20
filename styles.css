@@ -6612,6 +6612,146 @@ body.role-admin .role-session-dot {
 }
 
 /* =========================================================
+   BACKGROUND WHATSAPP / EMAIL NOTIFIER & SCHEDULED ALERTS QUEUE
+   ========================================================= */
+
+.wa-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 1px solid #d2e6f1;
+  background: #f4fafd;
+  color: #46616d;
+  white-space: nowrap;
+}
+
+.wa-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.wa-status-badge.is-ready {
+  background: #e6f7ef;
+  border-color: #bce6cf;
+  color: #166a45;
+}
+
+.wa-status-badge.is-ready .wa-status-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+}
+
+.wa-status-badge.is-waiting {
+  background: #fff7dc;
+  border-color: #f2db89;
+  color: #845e08;
+}
+
+.wa-status-badge.is-waiting .wa-status-dot {
+  background: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+}
+
+.wa-status-badge.is-offline {
+  background: #f3f6f8;
+  border-color: #d6e2e8;
+  color: #607682;
+}
+
+.emergency-dispatch-panel {
+  margin-bottom: 18px;
+  border-color: #f2c6c2;
+  background: linear-gradient(155deg, #fffaf9 0%, #ffffff 100%);
+}
+
+.scheduled-jobs-panel {
+  margin-top: 18px;
+}
+
+.jobs-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.jobs-table th {
+  background: #f4fafd;
+  color: #4b6672;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.jobs-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #eef5f9;
+  vertical-align: top;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.jobs-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.jobs-table tbody tr:hover {
+  background: #fafdff;
+}
+
+.jobs-empty-cell {
+  text-align: center;
+  color: var(--muted) !important;
+  padding: 20px 14px !important;
+}
+
+.job-sub-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.job-error-note {
+  display: block;
+  font-size: 10.5px;
+  color: #a62b2b;
+  margin-top: 4px;
+}
+
+.status-scheduled {
+  background: #e6f4fb;
+  color: #08516e;
+  border: 1px solid #bde0f2;
+}
+
+.status-failed {
+  background: #fff1ef;
+  color: #a62b2b;
+  border: 1px solid #f4c2bd;
+}
+
+/* =========================================================
    UNIFIED RESPONSIVE DESIGN SYSTEM (ALL DEVICES)
    Breakpoints:
      <= 1120px : Compact desktop / landscape tablet
@@ -6738,11 +6878,13 @@ body.role-admin .role-session-dot {
   input[type="text"],
   input[type="search"],
   input[type="tel"],
+  input[type="email"],
   input[type="password"],
   input[type="url"],
   input[type="number"],
   input[type="date"],
   input[type="time"],
+  input[type="datetime-local"],
   select,
   textarea {
     font-size: 16px;
@@ -6855,6 +6997,59 @@ body.role-admin .role-session-dot {
   }
   .chat-messages {
     height: clamp(290px, 48dvh, 420px);
+  }
+  .jobs-table-wrap {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .jobs-table thead {
+    display: none;
+  }
+  .jobs-table,
+  .jobs-table tbody,
+  .jobs-table tr,
+  .jobs-table td {
+    display: block;
+    width: 100%;
+  }
+  .jobs-table tbody tr {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #ffffff;
+  }
+  .jobs-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #ebf2f6;
+    text-align: right;
+  }
+  .jobs-table td:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+  }
+  .jobs-table td::before {
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .jobs-table td.jobs-empty-cell {
+    display: block;
+    text-align: center;
+    padding: 16px 10px !important;
+  }
+  .jobs-table td.jobs-empty-cell::before {
+    content: none;
   }
 }
 

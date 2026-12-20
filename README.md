@@ -1,99 +1,384 @@
 # HealthSakhi AI
 
-A responsive, bilingual (English + Hindi + Hinglish) everyday health-awareness web application. Designed with clean vector icons, health animations, an intelligent offline awareness engine, and built-in readiness for live generative AI APIs (OpenAI-compatible, Google Gemini, or a custom backend proxy). It runs locally without any build step and can be published free with GitHub Pages.
+HealthSakhi AI is a responsive bilingual healthcare awareness and hospital operations web application. It combines an English/Hindi/Hinglish AI companion, patient and receptionist portals, first-aid guidance, nearby-hospital discovery, browser reminders, and optional WhatsApp, voice, and Alexa integrations.
 
-## Features
+The project is implemented as a static frontend (`index.html`, `styles.css`, `app.js`, `ai.js`, `portal.js`) with one of two Node.js backend modes. It runs directly in the browser for awareness and guest features, and can use a server for persistent hospital data, scheduling, and third-party integrations.
 
-- Modern clinical UI with crisp inline SVG icons and zero emojis
-- Purposeful health animations: animated ECG heartbeat pulse, orbiting wellness indicators, interactive 4-4-4 guided breathing widget, and animated daily habit completion ring
-- Bilingual (English / Hindi) interface switch plus Hinglish recognition in the AI assistant
-- Dual-mode HealthSakhi AI assistant (`ai.js`):
-  - **Smart Local AI (built-in):** 20+ structured health-awareness domains, multi-turn follow-up context, emergency red-flag triage (112 / Tele-MANAS 14416), streaming output, and clickable follow-up prompts
-  - **Live API Connector:** Ready for OpenAI-compatible endpoints (OpenAI, Groq, OpenRouter, Ollama), Google Gemini API, or a custom backend proxy URL via the in-app **AI Settings** modal or `window.HEALTHSAKHI_AI_CONFIG`
-- Browser speech recognition (with animated listening waveform) and text-to-speech playback controls
-- Interactive Health Library with category filters, search, animated vector cards, and direct "Ask AI" links
-- **Dual-Role Login System (Patient & Administrative Portals):**
-  - **Patient Login:** Sign in with Patient ID / Phone + PIN (or self-register as a new patient). Adapts the website to a personal Patient Care Portal where patients view their assigned Bed/Room, Doctor & Care summary, **Call Nurse** to their bedside, **Take Doctor Appointments**, **Raise Inquiries**, and view **Notifications**.
-  - **Administrative / Receptionist Login:** Sign in (`admin` / `HealthSakhi@2026` or `reception` / `1234`) to unlock the **Receptionist Backend** and **One-Click Phone & WhatsApp Notifier**.
-- **Receptionist Backend (`view-reception` + `server/reception-backend.mjs`):**
-  - Record & edit **Patient Details**, **Illnesses / Diagnosis Notes**, **Prescribed Medicines**, and **Assigned Doctors**
-  - Visual **Bed & Room Matrix** (General Ward, Semi-Private, Private Suite, ICU) with 1-click patient assignment, cleaning status, and discharge + bed release
-  - **Doctor Roster & Appointment Queue** (confirm, reschedule, mark checkup done, or accept patient-booked appointments)
-  - Live **Nurse Call Requests** & **Patient Inquiries** desk queue with inline replies and resolution tracking
-- **One-Click Phone & WhatsApp Notifier (`view-notifier`):**
-  - Click once to notify patients via **Phone (SMS/Voice)** and **WhatsApp** for **Medicine**, **Doctor Appointment**, **Checkup**, **Discharge**, **Bed Allotment**, or custom notices
-  - Works out-of-the-box with WhatsApp (`wa.me`), device Phone/SMS (`tel:`/`sms:`), and In-App Patient Inbox, or automatically sends live API messages via **Twilio / Meta WhatsApp Cloud / Exotel** when configured on `server/reception-backend.mjs`
-- **Alexa Voice Desk & Amazon Alexa Skill (`POST /api/alexa` & `POST /api/alexa/ask`):**
-  - Built-in Reception **Alexa Voice Desk** (`view-reception`) with browser speech recognition, optional `"Alexa"` wake-word listening, spoken `hi-IN` / `en-IN` answers, and instant local/server patient, bed, appointment, and nurse-call counts (supports Hinglish & Hindi queries such as *"Alexa is time mere paas kitne patient hain?"*)
-  - Real Amazon Alexa Custom Skill webhook (`POST /api/alexa`) with request signature verification and ready-to-import `en-IN` and `hi-IN` Interaction Model JSON files in `alexa/`
-- First-aid awareness cards with safety warnings and 112 call link
-- Daily, weekday, and one-time medicine reminders saved in browser `localStorage` with live status tags and notification support
-- India emergency number 112 section with tap-to-call link
+## Main Features
 
-## Run locally
+### Health awareness and AI assistant
 
-1. Clone or extract the repository files.
-2. Open `index.html` in a modern browser.
-3. For the best voice, notification, and live API support, serve it over `localhost` or HTTPS (for example, VS Code **Live Server** or `npx serve`).
+- English and Hindi interface with automatic Hinglish understanding.
+- Built-in **Smart Local AI** mode that works without an API key.
+- Structured educational responses for 20+ topics, including hydration, heat safety, hygiene, nutrition, sleep, stress, fever, cough and cold, women's health, diabetes awareness, hypertension, and medication safety.
+- Multi-turn follow-up context and emergency red-flag guidance.
+- OpenAI-compatible, Google Gemini, and custom proxy API support through **AI Settings**.
+- Optional browser speech recognition and text-to-speech.
+- API keys and chat preferences are stored in browser `localStorage` in live-provider mode; use a backend proxy for a public deployment.
 
-## Connect a Live AI API (Optional)
+### Patient portal
 
-By default, HealthSakhi AI runs using the built-in **Smart Local AI** engine. When you are ready to connect an API:
+- Patient sign-in with Patient ID or phone number and PIN.
+- New-patient registration.
+- View assigned doctor, bed/room, diagnoses, medicines, and allergies.
+- Send a nurse bedside call with urgency and notes.
+- Book appointments and view appointment status.
+- Submit inquiries and receive receptionist replies.
+- View in-app notifications and alerts.
 
-- **Option 1 (In-app UI):** Open **AI Assistant** -> click the **Configure AI API** / key button -> choose `OpenAI-Compatible API`, `Google Gemini API`, or `Custom Backend Proxy URL` -> enter your key/endpoint -> click **Test connection** and **Save settings**.
-- **Option 2 (Code config):** Set `window.HEALTHSAKHI_AI_CONFIG` before `ai.js` loads, or update `DEFAULT_CONFIG` at the top of `ai.js`.
+### Administrative and receptionist portal
 
-> For public deployments, prefer a **Custom Backend Proxy URL** so API keys are not exposed in browser storage.
+- Staff sign-in for `admin` or `reception` roles.
+- Create, edit, and remove patient records.
+- Manage diagnosis notes, medicines, allergies, doctor assignment, and admission status.
+- Visual bed and room matrix for General, Semi-Private, Private, and ICU areas.
+- Assign beds, mark cleaning states, discharge patients, and maintain ward records.
+- Manage doctor appointments, nurse calls, and patient inquiries.
+- Browser sync through `BroadcastChannel` and server-backed persistence through the reception backend.
 
-## Publish with GitHub Pages
+### WhatsApp notifier and scheduler
 
-1. Create a GitHub repository named `HealthSakhi-AI`.
-2. Upload `index.html`, `styles.css`, `ai.js`, `app.js`, and `README.md`.
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-5. Open the Pages URL shown by GitHub and test across desktop and mobile viewports.
+- Zero-click WhatsApp delivery through `whatsapp-web.js`; no public `wa.me` link is required.
+- Persistent WhatsApp LocalAuth session: scan the QR code once in the terminal.
+- One-time and scheduled alerts for medicine, appointment, checkup, discharge, bed/room, or custom messages.
+- Scheduled jobs are stored in `server/jobs.json` and restored after a restart.
+- Status and queue polling keeps the UI synchronized.
+- Optional simultaneous emergency messages to configured doctor and receptionist phone numbers.
+- Optional Voice Monkey trigger for an Alexa Echo routine.
 
-## Important safety & prototype limitations
+### Nearby hospitals and emergency guidance
 
-- HealthSakhi AI provides general educational health awareness only. It is **not** a medical expert, diagnostic tool, or prescribing service.
-- Do not use it to diagnose symptoms, select medicines, or calculate doses. Personal medical questions should go to a qualified healthcare professional.
-- First-aid cards are limited awareness reminders, not professional training. In an emergency in India, call **112** and follow the operator's directions.
-- Reminders and chat history are stored in the current browser on that device only. Browser notifications depend on device/OS permissions and active page state.
+- Browser geolocation or place-name lookup.
+- OpenStreetMap/Overpass hospital and clinic search.
+- Nominatim/Photon geocoding.
+- Leaflet map, distance, emergency, 24-hour, wheelchair, and phone details.
+- Search radius and live-location tracking controls.
+- Cached nearby-hospital results for faster repeat searches.
+- Direct India emergency actions for `112` and `108`.
+- First-aid and emergency awareness cards.
 
-## Educational references used
+### Wellness tools
 
-- India Ministry of Home Affairs — [Emergency Response Support System (ERSS)](https://www.mha.gov.in/emergency-response-support-system-erss)
-- NHS — [Burns and scalds: first aid](https://www.nhs.uk/conditions/burns-and-scalds/)
+- Daily hydration, handwashing, and movement habit checks.
+- 4-4-4 guided breathing with inhale, hold, and exhale states.
+- Health library with topic search and filtering.
+- Browser-stored medicine reminders and optional notification permission.
+- Intro/start screen and responsive mobile navigation.
 
-## Files
+## Technology
 
-- `index.html` — application layout, dual-role login, reception/notifier/patient-desk views, SVG icons, and modals
-- `styles.css` — responsive visual design, role-adaptive layouts, bed matrix, and health animations
-- `ai.js` — bilingual local AI engine, emergency triage, and OpenAI/Gemini/custom API adapters
-- `app.js` — core UI navigation, language switching, habits, breathing guide, speech, library, and reminders
-- `portal.js` — dual-role auth, receptionist backend client, bed/room manager, patient care desk, Alexa Voice Desk, and 1-click Phone & WhatsApp notifier
-- `alexa/interaction-model-en-IN.json` — Amazon Alexa Custom Skill interaction model (`health sakhi`) for English (India) and Hinglish utterances
-- `alexa/interaction-model-hi-IN.json` — Amazon Alexa Custom Skill interaction model (`हेल्थ सखी`) for Hindi utterances
-- `server/reception-backend.mjs` — unified zero-dependency Node.js (18+) server serving the app, JSON database persistence (`server/data/hospital-db.json`), role-based REST API, Twilio/Exotel/Meta WhatsApp dispatch, and Amazon Alexa Custom Skill webhook (`/api/alexa`)
-- `server/click-to-call-server.mjs` — standalone Click-to-Call telephony bridge for connecting `+91-8299529290` to target numbers via Exotel or Twilio
+| Area | Implementation |
+| --- | --- |
+| Frontend | HTML, CSS, browser JavaScript, inline SVG |
+| AI engine | Built-in bilingual knowledge base plus OpenAI-compatible, Gemini, and custom adapters |
+| Browser storage | `localStorage`, `BroadcastChannel` |
+| Maps | Leaflet, OpenStreetMap, Overpass, Nominatim, Photon |
+| WhatsApp | `whatsapp-web.js`, `qrcode-terminal`, `LocalAuth` |
+| Scheduling | `node-schedule` |
+| Full backend | Dependency-free Node.js HTTP server |
+| Telephony | Optional Twilio or Exotel integration |
+| Voice | Browser Web Speech APIs and Alexa Custom Skill webhook |
 
-## Receptionist Backend & Notifier Setup (Optional Live Server)
+## Project Structure
 
-HealthSakhi AI works immediately in any browser using local storage and device `wa.me` / `tel:` / `sms:` links. For multi-device database sync and automated server-side Phone/WhatsApp delivery:
+```text
+HealthSakhi AI/
+├── index.html                       # UI shell and feature views
+├── styles.css                       # Responsive layout, components, themes and animation
+├── app.js                           # Navigation, i18n, AI chat, library, habits, reminders, emergency map
+├── ai.js                            # Local knowledge engine and live AI provider adapters
+├── portal.js                        # Auth, patient/reception data, bed and alert workflows
+├── package.json                     # Node.js scripts and notifier dependencies
+├── .env.example                     # WhatsApp/Alexa environment template
+├── alexa/
+│   ├── interaction-model-en-IN.json # English-India and Hinglish Alexa intents
+│   └── interaction-model-hi-IN.json # Hindi Alexa intents
+└── server/
+    ├── notifier.mjs                  # Static server, WhatsApp client and persistent scheduler
+    ├── reception-backend.mjs        # Hospital DB, auth, CRUD, maps, Alexa and telephony APIs
+    ├── click-to-call-server.mjs     # Standalone two-leg call bridge
+    └── jobs.json                    # Generated scheduled WhatsApp job queue
+```
 
-1. Start the unified backend with Node.js 18+:
-   `node server/reception-backend.mjs`
-2. Open `http://localhost:3001` in your browser.
-3. Optional environment variables for live API dispatch:
-   - **Admin Credentials:** `ADMIN_USER`, `ADMIN_PASS`, `RECEPTION_PASS`, `AUTH_SECRET`
-   - **Twilio (Voice + SMS + WhatsApp):** `TELEPHONY_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_CALLER_ID`, `TWILIO_WHATSAPP_FROM`
-   - **Meta WhatsApp Cloud API:** `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`
-   - **Exotel Click-to-Call (India):** `TELEPHONY_PROVIDER=exotel`, `EXOTEL_SID`, `EXOTEL_API_KEY`, `EXOTEL_API_TOKEN`, `EXOTEL_CALLER_ID`
-   - **Amazon Alexa Skill Webhook (`/api/alexa`):** `ALEXA_SKILL_ID`, `ALEXA_REQUIRE_SIGNATURE=true` (enforces Amazon X.509 signature validation), `ALEXA_DEV_OPEN=true` (local webhook testing without Alexa headers or Admin token)
+## Requirements
 
-## Connect Physical Amazon Echo / Alexa Phone App
+- Node.js 18 or newer.
+- A modern browser for the frontend.
+- Google Chrome or an available Chromium-compatible browser for `whatsapp-web.js`.
+- A WhatsApp account and phone for first-time QR linking.
+- Optional API credentials only for the corresponding integrations.
 
-1. Start `node server/reception-backend.mjs` and expose port `3001` via an HTTPS tunnel (for example `ngrok http 3001` or Cloudflare Tunnel).
-2. In the Amazon Alexa Developer Console, create a Custom Skill (English India `en-IN` and/or Hindi `hi-IN`).
-3. Import `alexa/interaction-model-en-IN.json` and `alexa/interaction-model-hi-IN.json` in the **JSON Editor**, save, and click **Build Model**.
-4. Set the skill endpoint to `https://<your-https-domain>/api/alexa` and verify on your Echo device or Alexa phone app by asking *"Alexa, ask Health Sakhi is time mere paas kitne patient hain"*.
+## Quick Start: Frontend and WhatsApp Notifier
+
+This is the simplest setup for the awareness UI and background WhatsApp alerts.
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create the local environment file:
+
+```bash
+copy .env.example .env
+```
+
+Edit `.env` as needed:
+
+```dotenv
+PORT=3001
+ALLOWED_ORIGIN=*
+DEFAULT_COUNTRY_CODE=91
+
+# Optional emergency recipients
+DOCTOR_PHONE=+91XXXXXXXXXX
+RECEPTIONIST_PHONE=+91XXXXXXXXXX
+
+# Optional Voice Monkey Alexa trigger
+VOICEMONKEY_DEVICE=your-device-id
+VOICEMONKEY_TOKEN=your-voicemonkey-token
+```
+
+Never commit `.env`. It is excluded by `.gitignore` along with WhatsApp sessions and runtime database files.
+
+3. Start the notifier:
+
+```bash
+npm start
+```
+
+The notifier starts `http://localhost:3001`, serves the frontend, initializes WhatsApp, and prints a QR code on first launch.
+
+4. Open WhatsApp on the linked phone:
+
+- Go to **Linked Devices**.
+- Select **Link a Device**.
+- Scan the QR code in the terminal.
+
+The authenticated session is saved in `.wwebjs_auth/`. Normal restarts should not require another scan.
+
+Keep the terminal process running for scheduled jobs and background delivery.
+
+## Full Reception Backend
+
+For server-backed authentication, multi-device patient data, appointments, bed management, inquiries, nearby-hospital APIs, and Alexa fulfillment:
+
+```bash
+npm run start:reception
+```
+
+This starts `server/reception-backend.mjs` at `http://localhost:3001` and creates `server/data/hospital-db.json` on first use.
+
+Do not run the notifier and reception backend on the same port at the same time. Use separate terminals and ports if both are required, and configure notifier forwarding.
+
+### Reception environment variables
+
+```dotenv
+PORT=3001
+ALLOWED_ORIGIN=*
+DEFAULT_DESK_NUMBER=+918299529290
+NOTIFIER_URL=http://localhost:3001
+
+# Staff credentials
+ADMIN_USER=admin
+ADMIN_PASS=HealthSakhi@2026
+RECEPTION_PASS=1234
+AUTH_SECRET=replace-with-a-random-secret
+
+# Optional Twilio
+TELEPHONY_PROVIDER=twilio
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_CALLER_ID=
+
+# Optional Exotel
+TELEPHONY_PROVIDER=exotel
+EXOTEL_SID=
+EXOTEL_API_KEY=
+EXOTEL_API_TOKEN=
+EXOTEL_CALLER_ID=
+EXOTEL_SUBDOMAIN=api.exotel.com
+
+# Optional Meta/WhatsApp or other provider variables
+TWILIO_WHATSAPP_FROM=
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_ID=
+
+# Optional Alexa verification
+ALEXA_SKILL_ID=
+ALEXA_REQUIRE_SIGNATURE=true
+ALEXA_DEV_OPEN=false
+```
+
+Admin credentials default to `admin` / `HealthSakhi@2026`. Reception credentials default to `reception` / `1234`. Change them before exposing the app to a network or the internet.
+
+## Demo Accounts
+
+The frontend seeds three sample patients in the browser database:
+
+| Role | Identifier | PIN / Password |
+| --- | --- | --- |
+| Patient | `PT-1001` | `1234` |
+| Patient | `PT-1002` | `1234` |
+| Patient | `PT-1003` | `1234` |
+| Admin | `admin` | `HealthSakhi@2026` |
+| Reception | `reception` | `1234` |
+
+The browser and server maintain separate demo data stores. The reception backend provides seeded hospital data on its first startup.
+
+## Run Modes
+
+### 1. Static or browser-only mode
+
+Open `index.html` through a local web server. Guest AI chat, the health library, local reminders, breathing, habits, and nearby-hospital browser features are available. Login and reception workflows use browser `localStorage`.
+
+### 2. WhatsApp notifier mode
+
+Run `npm start`. The frontend is served together with immediate WhatsApp, scheduled WhatsApp, and optional Alexa alert endpoints.
+
+### 3. Full reception mode
+
+Run `npm run start:reception`. The server provides authentication and persistent JSON-backed hospital operations. The notifier can be used as a separate forwarding service.
+
+## Notifier API
+
+The WhatsApp notifier is served by `server/notifier.mjs`.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | WhatsApp readiness, status, and active timer count |
+| `POST` | `/api/emergency-alert` | Send configured doctor/receptionist WhatsApp emergency alerts and optionally trigger Alexa |
+| `POST` | `/api/alexa-alert` | Trigger the configured Voice Monkey/Alexa routine |
+| `POST` | `/api/send-now` | Send an immediate WhatsApp alert |
+| `POST` | `/api/schedule` | Create a future, persisted WhatsApp job |
+| `GET` | `/api/jobs` | List jobs and WhatsApp status |
+| `DELETE` | `/api/jobs/:id` | Cancel a scheduled job |
+
+Example immediate notification:
+
+```json
+{
+  "patientName": "Aarav Sharma",
+  "room": "Ward A · Bed 101",
+  "phone": "+919876543210",
+  "subject": "Medicine Reminder",
+  "message": "Please take the prescribed medicine as directed."
+}
+```
+
+Example scheduled notification:
+
+```json
+{
+  "patientName": "Aarav Sharma",
+  "room": "Ward A · Bed 101",
+  "phone": "+919876543210",
+  "subject": "Medicine Reminder",
+  "message": "Prescription follow-up reminder.",
+  "runAt": "2026-12-21T09:00:00+05:30"
+}
+```
+
+## Reception Backend API
+
+`server/reception-backend.mjs` provides these main routes:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Backend and provider status |
+| `POST` | `/api/auth/login` | Patient or staff login |
+| `POST` | `/api/auth/register-patient` | Register a patient |
+| `GET` | `/api/bootstrap` | Load role-specific dashboard data |
+| `POST`, `PUT`, `DELETE` | `/api/patients[/id]` | Patient management |
+| `POST`, `PATCH` | `/api/beds[/id]` | Create and update beds |
+| `POST`, `PATCH` | `/api/appointments[/id]` | Create and update appointments |
+| `POST`, `PATCH` | `/api/inquiries[/id]` | Submit and reply to inquiries |
+| `POST`, `PATCH` | `/api/nurse-calls[/id]` | Submit and resolve nurse calls |
+| `POST`, `PATCH` | `/api/notifications[/id]` | Send and update notifications |
+| `POST` | `/api/notify` | Forward notification requests to a notifier server |
+| `GET` | `/api/emergency/geocode` | Forward/reverse geocode a location |
+| `GET` | `/api/emergency/nearby-hospitals` | Find nearby hospital and clinic records |
+| `POST` | `/api/alexa` | Alexa Custom Skill fulfillment |
+| `POST` | `/api/alexa/ask` | Browser/Alexa query endpoint |
+| `POST` | `/api/click-to-call` | Start a Twilio or Exotel two-leg call |
+
+Authenticated routes use a signed local session token. Admin-only operations are additionally restricted to staff sessions.
+
+## AI Configuration
+
+Open **AI Assistant → AI Settings** to choose a provider:
+
+- `local`: offline bilingual Smart Local AI.
+- `openai`: OpenAI-compatible Chat Completions endpoint.
+- `gemini`: Google Gemini API.
+- `custom`: your own backend proxy.
+
+The browser configuration is stored under `healthsakhi.ai.config.v1`.
+
+For a public deployment, prefer `custom` with a backend proxy. Do not place production API secrets in frontend JavaScript or rely on browser `localStorage` as secure credential storage.
+
+## Alexa Voice Desk
+
+The app includes browser Alexa-style wake-word handling and an Amazon Alexa Custom Skill model.
+
+- Supported invocation name: `health sakhi` in the English model.
+- Hindi model invocation name: `हेल्थ सखी`.
+- Intents cover patient count, bed availability, appointments, nurse calls, and full reception summary.
+- The backend fulfills Alexa requests through `POST /api/alexa`.
+- Browser queries can use `POST /api/alexa/ask`.
+
+Signature verification should be enabled for production. Set `ALEXA_REQUIRE_SIGNATURE=true` and configure `ALEXA_SKILL_ID` when the skill is deployed.
+
+## Standalone Click-to-Call Server
+
+To run only the telephony bridge:
+
+```bash
+node server/click-to-call-server.mjs
+```
+
+Set `TELEPHONY_PROVIDER=twilio` or `TELEPHONY_PROVIDER=exotel`, fill the matching provider credentials, and optionally set `BRIDGE_AUTH_TOKEN`.
+
+Call endpoint:
+
+```http
+POST /api/click-to-call
+Authorization: Bearer <BRIDGE_AUTH_TOKEN>
+
+{"from":"+918299529290","to":"+919876543210"}
+```
+
+## Local Browser Data
+
+The frontend uses these browser-storage keys:
+
+| Key | Purpose |
+| --- | --- |
+| `healthsakhi.hospital.db.v1` | Browser-only hospital demo database |
+| `healthsakhi.portal.session.v1` | Restored patient/admin session |
+| `healthsakhi.reminders.v1` | Medicine reminders |
+| `healthsakhi.habits.v1` | Daily habit status |
+| `healthsakhi.chat.v1` | Assistant conversation |
+| `healthsakhi.language.v1` | Current interface language |
+| `healthsakhi.ai.config.v1` | Live AI provider settings |
+| `healthsakhi.nearby_hospitals.v1` | Cached nearby-hospital result |
+
+Clearing browser storage resets browser-only demo data and preferences.
+
+## Safety and Privacy Notes
+
+- HealthSakhi AI provides general educational health awareness only. It is not a diagnosis, prescription, or replacement for a qualified healthcare professional.
+- It should not be used to calculate medicine doses or interpret personal test reports definitively.
+- In an immediate emergency in India, call `112`. For ambulance services, call `108`.
+- For mental-health crisis support, the app's AI safety text references Tele-MANAS `14416`.
+- WhatsApp delivery depends on a running Node process, Linked Devices authentication, and the recipient's valid phone number.
+- Scheduled jobs are stored locally and run only while the notifier process is active.
+- The full backend stores a local JSON file rather than a production database.
+- Browser data is not shared with the user through a security boundary; staff credentials and API credentials must be changed before production deployment.
+
+## Educational References
+
+- India Emergency Response Support System: https://www.mha.gov.in/emergency-response-support-system-erss
+- NHS burn and scald first aid: https://www.nhs.uk/conditions/burns-and-scalds/
+- OpenStreetMap: https://www.openstreetmap.org/

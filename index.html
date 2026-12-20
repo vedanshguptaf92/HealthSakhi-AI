@@ -1212,6 +1212,32 @@
             </div>
           </div>
 
+          <div class="panel emergency-dispatch-panel" id="emergencyInstantAlertPanel">
+            <div class="panel-head">
+              <div>
+                <span class="section-kicker">EMERGENCY HELP</span>
+                <h3>Send Emergency Alert</h3>
+              </div>
+              <span class="wa-status-badge is-waiting" id="emergencyWaStatusBadge" aria-live="polite">
+                <span class="wa-status-dot" aria-hidden="true"></span>
+                <span>WhatsApp: Waiting for QR</span>
+              </span>
+            </div>
+            <form id="emergencyInstantAlertForm" class="clinical-form">
+              <label for="emAlertPatient">Patient Name</label>
+              <input id="emAlertPatient" type="text" placeholder="Enter patient name" autocomplete="name" />
+              <label for="emAlertMessage">Emergency Ward Alert Message</label>
+              <textarea id="emAlertMessage" rows="3" required>URGENT: Emergency Ward attention requested. Please report to Emergency Reception immediately.</textarea>
+              <div class="notifier-submit-row">
+                <button type="submit" class="btn btn-danger" id="emergencySendNowBtn">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  <span>Send Emergency Alert</span>
+                </button>
+                <span class="form-hint" id="emergencySendStatusText" aria-live="polite">Alerts Doctor, Receptionist &amp; Alexa Echo Dot simultaneously.</span>
+              </div>
+            </form>
+          </div>
+
           <div class="panel nearby-hospitals-panel" id="nearbyHospitalsPanel">
             <div class="nearby-hospitals-head">
               <div>
@@ -1685,13 +1711,19 @@
           </div>
         </section>
 
-        <!-- ONE-CLICK PHONE & WHATSAPP NOTIFIER HUB (Administrative Portal Only) -->
+        <!-- ZERO-CLICK WHATSAPP NOTIFIER & SCHEDULER HUB (Administrative Portal Only) -->
         <section class="view" id="view-notifier" data-roles="admin">
           <div class="page-heading">
             <div>
-              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="notifierEyebrow">ONE-CLICK PHONE &amp; WHATSAPP DISPATCH</span></div>
-              <h1 data-i18n="notifierTitle">Instant <em>Patient Notifier.</em></h1>
-              <p class="lead" data-i18n="notifierLead">Select a patient and notification type, or just click 1-click Notify buttons below to reach patients on Phone &amp; WhatsApp for medicine, appointments, checkups, discharge, and more.</p>
+              <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="notifierEyebrow">ZERO-CLICK WHATSAPP DISPATCH</span></div>
+              <h1 data-i18n="notifierTitle">Instant WhatsApp <em>Notifier &amp; Scheduler.</em></h1>
+              <p class="lead" data-i18n="notifierLead">Select a patient and notification type to send instant background WhatsApp messages or schedule timed reminders without opening external links.</p>
+            </div>
+            <div class="rec-header-actions">
+              <span class="wa-status-badge is-waiting" id="waStatusBadge" aria-live="polite">
+                <span class="wa-status-dot" aria-hidden="true"></span>
+                <span>WhatsApp: Waiting for QR</span>
+              </span>
             </div>
           </div>
 
@@ -1700,15 +1732,15 @@
             <span class="wf-arrow" aria-hidden="true">→</span>
             <span class="wf-step is-static"><span class="wf-num">2</span><span data-i18n="nfStep2">Choose Medicine / Checkup / Appointment / Discharge</span></span>
             <span class="wf-arrow" aria-hidden="true">→</span>
-            <span class="wf-step is-static"><span class="wf-num">3</span><span data-i18n="nfStep3">Click Notify (Phone + WhatsApp)</span></span>
+            <span class="wf-step is-static"><span class="wf-num">3</span><span data-i18n="nfStep3">Send Instant WhatsApp or Schedule Reminder</span></span>
           </div>
 
           <div class="notifier-layout">
             <div class="panel notifier-composer-panel">
               <div class="panel-head">
                 <div>
-                  <span class="section-kicker" data-i18n="composeAlertKicker">SEND INSTANT ALERT</span>
-                  <h3 data-i18n="composeAlertTitle">Phone &amp; WhatsApp Notifier</h3>
+                  <span class="section-kicker" data-i18n="composeAlertKicker">SEND INSTANT WHATSAPP ALERT</span>
+                  <h3 data-i18n="composeAlertTitle">Background WhatsApp Notifier</h3>
                 </div>
               </div>
 
@@ -1727,20 +1759,18 @@
 
                 <div class="form-row">
                   <div>
-                    <label for="notifierPhoneInput" data-i18n="phoneLabel">Phone Number</label>
-                    <input id="notifierPhoneInput" type="tel" required placeholder="+91 9876543210" />
+                    <label for="notifierPhoneInput" data-i18n="phoneLabel">Primary Contact Number</label>
+                    <input id="notifierPhoneInput" type="tel" placeholder="+91 9876543210" />
                   </div>
                   <div>
-                    <label for="notifierWhatsappInput" data-i18n="whatsappLabel">WhatsApp Number</label>
-                    <input id="notifierWhatsappInput" type="tel" placeholder="+91 9876543210" />
+                    <label for="notifierWhatsappInput" data-i18n="whatsappLabel">WhatsApp Number (with country code)</label>
+                    <input id="notifierWhatsappInput" type="tel" required placeholder="+919876543210" />
                   </div>
                 </div>
 
-                <label data-i18n="channelLabel">Delivery Channels</label>
+                <label data-i18n="channelLabel">Delivery Mode</label>
                 <div class="channel-radio-row">
-                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="both" checked /> <span>Phone + WhatsApp</span></label>
-                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="whatsapp" /> <span>WhatsApp Only</span></label>
-                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="phone" /> <span>Phone / SMS Only</span></label>
+                  <label class="channel-pill"><input type="radio" name="notifyChannel" value="whatsapp" checked /> <span>WhatsApp Background (Zero-Click)</span></label>
                 </div>
 
                 <label for="notifierTitleInput" data-i18n="alertTitleLabel">Alert Subject</label>
@@ -1749,21 +1779,56 @@
                 <label for="notifierMessageInput" data-i18n="alertMessageLabel">Message (auto-filled from template, editable)</label>
                 <textarea id="notifierMessageInput" rows="4" required></textarea>
 
-                <label class="checkbox-row">
-                  <input id="notifierVoiceCallCheck" type="checkbox" />
-                  <span data-i18n="voiceCallOption">Also place automated Voice Call readout (when Twilio/Exotel backend is active)</span>
-                </label>
-
                 <div class="notifier-submit-row">
-                  <button type="submit" class="btn btn-primary">
+                  <button type="submit" class="btn btn-primary btn-wide">
                     <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                    <span data-i18n="notifyNowBtn">Notify Now (Phone &amp; WhatsApp)</span>
-                  </button>
-                  <button type="button" class="btn btn-outline" id="notifierDirectCallBtn">
-                    <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                    <span data-i18n="bridgeCallPatientBtn">Call via Desk Bridge</span>
+                    <span data-i18n="notifyNowBtn">Send Instant WhatsApp Alert</span>
                   </button>
                 </div>
+              </form>
+
+              <div class="info-divider"></div>
+
+              <div class="panel-head" id="scheduleReminderPanel">
+                <div>
+                  <span class="section-kicker">BACKGROUND SCHEDULER (NODE-SCHEDULE)</span>
+                  <h3>Schedule WhatsApp Reminder</h3>
+                </div>
+              </div>
+
+              <form id="scheduleReminderForm" class="clinical-form">
+                <div class="form-row">
+                  <div>
+                    <label for="schedPatientName">Patient Name</label>
+                    <input id="schedPatientName" type="text" required placeholder="e.g. Aarav Sharma" />
+                  </div>
+                  <div>
+                    <label for="schedRoom">Room / Bed</label>
+                    <input id="schedRoom" type="text" required placeholder="e.g. Ward A · Bed 101" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <label for="schedPhone">WhatsApp Number (with country code)</label>
+                    <input id="schedPhone" type="tel" required placeholder="+919876543210" />
+                  </div>
+                  <div>
+                    <label for="schedRunAt">Date &amp; Time</label>
+                    <input id="schedRunAt" type="datetime-local" required />
+                  </div>
+                </div>
+
+                <label for="schedSubject">Subject</label>
+                <input id="schedSubject" type="text" required value="Medicine &amp; Care Reminder" />
+
+                <label for="schedMessage">Scheduled WhatsApp Message</label>
+                <textarea id="schedMessage" rows="3" required placeholder="Namaste! Time for your prescribed evening medicine."></textarea>
+
+                <button type="submit" class="btn btn-primary btn-wide" id="scheduleReminderBtn">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
+                  <span>Schedule WhatsApp Reminder</span>
+                </button>
               </form>
             </div>
 
@@ -1772,8 +1837,8 @@
               <div class="panel notifier-sandbox-panel">
                 <div class="panel-head">
                   <div>
-                    <span class="section-kicker" data-i18n="livePreviewKicker">LIVE BILINGUAL PHONE PREVIEW</span>
-                    <h3 data-i18n="livePreviewTitle">WhatsApp &amp; SMS Preview</h3>
+                    <span class="section-kicker" data-i18n="livePreviewKicker">LIVE BILINGUAL WHATSAPP PREVIEW</span>
+                    <h3 data-i18n="livePreviewTitle">WhatsApp Message Preview</h3>
                   </div>
                   <span class="rec-id-tag" id="previewRecipientLabel">Aarav Sharma · +919876543210</span>
                 </div>
@@ -1783,7 +1848,7 @@
                     <span class="phone-wa-dot" aria-hidden="true"></span>
                     <div>
                       <strong>HealthSakhi Care Desk</strong>
-                      <small>Verified Hospital Notifier · WhatsApp &amp; SMS</small>
+                      <small>Verified Hospital Notifier · Background WhatsApp</small>
                     </div>
                   </div>
                   <div class="phone-preview-bubbles">
@@ -1799,7 +1864,7 @@
                   <div class="delivery-receipt-bar" id="notifierDeliveryReceipt">
                     <span class="receipt-step" data-receipt-step="queued">Queued</span>
                     <span class="receipt-sep">→</span>
-                    <span class="receipt-step" data-receipt-step="sent">Sent via WhatsApp/SMS</span>
+                    <span class="receipt-step" data-receipt-step="sent">Sent via Background WhatsApp</span>
                     <span class="receipt-sep">→</span>
                     <span class="receipt-step" data-receipt-step="delivered">Delivered + In-App</span>
                   </div>
@@ -1825,6 +1890,33 @@
                 </div>
                 <div id="notifierLogList" class="notifier-log-list"></div>
               </div>
+            </div>
+          </div>
+
+          <div class="panel scheduled-jobs-panel" id="scheduledJobsPanel">
+            <div class="panel-head">
+              <div>
+                <span class="section-kicker">PERSISTED IN SERVER/JOBS.JSON</span>
+                <h3>Scheduled WhatsApp Alerts Queue</h3>
+              </div>
+              <button type="button" class="btn btn-outline btn-small" id="refreshJobsBtn">Refresh Queue</button>
+            </div>
+            <div class="jobs-table-wrap">
+              <table class="jobs-table" id="scheduledJobsTable">
+                <thead>
+                  <tr>
+                    <th>Patient &amp; Room</th>
+                    <th>WhatsApp Number</th>
+                    <th>Alert Message</th>
+                    <th>Scheduled Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduledJobsTableBody">
+                  <tr><td colspan="6" class="jobs-empty-cell">Connecting to notifier server…</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -2099,8 +2191,8 @@
       <button class="modal-close" id="closeQuickNotifyModal" type="button" aria-label="Close">
         <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
-      <span class="section-kicker" data-i18n="quickNotifyKicker">1-CLICK PATIENT NOTIFIER</span>
-      <h2 id="quickNotifyModalTitle">Notify Patient on Phone &amp; WhatsApp</h2>
+      <span class="section-kicker" data-i18n="quickNotifyKicker">1-CLICK WHATSAPP NOTIFIER</span>
+      <h2 id="quickNotifyModalTitle">Notify Patient on WhatsApp</h2>
       <p class="settings-intro" id="quickNotifyRecipientMeta"></p>
 
       <form id="quickNotifyModalForm" class="settings-form">
@@ -2116,20 +2208,18 @@
 
         <div class="form-row">
           <div>
-            <label for="qnPhoneInput" data-i18n="phoneLabel">Phone</label>
-            <input id="qnPhoneInput" type="tel" required />
+            <label for="qnPhoneInput" data-i18n="phoneLabel">Primary Phone</label>
+            <input id="qnPhoneInput" type="tel" />
           </div>
           <div>
-            <label for="qnWhatsappInput" data-i18n="whatsappLabel">WhatsApp</label>
-            <input id="qnWhatsappInput" type="tel" />
+            <label for="qnWhatsappInput" data-i18n="whatsappLabel">WhatsApp Number</label>
+            <input id="qnWhatsappInput" type="tel" required />
           </div>
         </div>
 
         <label for="qnChannelSelect" data-i18n="channelLabel">Channel</label>
         <select id="qnChannelSelect">
-          <option value="both">Phone + WhatsApp (Both)</option>
-          <option value="whatsapp">WhatsApp Only</option>
-          <option value="phone">Phone / SMS Only</option>
+          <option value="whatsapp">WhatsApp Background (Zero-Click)</option>
         </select>
 
         <label for="qnMessageInput" data-i18n="alertMessageLabel">Notification Message</label>
@@ -2151,14 +2241,14 @@
       </button>
       <span class="section-kicker" data-i18n="backendModalKicker">SERVER &amp; TELEPHONY CONNECTOR</span>
       <h2 id="backendModalTitle" data-i18n="backendModalHeading">Receptionist Backend &amp; Calling Bridge</h2>
-      <p class="settings-intro" data-i18n="backendModalIntro">Works out-of-the-box offline with browser storage + WhatsApp/Phone links, or connect <code>server/reception-backend.mjs</code> for shared multi-device database &amp; automated Twilio/Exotel Voice, SMS &amp; WhatsApp API.</p>
+      <p class="settings-intro" data-i18n="backendModalIntro">Connect <code>server/notifier.mjs</code> (port <code>3001</code>) for zero-click background WhatsApp messaging &amp; scheduled reminders, or run <code>server/reception-backend.mjs</code> for multi-device reception sync.</p>
 
       <form id="backendSettingsForm" class="settings-form">
         <label for="backendModeSelect" data-i18n="backendModeLabel">Storage &amp; Dispatch Mode</label>
         <select id="backendModeSelect">
           <option value="hybrid">Auto / Hybrid (Sync server if running, else local)</option>
-          <option value="local">Browser Local + WhatsApp/Phone Links</option>
-          <option value="server">Live Node.js Reception Server</option>
+          <option value="local">Browser In-App Storage</option>
+          <option value="server">Live Node.js Background Server</option>
         </select>
 
         <label for="backendUrlInput" data-i18n="backendUrlLabel">Backend Server URL</label>
