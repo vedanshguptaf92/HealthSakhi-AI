@@ -709,6 +709,7 @@
             id: makeId('NTF'),
             patientId: patient?.id || patientId || 'DIRECT',
             patientName: targetName,
+            room: targetRoom,
             phone: cleanPhone,
             whatsapp: cleanWa || cleanPhone,
             category: category || 'general',
@@ -761,6 +762,7 @@
         id: makeId('NTF'),
         patientId: patient?.id || patientId || 'DIRECT',
         patientName: targetName,
+        room: targetRoom,
         phone: cleanPhone,
         whatsapp: cleanWa || cleanPhone,
         category: category || 'general',
@@ -1415,6 +1417,39 @@
     `).join('') : '<div class="empty-mini">No alerts received from reception yet.</div>';
   }
 
+  let activeEmergencyPatientPhone = '';
+
+  function syncEmergencyWardAutofill(forceOverwrite = false) {
+    const nameInput = $('#emAlertPatient');
+    const roomInput = $('#emAlertRoom');
+    const datalist = $('#emAlertPatientList');
+    if (!nameInput || !roomInput) return;
+
+    if (datalist) {
+      datalist.innerHTML = db.patients.map(p => `<option value="${esc(p.name)}">${esc(p.wardRoom || 'OPD')}</option>`).join('');
+    }
+
+    const activePt = session?.role === 'patient'
+      ? getActivePatient()
+      : (db.patients.find(p => p.admissionType === 'admitted') || db.patients[0]);
+
+    if (activePt) {
+      if (forceOverwrite || !nameInput.value.trim()) {
+        nameInput.value = activePt.name || '';
+        roomInput.value = activePt.wardRoom || 'Emergency Ward';
+        activeEmergencyPatientPhone = activePt.whatsapp || activePt.phone || '';
+        return;
+      }
+      const matched = db.patients.find(p => p.name.toLowerCase() === nameInput.value.trim().toLowerCase());
+      if (matched) {
+        if (forceOverwrite || !roomInput.value.trim()) {
+          roomInput.value = matched.wardRoom || 'Emergency Ward';
+        }
+        activeEmergencyPatientPhone = matched.whatsapp || matched.phone || '';
+      }
+    }
+  }
+
   function renderAll() {
     updateSyncBadge();
     renderOverviewRoleStrips();
@@ -1426,7 +1461,7 @@
     renderQuickNotifyMatrix();
     renderNotifierLog();
     renderPatientDesk();
-    renderAlexaDeskState();
+    syncEmergencyWardAutofill(false);
   }
 
   // ---------------------------------------------------------------------------
@@ -2377,11 +2412,9 @@
     if (!goBtn) return;
     if (goBtn.dataset.recTab) switchRecTab(goBtn.dataset.recTab);
     if (goBtn.dataset.deskFocus) switchDeskTab(goBtn.dataset.deskFocus);
-    if (goBtn.dataset.alexaFocus) {
-      setTimeout(() => {
-        $('#alexaVoiceDeskPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        $('#alexaTextInput')?.focus();
-      }, 60);
+    if (goBtn.dataset.go === 'emergency') {
+      syncEmergencyWardAutofill(false);
+      pollJobsAndStatus();
     }
   });
 
@@ -2644,10 +2677,11 @@
       await dispatchPatientNotification({
         patientId: pt.id,
         patientName: pt.name,
+        room: pt.wardRoom || 'OPD',
         phone: pt.phone || apt.patientPhone,
         whatsapp: pt.whatsapp || pt.phone || apt.patientPhone,
         category: 'appointment',
-        channel: 'both',
+        channel: 'whatsapp',
         title: tpl.title,
         message: tpl.message
       });
@@ -2685,10 +2719,11 @@
       await dispatchPatientNotification({
         patientId: pt.id,
         patientName: pt.name,
+        room: pt.wardRoom || 'OPD',
         phone: pt.phone,
         whatsapp: pt.whatsapp || pt.phone,
         category: tplKey,
-        channel: 'both',
+        channel: 'whatsapp',
         title: tpl.title,
         message: tpl.message
       });
@@ -2699,9 +2734,11 @@
     if (resendBtn) {
       const log = db.notifications.find(n => n.id === resendBtn.dataset.resendNotify);
       if (!log) return;
+      const pt = db.patients.find(p => p.id === log.patientId);
       await dispatchPatientNotification({
         patientId: log.patientId,
         patientName: log.patientName,
+        room: log.room || pt?.wardRoom || 'OPD',
         phone: log.phone,
         whatsapp: log.whatsapp || log.phone,
         category: log.category,
@@ -2885,10 +2922,11 @@
     await dispatchPatientNotification({
       patientId: ptId,
       patientName: pt?.name || 'Patient',
+      room: pt?.wardRoom || 'OPD',
       phone: $('#qnPhoneInput').value.trim(),
       whatsapp: $('#qnWhatsappInput').value.trim(),
       category: qnTemplateKey,
-      channel: $('#qnChannelSelect').value,
+      channel: $('#qnChannelSelect')?.value || 'whatsapp',
       title: tpl.title,
       message: $('#qnMessageInput').value.trim()
     });
@@ -3035,14 +3073,12 @@
     applyRoleExperience();
     syncNotifierComposerFromPatient();
     updateSyncBadge();
-    renderAlexaDeskState();
   });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       closeQuickNotifyModal();
       closeBackendModal();
-      closeAlexaSetupModal();
       const drawer = $('#patientInAppDrawer');
       if (drawer) drawer.hidden = true;
     }
@@ -3061,7 +3097,7 @@
 
   function updateWaStatusBadges({ online, waReady }) {
     const badges = [
-      { el: $('#waStatusBadge'), readyText: 'WhatsApp & Alexa Ready' },
+      { el: $('#waStatusBadge'), readyText: 'WhatsApp: Ready' },
       { el: $('#emergencyWaStatusBadge'), readyText: 'WhatsApp & Alexa Ready' }
     ].filter(item => item.el);
 
@@ -3173,6 +3209,17 @@
     return `❌ ${label} (${reason})`;
   }
 
+  $('#emAlertPatient')?.addEventListener('input', () => {
+    const typed = ($('#emAlertPatient')?.value || '').trim().toLowerCase();
+    const matched = db.patients.find(p => p.name.toLowerCase() === typed);
+    if (matched) {
+      if ($('#emAlertRoom')) $('#emAlertRoom').value = matched.wardRoom || 'Emergency Ward';
+      activeEmergencyPatientPhone = matched.whatsapp || matched.phone || '';
+    } else {
+      activeEmergencyPatientPhone = '';
+    }
+  });
+
   $('#emergencyInstantAlertForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = $('#emergencySendNowBtn');
@@ -3180,44 +3227,51 @@
     const origBtnText = btnLabel ? btnLabel.textContent : '';
     const statusText = $('#emergencySendStatusText');
     const patientName = ($('#emAlertPatient')?.value || '').trim() || 'Unspecified Patient';
-    const message = ($('#emAlertMessage')?.value || '').trim();
+    const ward = ($('#emAlertRoom')?.value || '').trim() || 'Emergency Ward';
+    const rawMsg = ($('#emAlertMessage')?.value || '').trim();
+    const message = rawMsg && !rawMsg.toLowerCase().includes(ward.toLowerCase())
+      ? `${rawMsg} (Ward No: ${ward})`
+      : rawMsg;
+    const matched = db.patients.find(p => p.name.toLowerCase() === patientName.toLowerCase());
+    const patientPhone = matched ? (matched.whatsapp || matched.phone || '') : activeEmergencyPatientPhone;
 
-    if (!message) {
+    if (!rawMsg) {
       ui().showToast('Enter an emergency alert message.');
       return;
     }
 
     if (btn) btn.disabled = true;
     if (btnLabel) btnLabel.textContent = 'Sending Alert…';
-    if (statusText) statusText.textContent = 'Sending to Doctor, Receptionist & Alexa Echo Dot...';
+    if (statusText) statusText.textContent = `Alerting Patient, Receptionist, Duty Doctor & Alexa for Ward No: ${ward}...`;
 
     try {
-      const res = await fetch('http://localhost:3001/api/emergency-alert', {
+      const res = await fetch(`${getNotifierBaseUrl()}/api/emergency-alert`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientName, message })
+        body: JSON.stringify({ patientName, ward, room: ward, patientPhone, message })
       });
       const data = await res.json().catch(() => ({}));
       const r = data.results || {};
       const hasResults = Boolean(data.results);
 
       if (hasResults) {
-        const line = [
-          formatEmergencyChannelChip('Doctor', r.doctor),
-          formatEmergencyChannelChip('Receptionist', r.receptionist),
-          formatEmergencyChannelChip('Alexa', r.alexa)
-        ].join(' · ');
+        const chips = [];
+        if (r.patient && !r.patient.skipped) chips.push(formatEmergencyChannelChip('Patient', r.patient));
+        chips.push(formatEmergencyChannelChip('Receptionist', r.receptionist));
+        if (r.doctor && !r.doctor.skipped) chips.push(formatEmergencyChannelChip('Doctor', r.doctor));
+        chips.push(formatEmergencyChannelChip('Alexa', r.alexa));
+        const line = chips.join(' · ');
         if (statusText) statusText.textContent = line;
 
         db.notifications.unshift({
           id: makeId('NTF'),
-          patientId: 'EMERGENCY',
+          patientId: matched?.id || 'EMERGENCY',
           patientName,
-          phone: '',
-          whatsapp: '',
+          phone: patientPhone,
+          whatsapp: patientPhone,
           category: 'emergency',
           channel: 'emergency',
-          title: 'Emergency Ward Alert',
+          title: `Emergency Alert · ${ward}`,
           message,
           status: data.ok ? 'delivered' : 'failed',
           read: false,
@@ -3226,7 +3280,7 @@
         });
         saveLocalDb(db, 'emergency_alert_sent');
         renderNotifierLog();
-        ui().showToast(data.ok ? `Emergency alert processed: ${line}` : `Emergency alert failed: ${line}`);
+        ui().showToast(data.ok ? `Emergency alert sent: ${line}` : `Emergency alert failed: ${line}`);
         pollJobsAndStatus();
       } else {
         const errMsg = data.error || `Emergency alert failed (${res.status})`;
@@ -3335,12 +3389,27 @@
     }
   }, 5000);
 
+  function getPatientAiContext() {
+    if (!session || session.isGuest) return null;
+    if (session.role === 'patient') {
+      const pt = getActivePatient();
+      if (!pt) return null;
+      return {
+        role: 'patient',
+        name: pt.name || 'Patient',
+        wardRoom: pt.wardRoom || 'OPD',
+        ills: pt.ills || ''
+      };
+    }
+    return null;
+  }
+
   window.HealthSakhiPortal = {
     loginAsGuest,
     openQuickNotifyModal,
-    openAlexaSetupModal,
-    askAlexa: askHealthSakhiAlexa,
     pollJobsAndStatus,
+    syncEmergencyWardAutofill,
+    getPatientAiContext,
     isServerOnline: () => serverOnline,
     getBackendUrl: () => getBackendConfig().url,
     refresh: renderAll

@@ -2,94 +2,71 @@
   'use strict';
 
   /**
-   * HealthSakhi AI Engine & API Adapter
+   * HealthSakhi AI Engine & Backend Gemini Adapter
    * ---------------------------------------------------------
-   * Ready for live API integration:
-   * Simply paste your API key / endpoint below OR configure
-   * it directly inside the app via the AI Settings modal.
-   *
-   * Supported providers:
-   *  - 'local'  : Built-in intelligent bilingual awareness engine (no API needed)
-   *  - 'openai' : OpenAI-compatible Chat Completions (OpenAI, Groq, OpenRouter, Ollama)
-   *  - 'gemini' : Google Gemini API (generateContent / streamGenerateContent)
-   *  - 'custom' : Your own backend proxy / webhook endpoint
+   * All Google Gemini API requests are proxied securely through the
+   * backend server (`server/notifier.mjs` -> `POST /api/ai/chat`)
+   * using `GEMINI_API_KEY` stored in `.env`.
+   * If the backend is offline or unconfigured, requests fail over
+   * cleanly to the built-in Smart Local AI engine.
    */
-  const DEFAULT_CONFIG = {
-    provider: 'local',
-    apiKey: '',
-    endpoint: '',
-    model: '',
-    temperature: 0.35,
-    maxTokens: 750,
-    stream: true
+  const BACKEND_STATUS_CACHE = {
+    checked: false,
+    configured: false,
+    working: false,
+    model: 'gemini-4-hydrogen',
+    lastError: null
   };
 
-  if (typeof window.HEALTHSAKHI_AI_CONFIG === 'object' && window.HEALTHSAKHI_AI_CONFIG !== null) {
-    Object.assign(DEFAULT_CONFIG, window.HEALTHSAKHI_AI_CONFIG);
-  }
-
-  const CONFIG_STORAGE_KEY = 'healthsakhi.ai.config.v1';
-
-  const PROVIDER_DEFAULTS = {
-    local: {
-      label: 'Smart Local AI',
-      endpoint: '',
-      model: 'healthsakhi-local-v2'
-    },
-    openai: {
-      label: 'OpenAI-Compatible API',
-      endpoint: 'https://api.openai.com/v1/chat/completions',
-      model: 'gpt-4o-mini'
-    },
-    gemini: {
-      label: 'Google Gemini API',
-      endpoint: 'https://generativelanguage.googleapis.com/v1beta',
-      model: 'gemini-2.5-flash'
-    },
-    custom: {
-      label: 'Custom Proxy Endpoint',
-      endpoint: '',
-      model: 'default'
+  function getAiBackendBaseUrl() {
+    if (window.HealthSakhiPortal?.getBackendUrl) {
+      return String(window.HealthSakhiPortal.getBackendUrl() || 'http://localhost:3001').replace(/\/+$/, '');
     }
-  };
+    if (window.location?.port === '3001' && /^https?:/.test(window.location.origin || '')) {
+      return window.location.origin.replace(/\/+$/, '');
+    }
+    return 'http://localhost:3001';
+  }
 
   function getConfig() {
-    let saved = {};
+    return {
+      provider: BACKEND_STATUS_CACHE.working ? 'gemini' : 'local',
+      model: BACKEND_STATUS_CACHE.model || 'gemini-4-hydrogen',
+      working: Boolean(BACKEND_STATUS_CACHE.working),
+      lastError: BACKEND_STATUS_CACHE.lastError
+    };
+  }
+
+  function isLiveConfigured() {
+    return Boolean(BACKEND_STATUS_CACHE.configured && BACKEND_STATUS_CACHE.working);
+  }
+
+  async function checkBackendStatus(forceRefresh = false) {
     try {
-      const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
-      if (raw) saved = JSON.parse(raw) || {};
+      const qs = forceRefresh ? '?refresh=1' : '';
+      const res = await fetch(`${getAiBackendBaseUrl()}/api/ai/status${qs}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        const isWorking = typeof data.geminiWorking === 'boolean'
+          ? data.geminiWorking
+          : Boolean(data.geminiConfigured);
+        BACKEND_STATUS_CACHE.checked = true;
+        BACKEND_STATUS_CACHE.working = isWorking;
+        BACKEND_STATUS_CACHE.configured = Boolean(data.geminiConfigured && isWorking);
+        BACKEND_STATUS_CACHE.lastError = data.error || null;
+        if (data.model) BACKEND_STATUS_CACHE.model = data.model;
+        return { ...BACKEND_STATUS_CACHE };
+      }
     } catch {
-      saved = {};
+      // Backend offline — Smart Local AI remains active
     }
-    const merged = { ...DEFAULT_CONFIG, ...saved };
-    if (!PROVIDER_DEFAULTS[merged.provider]) merged.provider = 'local';
-    if (!merged.model) merged.model = PROVIDER_DEFAULTS[merged.provider].model;
-    if (!merged.endpoint) merged.endpoint = PROVIDER_DEFAULTS[merged.provider].endpoint;
-    return merged;
-  }
-
-  function saveConfig(partial) {
-    const current = getConfig();
-    const next = { ...current, ...partial };
-    if (partial.provider && !partial.endpoint) {
-      next.endpoint = PROVIDER_DEFAULTS[partial.provider]?.endpoint || '';
-    }
-    if (partial.provider && !partial.model) {
-      next.model = PROVIDER_DEFAULTS[partial.provider]?.model || '';
-    }
-    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(next));
-    return next;
-  }
-
-  function resetConfig() {
-    localStorage.removeItem(CONFIG_STORAGE_KEY);
-    return getConfig();
-  }
-
-  function isLiveConfigured(cfg = getConfig()) {
-    if (cfg.provider === 'local') return false;
-    if (cfg.provider === 'custom') return Boolean(cfg.endpoint && cfg.endpoint.trim());
-    return Boolean(cfg.apiKey && cfg.apiKey.trim());
+    BACKEND_STATUS_CACHE.checked = true;
+    BACKEND_STATUS_CACHE.configured = false;
+    BACKEND_STATUS_CACHE.working = false;
+    return { ...BACKEND_STATUS_CACHE };
   }
 
   function buildSystemPrompt(lang = 'en') {
@@ -1259,7 +1236,7 @@
     return {
       text: lang === 'hi'
         ? 'मैं अभी स्मार्ट लोकल मोड में कार्य कर रहा हूँ। आप इन विषयों पर सरल, प्रमाण-आधारित सामान्य जानकारी पूछ सकते हैं:\n- **रोज़मर्रा की सेहत:** पानी और हाइड्रेशन, संतुलित भोजन, अच्छी नींद, व्यायाम, आँखों और दाँतों की देखभाल\n- **सामान्य स्थितियाँ:** बुखार, सर्दी-खाँसी, सिरदर्द, एसिडिटी/दस्त, तनाव, ब्लड प्रेशर, शुगर, मानसून रोग\n- **सुरक्षा और प्राथमिक उपचार:** जलने, कटने, गर्मी/लू और दवा सुरक्षा के नियम\n\nव्यक्तिगत निदान या दवा के लिए कृपया डॉक्टर से सलाह लें।'
-        : 'I am currently running in **Smart Local AI** mode. You can ask me in English, Hindi, or Hinglish about:\n- **Everyday Wellness:** Hydration, balanced nutrition, sleep habits, daily movement, eye & oral care\n- **Common Awareness Topics:** Fever, cold & cough, headaches, acidity/diarrhoea & ORS, stress & breathing, blood pressure, diabetes, women’s wellness, monsoon safety\n- **Safety & First Aid:** Burns, cuts & bleeding, heat safety, and medicine-reminder habits\n\n*(You can also connect a live OpenAI, Gemini, or custom API anytime via AI Settings.)*',
+        : 'I am currently running in **Smart Local AI** mode. You can ask me in English, Hindi, or Hinglish about:\n- **Everyday Wellness:** Hydration, balanced nutrition, sleep habits, daily movement, eye & oral care\n- **Common Awareness Topics:** Fever, cold & cough, headaches, acidity/diarrhoea & ORS, stress & breathing, blood pressure, diabetes, women’s wellness, monsoon safety\n- **Safety & First Aid:** Burns, cuts & bleeding, heat safety, and medicine-reminder habits\n\nFor personal diagnosis or prescriptions, please consult a qualified healthcare professional.',
       topic: null,
       lang,
       urgent: false,
@@ -1271,183 +1248,36 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Live External API Adapters (OpenAI-Compatible, Gemini, Custom Proxy)
+  // Backend Gemini Proxy Adapter (API key kept strictly on server .env)
   // ---------------------------------------------------------------------------
-  async function readSSEStream(response, extractDelta, onToken) {
-    if (!response.body || typeof response.body.getReader !== 'function') {
-      return null;
-    }
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder('utf-8');
-    let buffer = '';
-    let fullText = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed || !trimmed.startsWith('data:')) continue;
-        const payload = trimmed.slice(5).trim();
-        if (payload === '[DONE]') continue;
-        try {
-          const parsed = JSON.parse(payload);
-          const delta = extractDelta(parsed);
-          if (delta) {
-            fullText += delta;
-            if (onToken) onToken(fullText, delta);
-          }
-        } catch {
-          // Ignore partial or heartbeat lines
-        }
-      }
-    }
-    return fullText;
-  }
-
-  async function callOpenAIAdapter({ config, messages, lang, signal, onToken }) {
-    const endpoint = config.endpoint || PROVIDER_DEFAULTS.openai.endpoint;
-    const model = config.model || PROVIDER_DEFAULTS.openai.model;
-    const useStream = Boolean(config.stream);
-
-    const payload = {
-      model,
-      temperature: Number(config.temperature ?? 0.35),
-      max_tokens: Number(config.maxTokens ?? 750),
-      stream: useStream,
-      messages: [
-        { role: 'system', content: buildSystemPrompt(lang) },
-        ...messages.slice(-12).map(m => ({
+  async function callBackendGeminiAdapter({ messages, lang, patientContext = null, signal }) {
+    const res = await fetch(`${getAiBackendBaseUrl()}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        lang,
+        patientContext,
+        messages: messages.slice(-12).map(m => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: m.content
         }))
-      ]
-    };
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {})
-      },
-      body: JSON.stringify(payload),
-      signal
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`API error ${res.status}: ${errText.slice(0, 220) || res.statusText}`);
-    }
-
-    const contentType = res.headers.get('content-type') || '';
-    if (useStream && contentType.includes('text/event-stream')) {
-      const streamed = await readSSEStream(
-        res,
-        parsed => parsed.choices?.[0]?.delta?.content || '',
-        onToken
-      );
-      if (streamed) return streamed;
-    }
-
-    const data = await res.json();
-    const text = data.choices?.[0]?.message?.content || data.choices?.[0]?.text || '';
-    if (!text) throw new Error('Empty response received from API.');
-    if (onToken) onToken(text, text);
-    return text;
-  }
-
-  async function callGeminiAdapter({ config, messages, lang, signal, onToken }) {
-    const base = (config.endpoint || PROVIDER_DEFAULTS.gemini.endpoint).replace(/\/+$/, '');
-    const model = config.model || PROVIDER_DEFAULTS.gemini.model;
-    const useStream = Boolean(config.stream);
-    const action = useStream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
-    const url = `${base}/models/${encodeURIComponent(model)}:${action}key=${encodeURIComponent(config.apiKey)}`;
-
-    const payload = {
-      systemInstruction: {
-        parts: [{ text: buildSystemPrompt(lang) }]
-      },
-      contents: messages.slice(-12).map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      })),
-      generationConfig: {
-        temperature: Number(config.temperature ?? 0.35),
-        maxOutputTokens: Number(config.maxTokens ?? 750)
-      }
-    };
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`Gemini API error ${res.status}: ${errText.slice(0, 220) || res.statusText}`);
-    }
-
-    const contentType = res.headers.get('content-type') || '';
-    if (useStream && contentType.includes('text/event-stream')) {
-      const streamed = await readSSEStream(
-        res,
-        parsed => parsed.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '',
-        onToken
-      );
-      if (streamed) return streamed;
-    }
-
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-    if (!text) throw new Error('Empty response received from Gemini API.');
-    if (onToken) onToken(text, text);
-    return text;
-  }
-
-  async function callCustomAdapter({ config, messages, lang, signal, onToken }) {
-    if (!config.endpoint) throw new Error('No custom endpoint URL configured.');
-
-    const res = await fetch(config.endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {})
-      },
-      body: JSON.stringify({
-        model: config.model || undefined,
-        language: lang,
-        systemPrompt: buildSystemPrompt(lang),
-        messages: messages.slice(-12)
       }),
       signal
     });
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(`Custom endpoint error ${res.status}: ${errText.slice(0, 220) || res.statusText}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.text) {
+      BACKEND_STATUS_CACHE.working = false;
+      BACKEND_STATUS_CACHE.configured = false;
+      BACKEND_STATUS_CACHE.lastError = data.error || `Backend Gemini HTTP ${res.status}`;
+      throw new Error(BACKEND_STATUS_CACHE.lastError);
     }
 
-    const contentType = res.headers.get('content-type') || '';
-    if (contentType.includes('text/event-stream')) {
-      const streamed = await readSSEStream(
-        res,
-        parsed => parsed.delta || parsed.token || parsed.choices?.[0]?.delta?.content || '',
-        onToken
-      );
-      if (streamed) return streamed;
-    }
-
-    const data = await res.json();
-    const text = data.reply || data.response || data.text || data.message || data.content || data.choices?.[0]?.message?.content || '';
-    if (!text) throw new Error('Empty response from custom endpoint.');
-    if (onToken) onToken(text, text);
-    return text;
+    BACKEND_STATUS_CACHE.configured = true;
+    BACKEND_STATUS_CACHE.working = true;
+    BACKEND_STATUS_CACHE.lastError = null;
+    if (data.model) BACKEND_STATUS_CACHE.model = data.model;
+    return data.text;
   }
 
   async function streamSimulatedText(fullText, signal, onToken) {
@@ -1476,7 +1306,6 @@
   }
 
   async function generateReply({ input, history = [], context = {}, signal, onToken }) {
-    const config = getConfig();
     const lang = detectResponseLanguage(input, context.language || 'en');
     const urgentDetected = hasEmergencyFlag(input);
 
@@ -1487,14 +1316,20 @@
       return { ...urgentResult, urgent: true, mode: 'safety-triage' };
     }
 
-    if (isLiveConfigured(config)) {
+    // Verify Gemini API key status first if not checked yet; auto-switch to local if not working
+    if (!BACKEND_STATUS_CACHE.checked) {
+      await checkBackendStatus(false);
+    }
+
+    let failoverReason = null;
+    if (BACKEND_STATUS_CACHE.working) {
       const messages = [...history, { role: 'user', content: input }];
       const failoverCtrl = new AbortController();
       let timedOut = false;
       const timeoutId = setTimeout(() => {
         timedOut = true;
         failoverCtrl.abort('timeout');
-      }, 3000);
+      }, 12000);
 
       const onUserAbort = () => failoverCtrl.abort('user-abort');
       if (signal) {
@@ -1508,22 +1343,21 @@
       }
 
       try {
-        let replyText = '';
-        if (config.provider === 'openai') {
-          replyText = await callOpenAIAdapter({ config, messages, lang, signal: failoverCtrl.signal, onToken });
-        } else if (config.provider === 'gemini') {
-          replyText = await callGeminiAdapter({ config, messages, lang, signal: failoverCtrl.signal, onToken });
-        } else if (config.provider === 'custom') {
-          replyText = await callCustomAdapter({ config, messages, lang, signal: failoverCtrl.signal, onToken });
-        }
-
+        const replyText = await callBackendGeminiAdapter({
+          messages,
+          lang,
+          patientContext: context.patientContext || null,
+          signal: failoverCtrl.signal
+        });
         clearTimeout(timeoutId);
         if (signal) signal.removeEventListener('abort', onUserAbort);
 
+        await streamSimulatedText(replyText, signal, onToken);
+
         const localGuess = scoreTopics(input);
         const followUps = lang === 'hi'
-          ? ['इसे सरल शब्दों में समझाएँ', 'क्या सावधानी रखें?', 'डॉक्टर से कब मिलें?']
-          : ['Explain more simply', 'What should I avoid?', 'When should I see a doctor?'];
+          ? ['दवा और भोजन की सावधानी बताएँ', 'अस्पताल कब जाना चाहिए?', 'आपातकालीन उपाय क्या हैं?']
+          : ['What food & precautions should I take?', 'When should I visit a doctor or hospital?', 'Explain safe medicine awareness'];
 
         return {
           text: replyText,
@@ -1537,21 +1371,22 @@
       } catch (err) {
         clearTimeout(timeoutId);
         if (signal) signal.removeEventListener('abort', onUserAbort);
-        // Only abort if the user manually stopped generation; otherwise silently fail over to Local AI!
         if (signal?.aborted && !timedOut) {
           throw err;
         }
-        const fallbackResult = runLocalEngine(input, { ...context, language: lang });
-        await streamSimulatedText(fallbackResult.text, signal, onToken);
-        return {
-          ...fallbackResult,
-          mode: 'offline-failover',
-          failoverReason: timedOut ? '3s timeout' : (err?.message || 'API unavailable')
-        };
+        failoverReason = err?.message || 'Gemini unavailable';
+        BACKEND_STATUS_CACHE.working = false;
+        BACKEND_STATUS_CACHE.configured = false;
+        try {
+          document.dispatchEvent(new CustomEvent('healthsakhi:aifailover', { detail: { reason: failoverReason } }));
+        } catch {
+          // ignore
+        }
+        // Auto-switch seamlessly to Smart Local AI below
       }
     }
 
-    // Smart Local Engine
+    // Smart Local Engine (automatic switch when Gemini key is absent or invalid)
     const localResult = runLocalEngine(input, context);
     await new Promise((resolve, reject) => {
       const timer = setTimeout(resolve, 260);
@@ -1565,44 +1400,18 @@
       }
     });
     await streamSimulatedText(localResult.text, signal, onToken);
-    return { ...localResult, mode: 'local' };
-  }
-
-  async function testConnection(tempConfig) {
-    const cfg = { ...getConfig(), ...tempConfig };
-    if (cfg.provider === 'local') {
-      return { ok: true, message: 'Smart Local AI is active and ready offline.' };
-    }
-    if (!isLiveConfigured(cfg)) {
-      return { ok: false, message: 'Please enter an API key (or custom endpoint URL) first.' };
-    }
-    const probeMessages = [{ role: 'user', content: 'Reply in one short sentence: HealthSakhi connection check.' }];
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const testCfg = { ...cfg, stream: false, maxTokens: 60 };
-      let text = '';
-      if (cfg.provider === 'openai') {
-        text = await callOpenAIAdapter({ config: testCfg, messages: probeMessages, lang: 'en', signal: controller.signal });
-      } else if (cfg.provider === 'gemini') {
-        text = await callGeminiAdapter({ config: testCfg, messages: probeMessages, lang: 'en', signal: controller.signal });
-      } else if (cfg.provider === 'custom') {
-        text = await callCustomAdapter({ config: testCfg, messages: probeMessages, lang: 'en', signal: controller.signal });
-      }
-      return { ok: Boolean(text), message: `Connected (${cfg.model || cfg.provider}): "${text.slice(0, 90)}"` };
-    } finally {
-      clearTimeout(timer);
-    }
+    return {
+      ...localResult,
+      mode: failoverReason ? 'offline-failover' : 'local',
+      failoverReason
+    };
   }
 
   window.HealthSakhiAI = {
-    PROVIDER_DEFAULTS,
     getConfig,
-    saveConfig,
-    resetConfig,
     isLiveConfigured,
+    checkBackendStatus,
     generateReply,
-    testConnection,
     getTopicKeys: () => Object.keys(KNOWLEDGE_BASE)
   };
 })();

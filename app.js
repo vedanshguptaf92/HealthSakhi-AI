@@ -110,9 +110,9 @@
       assistantLead: 'Ask about everyday wellness topics in English, Hindi or Hinglish and get structured educational guidance.',
       readyToHelp: 'Ready to help with health awareness',
       thinkingStatus: 'Thinking…',
-      liveApiModeLabel: 'Live AI',
+      liveApiModeLabel: 'Gemini AI (Backend)',
       localAiModeLabel: 'Smart Local AI',
-      chatWelcome: '**Namaste! I am HealthSakhi AI.**\n\nI can help you explore hydration, nutrition, sleep, stress relief, fever or cold basics, seasonal prevention, first-aid steps, and medication safety.\n\nAsk in English, Hindi, or Hinglish—or connect a live API anytime from AI Settings.',
+      chatWelcome: '**Namaste! I am HealthSakhi AI.**\n\nI can help you explore hydration, nutrition, sleep, stress relief, fever or cold basics, seasonal prevention, first-aid steps, and medication safety.\n\nAsk in English, Hindi, or Hinglish—powered by our backend Gemini engine with automatic Smart Local AI support.',
       justNow: 'Just now',
       tryAsking: 'TRY ASKING',
       promptHydration: 'Prevent dehydration',
@@ -122,14 +122,13 @@
       chatPlaceholder: 'Ask about hydration, fever, nutrition, sleep, stress or first aid…',
       chatDisclaimer: 'Educational information only — not a diagnosis or a substitute for medical care.',
       howItWorks: 'AI ENGINE',
-      simpleGuidance: 'Smart now, API-ready anytime.',
-      howItWorksText: 'HealthSakhi includes a built-in bilingual health-awareness engine covering 20+ topics with safety triage—and connects seamlessly when you add an OpenAI, Gemini or custom API key.',
+      simpleGuidance: 'Backend Gemini AI + Smart Local AI.',
+      howItWorksText: 'HealthSakhi connects directly to Google Gemini through your secure backend server (.env) and falls back seamlessly to the built-in 20+ topic Smart Local AI when offline.',
       howStep1: 'Ask naturally in English, Hindi or Hinglish.',
       howStep2: 'Ask follow-ups like "what to avoid?" or "when to see a doctor?".',
-      howStep3: 'Connect your live AI API later via AI Settings.',
-      configureApi: 'Configure AI API',
+      howStep3: 'Red-flag emergency symptoms automatically trigger 112 safety triage.',
       privacyTitle: 'Your questions stay private',
-      privacyText: 'In Smart Local mode, chats stay inside your browser. If you add an external API key later, requests go only to your chosen provider.',
+      privacyText: 'API keys stay securely on your backend server (.env) and are never entered or stored in the browser.',
       libraryEyebrow: 'LEARN · PREVENT · FLOURISH',
       libraryTitle: 'Your health <em>library.</em>',
       libraryLead: 'Small, practical reminders for building healthier everyday routines.',
@@ -585,9 +584,9 @@
       assistantLead: 'हिंदी, अंग्रेज़ी या हिंग्लिश में रोज़मर्रा की सेहत से जुड़े सवाल पूछें और स्पष्ट शैक्षिक जानकारी पाएँ।',
       readyToHelp: 'स्वास्थ्य जानकारी के लिए तैयार',
       thinkingStatus: 'विचार कर रहा है…',
-      liveApiModeLabel: 'लाइव AI',
+      liveApiModeLabel: 'Gemini AI (बैकएंड)',
       localAiModeLabel: 'स्मार्ट लोकल AI',
-      chatWelcome: '**नमस्ते! मैं HealthSakhi AI हूँ।**\n\nमैं आपको पानी, पोषण, नींद, तनाव प्रबंधन, बुखार या सर्दी की सामान्य जानकारी, मानसून बचाव, प्राथमिक उपचार और दवा सुरक्षा में मदद कर सकता हूँ।\n\nआप हिंदी, अंग्रेज़ी या हिंग्लिश में पूछ सकते हैं—या AI सेटिंग्स से लाइव API जोड़ सकते हैं।',
+      chatWelcome: '**नमस्ते! मैं HealthSakhi AI हूँ।**\n\nमैं आपको पानी, पोषण, नींद, तनाव प्रबंधन, बुखार या सर्दी की सामान्य जानकारी, मानसून बचाव, प्राथमिक उपचार और दवा सुरक्षा में मदद सकता हूँ।\n\nहिंदी, अंग्रेज़ी या हिंग्लिश में पूछें—सुरक्षित बैकएंड Gemini इंजन और स्मार्ट लोकल AI सहायता के साथ।',
       justNow: 'अभी',
       tryAsking: 'यह पूछकर देखें',
       promptHydration: 'पानी की कमी से बचाव',
@@ -597,14 +596,13 @@
       chatPlaceholder: 'पानी, बुखार, पोषण, नींद, तनाव या प्राथमिक उपचार के बारे में पूछें…',
       chatDisclaimer: 'केवल शैक्षिक जानकारी — यह निदान या चिकित्सा का विकल्प नहीं है।',
       howItWorks: 'AI इंजन',
-      simpleGuidance: 'अभी स्मार्ट, बाद में API के लिए तैयार।',
-      howItWorksText: 'HealthSakhi में 20+ विषयों और सुरक्षा ट्रायज वाला बिल्ट-इन द्विभाषी इंजन है—और OpenAI, Gemini या कस्टम API जोड़ते ही यह लाइव हो जाता है।',
+      simpleGuidance: 'बैकएंड Gemini AI + स्मार्ट लोकल AI।',
+      howItWorksText: 'HealthSakhi आपके सुरक्षित बैकएंड सर्वर (.env) के माध्यम से Google Gemini से जुड़ता है और ऑफ़लाइन होने पर तुरंत 20+ विषयों वाले स्मार्ट लोकल AI पर काम करता है।',
       howStep1: 'हिंदी, अंग्रेज़ी या हिंग्लिश में सहज रूप से पूछें।',
       howStep2: '"क्या न करें?" या "डॉक्टर से कब मिलें?" जैसे अगले सवाल पूछें।',
-      howStep3: 'बाद में AI सेटिंग्स से अपना लाइव API जोड़ें।',
-      configureApi: 'AI API सेट करें',
-      privacyTitle: 'आपके सवाल निजी रहते हैं',
-      privacyText: 'स्मार्ट लोकल मोड में चैट आपके ब्राउज़र में ही रहती है। लाइव API जोड़ने पर अनुरोध केवल आपके चुने प्रदाता तक जाते हैं।',
+      howStep3: 'गंभीर लक्षणों पर तुरंत 112 आपातकालीन सहायता दिखती है।',
+      privacyTitle: 'आपके सवाल सुरक्षित रहते हैं',
+      privacyText: 'Gemini API कुंजी केवल बैकएंड सर्वर (.env) में सुरक्षित रहती है और ब्राउज़र में कभी संग्रहीत नहीं होती।',
       libraryEyebrow: 'जानें · बचाव करें · स्वस्थ रहें',
       libraryTitle: 'आपकी स्वास्थ्य <em>लाइब्रेरी।</em>',
       libraryLead: 'रोज़मर्रा की सेहतमंद दिनचर्या के लिए छोटी और उपयोगी बातें।',
@@ -1534,21 +1532,34 @@
     }));
   }
 
-  function updateAiStatusBadge() {
+  document.addEventListener('healthsakhi:aifailover', () => {
+    updateAiStatusBadge(true);
+  });
+
+  async function updateAiStatusBadge(skipNetwork = false) {
     if (!window.HealthSakhiAI) return;
+    if (!skipNetwork && typeof window.HealthSakhiAI.checkBackendStatus === 'function') {
+      await window.HealthSakhiAI.checkBackendStatus();
+    }
     const cfg = window.HealthSakhiAI.getConfig();
     const isLive = window.HealthSakhiAI.isLiveConfigured(cfg);
-    const badgeBtn = $('#aiEngineStatusBtn');
+    const badgeBtn = $('#aiEngineStatusBadge') || $('#aiEngineStatusBtn');
     const badgeText = $('#aiModeBadgeText');
     const sidebarStatus = $('#sidebarAiStatus');
-    if (badgeBtn) badgeBtn.classList.toggle('is-live', isLive);
+    if (badgeBtn) {
+      badgeBtn.classList.toggle('is-live', isLive);
+      if (isLive) badgeBtn.classList.remove('is-failover');
+      badgeBtn.title = isLive
+        ? `Backend Gemini AI active (${cfg.model || 'gemini-4-hydrogen'})`
+        : (cfg.lastError ? `Auto-switched to Smart Local AI: ${cfg.lastError}` : 'Smart Local AI active');
+    }
     if (badgeText) {
       badgeText.textContent = isLive
-        ? `${t('liveApiModeLabel')} · ${cfg.model || cfg.provider}`
+        ? `${t('liveApiModeLabel')} · ${cfg.model || 'gemini-4-hydrogen'}`
         : t('localAiModeLabel');
     }
     if (sidebarStatus) {
-      sidebarStatus.textContent = isLive ? `${t('liveApiModeLabel')} · ${cfg.provider}` : t('prototypeStatus');
+      sidebarStatus.textContent = isLive ? `${t('liveApiModeLabel')}` : t('prototypeStatus');
     }
   }
 
@@ -1794,12 +1805,14 @@
     let streamedText = '';
 
     try {
+      const patientContext = window.HealthSakhiPortal?.getPatientAiContext?.() || null;
       const result = await window.HealthSakhiAI.generateReply({
         input: trimmed,
         history: historyForApi,
         context: {
           language: currentLanguage,
-          lastTopic: chatState.lastTopic
+          lastTopic: chatState.lastTopic,
+          patientContext
         },
         signal: controller.signal,
         onToken: partial => {
@@ -1815,17 +1828,10 @@
         triageCard.hidden = false;
       }
 
-      const badgeBtn = $('#aiEngineStatusBtn');
-      const badgeText = $('#aiModeBadgeText');
-      if (result.mode === 'offline-failover') {
-        if (badgeBtn) {
-          badgeBtn.classList.remove('is-live');
-          badgeBtn.classList.add('is-failover');
-        }
-        if (badgeText) badgeText.textContent = t('offlineFailoverLabel');
+      if (result.mode === 'offline-failover' || result.mode === 'local') {
+        updateAiStatusBadge(true);
       } else if (result.mode === 'live-api') {
-        if (badgeBtn) badgeBtn.classList.remove('is-failover');
-        updateAiStatusBadge();
+        updateAiStatusBadge(true);
       }
 
       const finalNode = createMessageNode({
@@ -1932,46 +1938,7 @@
     recognition.start();
   }
 
-  // ---------------------------------------------------------------------------
-  // AI Settings Modal Logic
-  // ---------------------------------------------------------------------------
-  function syncAiModalFields(provider) {
-    const defaults = window.HealthSakhiAI.PROVIDER_DEFAULTS[provider] || {};
-    const group = $('#apiFieldsGroup');
-    if (group) group.hidden = provider === 'local';
-
-    const modelInput = $('#aiModelInput');
-    const endpointInput = $('#aiEndpointInput');
-    if (modelInput && defaults.model) {
-      modelInput.placeholder = defaults.model;
-    }
-    if (endpointInput) {
-      endpointInput.placeholder = defaults.endpoint || 'https://your-backend-proxy.example/chat';
-    }
-  }
-
-  function openAiSettingsModal() {
-    const cfg = window.HealthSakhiAI.getConfig();
-    $('#aiProviderSelect').value = cfg.provider || 'local';
-    $('#aiApiKeyInput').value = cfg.apiKey || '';
-    $('#aiModelInput').value = cfg.provider === 'local' ? '' : (cfg.model || '');
-    $('#aiEndpointInput').value = cfg.provider === 'local' ? '' : (cfg.endpoint || '');
-    $('#aiStreamCheck').checked = cfg.stream !== false;
-    const statusBox = $('#aiTestStatus');
-    if (statusBox) {
-      statusBox.hidden = true;
-      statusBox.className = 'ai-test-status';
-    }
-    syncAiModalFields(cfg.provider || 'local');
-    $('#aiSettingsModal').hidden = false;
-  }
-
-  function closeAiSettingsModal() {
-    $('#aiSettingsModal').hidden = true;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Health Library & Modal
+  // Health Library & Topic Modal
   // ---------------------------------------------------------------------------
   function filterLibraryTopics() {
     const query = ($('#librarySearch')?.value || '').trim().toLowerCase();
@@ -3488,68 +3455,6 @@
     if (prompts[key]) sendChatMessage(prompts[key][currentLanguage]);
   }));
 
-  // AI Settings Modal triggers
-  $('#openAiSettingsBtn')?.addEventListener('click', openAiSettingsModal);
-  $('#aiEngineStatusBtn')?.addEventListener('click', openAiSettingsModal);
-  $('#sideConfigureApiBtn')?.addEventListener('click', openAiSettingsModal);
-  $('#closeAiSettingsModal')?.addEventListener('click', closeAiSettingsModal);
-  $('#aiSettingsModal')?.addEventListener('click', event => {
-    if (event.target === $('#aiSettingsModal')) closeAiSettingsModal();
-  });
-  $('#aiProviderSelect')?.addEventListener('change', event => {
-    const provider = event.target.value;
-    syncAiModalFields(provider);
-    const defaults = window.HealthSakhiAI.PROVIDER_DEFAULTS[provider] || {};
-    if (provider !== 'local') {
-      if (!$('#aiModelInput').value) $('#aiModelInput').value = defaults.model || '';
-      if (!$('#aiEndpointInput').value) $('#aiEndpointInput').value = defaults.endpoint || '';
-    }
-  });
-  $('#toggleKeyVisBtn')?.addEventListener('click', () => {
-    const input = $('#aiApiKeyInput');
-    if (input) input.type = input.type === 'password' ? 'text' : 'password';
-  });
-  $('#testAiConnBtn')?.addEventListener('click', async () => {
-    const statusBox = $('#aiTestStatus');
-    if (!statusBox) return;
-    statusBox.hidden = false;
-    statusBox.className = 'ai-test-status';
-    statusBox.textContent = t('testingConn');
-    try {
-      const res = await window.HealthSakhiAI.testConnection({
-        provider: $('#aiProviderSelect').value,
-        apiKey: $('#aiApiKeyInput').value.trim(),
-        model: $('#aiModelInput').value.trim(),
-        endpoint: $('#aiEndpointInput').value.trim()
-      });
-      statusBox.className = `ai-test-status ${res.ok ? 'ok' : 'err'}`;
-      statusBox.textContent = res.message;
-    } catch (err) {
-      statusBox.className = 'ai-test-status err';
-      statusBox.textContent = err?.message || 'Connection check failed.';
-    }
-  });
-  $('#resetAiBtn')?.addEventListener('click', () => {
-    window.HealthSakhiAI.resetConfig();
-    updateAiStatusBadge();
-    closeAiSettingsModal();
-    showToast(t('aiResetLocal'));
-  });
-  $('#aiSettingsForm')?.addEventListener('submit', event => {
-    event.preventDefault();
-    const provider = $('#aiProviderSelect').value;
-    window.HealthSakhiAI.saveConfig({
-      provider,
-      apiKey: provider === 'local' ? '' : $('#aiApiKeyInput').value.trim(),
-      model: provider === 'local' ? '' : $('#aiModelInput').value.trim(),
-      endpoint: provider === 'local' ? '' : $('#aiEndpointInput').value.trim(),
-      stream: $('#aiStreamCheck').checked
-    });
-    updateAiStatusBadge();
-    closeAiSettingsModal();
-    showToast(t('aiSettingsSaved'));
-  });
-
   // Health Library & Topic Modal
   $$('.filter-pill').forEach(pill => pill.addEventListener('click', () => {
     activeLibraryFilter = pill.dataset.filter || 'all';
@@ -3587,7 +3492,6 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       closeTopicModal();
-      closeAiSettingsModal();
       setSidebarOpen(false);
     }
   });

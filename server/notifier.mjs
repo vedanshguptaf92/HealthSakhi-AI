@@ -112,6 +112,250 @@ function isAlexaConfigured() {
   return Boolean((process.env.VOICEMONKEY_TOKEN || '').trim() && (process.env.VOICEMONKEY_DEVICE || '').trim());
 }
 
+function isGeminiConfigured() {
+  return Boolean((process.env.GEMINI_API_KEY || '').trim());
+}
+
+const GEMINI_INTERACTIONS_V1BETA_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const GEMINI_INTERACTIONS_V1_URL = 'https://generativelanguage.googleapis.com/v1/interactions';
+const GEMINI_API_REVISION = '2026-05-20';
+const GEMINI_HEALTH_CACHE_TTL_MS = 60 * 1000;
+let geminiProbePromise = null;
+const geminiHealth = {
+  checked: false,
+  configured: false,
+  working: false,
+  model: 'gemini-4-hydrogen',
+  transport: 'interactions-v1beta',
+  lastError: null,
+  checkedAt: 0,
+  lastKeyHint: ''
+};
+
+function getCandidateGeminiModels() {
+  const configured = (process.env.GEMINI_MODEL || '').trim();
+  const list = [configured, 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite'].filter(Boolean);
+  return [...new Set(list)];
+}
+
+function extractInteractionText(data) {
+  if (!data || typeof data !== 'object') return '';
+  if (typeof data.output_text === 'string' && data.output_text.trim()) {
+    return data.output_text.trim();
+  }
+  const parts = [];
+  const steps = Array.isArray(data.steps) ? data.steps : (Array.isArray(data.outputs) ? data.outputs : []);
+  for (const step of steps) {
+    if (step?.type === 'thought') continue;
+    if (typeof step?.text === 'string' && step.text.trim()) {
+      parts.push(step.text.trim());
+    }
+    if (Array.isArray(step?.content)) {
+      for (const block of step.content) {
+        if (block?.type === 'text' && typeof block.text === 'string' && block.text.trim()) {
+          parts.push(block.text.trim());
+        }
+      }
+    }
+  }
+  const joined = parts.join('\n').trim();
+  if (joined) return joined;
+
+  // Fallback for generateContent candidate format
+  const candidateText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+  return candidateText || '';
+}
+
+async function callGeminiTransport({ apiKey, model, transport, input, systemInstruction, maxOutputTokens = 900, timeoutMs = 11000 }) {
+  if (transport === 'generateContent-v1beta') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify({
+        ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
+        contents: [{ role: 'user', parts: [{ text: input }] }],
+        generationConfig: { maxOutputTokens }
+      }),
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    const text = extractInteractionText(data);
+    if (!text) throw new Error('Empty response received from Gemini generateContent API.');
+    return { text, model, transport };
+  }
+
+  const url = transport === 'interactions-v1' ? GEMINI_INTERACTIONS_V1_URL : GEMINI_INTERACTIONS_V1BETA_URL;
+  const body = {
+    model,
+    input,
+    generation_config: {
+      max_output_tokens: maxOutputTokens
+    }
+  };
+  if (systemInstruction) {
+    body.system_instruction = systemInstruction;
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+      'Api-Revision': GEMINI_API_REVISION
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const errMsg = data?.error?.message || data?.message || `Gemini API HTTP ${res.status}`;
+    const err = new Error(errMsg);
+    err.status = res.status;
+    throw err;
+  }
+
+  const text = extractInteractionText(data);
+  if (!text) {
+    throw new Error('Empty response received from Gemini Interactions API.');
+  }
+  return { text, model, transport, id: data.id || null };
+}
+
+async function verifyGeminiConnection(force = false) {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const candidates = getCandidateGeminiModels();
+  const primaryModel = candidates[0] || 'gemini-4-hydrogen';
+  const keyHint = apiKey ? `${apiKey.slice(0, 4)}:${apiKey.length}` : '';
+
+  if (!apiKey) {
+    Object.assign(geminiHealth, {
+      checked: true,
+      configured: false,
+      working: false,
+      model: primaryModel,
+      lastError: 'GEMINI_API_KEY missing in .env',
+      checkedAt: Date.now(),
+      lastKeyHint: ''
+    });
+    return { ...geminiHealth };
+  }
+
+  const fresh = !force
+    && geminiHealth.checked
+    && geminiHealth.lastKeyHint === keyHint
+    && candidates.includes(geminiHealth.model)
+    && (Date.now() - geminiHealth.checkedAt) < GEMINI_HEALTH_CACHE_TTL_MS;
+
+  if (fresh) {
+    return { ...geminiHealth };
+  }
+
+  if (geminiProbePromise) {
+    return geminiProbePromise;
+  }
+
+  geminiProbePromise = (async () => {
+    const transports = ['interactions-v1beta', 'interactions-v1', 'generateContent-v1beta'];
+    let lastError = 'Gemini verification failed';
+
+    for (const candidateModel of candidates) {
+      for (const transport of transports) {
+        try {
+          await callGeminiTransport({
+            apiKey,
+            model: candidateModel,
+            transport,
+            input: 'Reply with OK.',
+            maxOutputTokens: 16,
+            timeoutMs: 5000
+          });
+          Object.assign(geminiHealth, {
+            checked: true,
+            configured: true,
+            working: true,
+            model: candidateModel,
+            transport,
+            lastError: null,
+            checkedAt: Date.now(),
+            lastKeyHint: keyHint
+          });
+          return { ...geminiHealth };
+        } catch (err) {
+          lastError = `[${candidateModel} @ ${transport}] ${err?.message || 'HTTP error'}`;
+          if (err?.status === 401 || err?.status === 403) {
+            // Key itself rejected — stop probing all combinations
+            Object.assign(geminiHealth, {
+              checked: true,
+              configured: true,
+              working: false,
+              model: primaryModel,
+              lastError,
+              checkedAt: Date.now(),
+              lastKeyHint: keyHint
+            });
+            return { ...geminiHealth };
+          }
+        }
+      }
+    }
+
+    Object.assign(geminiHealth, {
+      checked: true,
+      configured: true,
+      working: false,
+      model: primaryModel,
+      lastError,
+      checkedAt: Date.now(),
+      lastKeyHint: keyHint
+    });
+    return { ...geminiHealth };
+  })();
+
+  try {
+    return await geminiProbePromise;
+  } finally {
+    geminiProbePromise = null;
+  }
+}
+
+function buildBackendGeminiSystemPrompt(lang = 'en', patientContext = null) {
+  const langDirective = lang === 'hi'
+    ? 'Respond in clear, warm, easy-to-understand Hindi (Devanagari script), unless the user writes in English or Hinglish — in which case match their language warmly.'
+    : 'Respond in clear, warm, easy-to-understand English (or match Hindi/Hinglish seamlessly if the patient writes in Hindi or Hinglish).';
+
+  const patientLines = [];
+  if (patientContext && typeof patientContext === 'object') {
+    if (patientContext.name) patientLines.push(`Active Patient Name: ${String(patientContext.name).slice(0, 80)}`);
+    if (patientContext.wardRoom) patientLines.push(`Ward / Room: ${String(patientContext.wardRoom).slice(0, 80)}`);
+    if (patientContext.ills) patientLines.push(`Recorded Care Focus: ${String(patientContext.ills).slice(0, 140)}`);
+  }
+
+  return [
+    'You are **HealthSakhi AI**, an empathetic bilingual patient care & health-awareness assistant tool built inside HealthSakhi AI for patients and families in India.',
+    'Address the user directly as their helpful HealthSakhi AI Assistant.',
+    patientLines.length ? `PATIENT CONTEXT (use politely when relevant):\n${patientLines.join('\n')}` : '',
+    langDirective,
+    'HOW TO STRUCTURE YOUR GUIDANCE FOR ANY HEALTH ISSUE, INJURY, SYMPTOM, OR WELLNESS QUERY:',
+    '1. **Health Issue / Condition Summary:** Explain in simple terms what the issue, symptom, or injury commonly relates to.',
+    '2. **Safe Medicine & Comfort Guidance:** Mention safe general over-the-counter comfort awareness when helpful (e.g., ORS for dehydration/loose motions, paracetamol awareness for fever) — ALWAYS remind the patient to check allergies and confirm exact medicine & dosage with a licensed doctor or pharmacist. Never prescribe antibiotics, steroids, or exact personal dosages.',
+    '3. **Injury & Immediate First-Aid Care:** Whenever injury, burn, cut, wound, sprain, bleeding, or heat exhaustion is mentioned, give clear step-by-step first-aid care.',
+    '4. **Immediate Health Precautions Right Now:** Give clear do\'s and don\'ts (what precautions to take immediately and what to avoid).',
+    '5. **Food, Diet & Hydration Guidance:** Provide practical, Indian-home-friendly food and drink guidance (what to eat/drink to support recovery and which oily/spicy/risky foods to avoid).',
+    '6. **Doctor, Nearest Hospital & Emergency Escalation:** Explicitly explain signs showing the disease/condition is NOT treating as normal or worsening — advise consulting a **Doctor** promptly, visiting the **Nearest Hospital** (mention the app\'s Nearby Hospitals / Emergency tab), calling India emergency numbers (**112** Emergency / **108** Ambulance / **14416** Tele-MANAS), and clearly state the exact precautions the patient should take right now until medical care is reached.',
+    'Formatting: Use concise bold headings and bullet points. Do NOT use emojis.'
+  ].filter(Boolean).join('\n\n');
+}
+
 // ---------------------------------------------------------------------------
 // Auto-detect installed Google Chrome on Windows for Puppeteer
 // ---------------------------------------------------------------------------
@@ -248,7 +492,10 @@ function formatSettledResult(settled, fallbackLabel) {
 
 async function deliverWhatsAppAlert({ patientName = '', room = '', phone = '', subject = '', message = '' }) {
   const cleanMessage = String(message || '').trim();
-  const cleanSubject = String(subject || '').trim() || 'HealthSakhi AI Care Alert';
+  const cleanSubject = String(subject || '').trim() || 'Care Alert';
+  const cleanPatient = String(patientName || '').trim() || 'Valued Patient';
+  const cleanRoom = String(room || '').trim() || 'OPD';
+  const receptionistName = (process.env.RECEPTIONIST_NAME || 'Reception Desk').trim();
   const chatId = formatWhatsAppChatId(phone);
 
   if (!cleanMessage) {
@@ -259,15 +506,8 @@ async function deliverWhatsAppAlert({ patientName = '', room = '', phone = '', s
   }
 
   const results = {
-    whatsapp: { requested: true, sent: false, error: null },
-    alexa: 'not_configured'
+    whatsapp: { requested: true, sent: false, error: null }
   };
-
-  try {
-    results.alexa = await triggerAlexaAlert();
-  } catch (err) {
-    results.alexa = `failed: ${err.message}`;
-  }
 
   if (!waReady) {
     results.whatsapp.error = `WhatsApp client not ready (status: ${waStatus}). Scan the QR code in the terminal first.`;
@@ -279,13 +519,16 @@ async function deliverWhatsAppAlert({ patientName = '', room = '', phone = '', s
   }
 
   try {
-    const headerParts = [];
-    if (patientName) headerParts.push(`*${patientName}*`);
-    if (room) headerParts.push(`(${room})`);
-    const prefix = headerParts.length ? `${headerParts.join(' ')}\n` : '';
-    const body = cleanSubject && !cleanMessage.toLowerCase().includes(cleanSubject.toLowerCase())
-      ? `*${cleanSubject}*\n${prefix}${cleanMessage}`
-      : `${prefix}${cleanMessage}`;
+    const body = [
+      `🏥 *HealthSakhi AI* — *${cleanSubject}*`,
+      `*Patient Name:* ${cleanPatient}`,
+      `*Ward No / Room:* ${cleanRoom}`,
+      `*Receptionist:* ${receptionistName}`,
+      '',
+      cleanMessage,
+      '',
+      '_Sent via HealthSakhi AI_'
+    ].join('\n');
 
     await waClient.sendMessage(chatId, body);
     results.whatsapp.sent = true;
@@ -461,49 +704,212 @@ const server = http.createServer(async (req, res) => {
         waReady,
         waStatus,
         alexaConfigured: isAlexaConfigured(),
+        geminiConfigured: isGeminiConfigured(),
+        geminiWorking: geminiHealth.working,
         activeTimers: activeTimers.size
       });
     }
 
-    // 0. POST /api/emergency-alert — Simultaneous Doctor + Receptionist WhatsApp + Alexa Echo Dot
+    // Backend Gemini AI live key verification status & chat proxy (keeps GEMINI_API_KEY strictly on server)
+    if (reqPath === '/api/ai/status' && req.method === 'GET') {
+      const forceRefresh = reqUrl.searchParams.get('refresh') === '1';
+      const health = await verifyGeminiConnection(forceRefresh);
+      return sendJson(res, 200, {
+        ok: true,
+        geminiConfigured: health.configured,
+        geminiWorking: health.working,
+        mode: health.working ? 'gemini' : 'local',
+        model: health.model,
+        error: health.lastError
+      });
+    }
+
+    if (reqPath === '/api/ai/chat' && req.method === 'POST') {
+      const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+      if (!apiKey) {
+        geminiHealth.working = false;
+        geminiHealth.configured = false;
+        geminiHealth.lastError = 'GEMINI_API_KEY is not configured in server .env.';
+        return sendJson(res, 503, {
+          ok: false,
+          configured: false,
+          geminiWorking: false,
+          fallbackToLocal: true,
+          error: geminiHealth.lastError
+        });
+      }
+
+      if (!geminiHealth.checked) {
+        await verifyGeminiConnection(false);
+      }
+
+      if (geminiHealth.checked && !geminiHealth.working && (Date.now() - geminiHealth.checkedAt) < GEMINI_HEALTH_CACHE_TTL_MS) {
+        return sendJson(res, 503, {
+          ok: false,
+          configured: true,
+          geminiWorking: false,
+          fallbackToLocal: true,
+          error: geminiHealth.lastError || 'Gemini API key unavailable — using Smart Local AI.'
+        });
+      }
+
+      const body = await readJsonBody(req);
+      const lang = body.lang === 'hi' ? 'hi' : 'en';
+      const patientContext = body.patientContext || null;
+      const rawMessages = Array.isArray(body.messages) ? body.messages : [];
+      const cleanTurns = rawMessages
+        .slice(-12)
+        .filter(m => m && String(m.content || '').trim())
+        .map(m => ({
+          role: m.role === 'assistant' ? 'HealthSakhi AI' : 'Patient',
+          text: String(m.content).trim()
+        }));
+
+      if (!cleanTurns.length) {
+        return sendJson(res, 400, { ok: false, error: 'Chat messages array is required.' });
+      }
+
+      const latestTurn = cleanTurns[cleanTurns.length - 1];
+      const priorTurns = cleanTurns.slice(0, -1);
+      const compiledInput = priorTurns.length
+        ? `Previous conversation:\n${priorTurns.map(t => `${t.role}: ${t.text}`).join('\n')}\n\nLatest patient message:\n${latestTurn.text}`
+        : latestTurn.text;
+
+      const systemInstruction = buildBackendGeminiSystemPrompt(lang, patientContext);
+      const tryModels = [...new Set([geminiHealth.model, ...getCandidateGeminiModels()].filter(Boolean))];
+      const tryTransports = [...new Set([geminiHealth.transport, 'interactions-v1beta', 'interactions-v1', 'generateContent-v1beta'].filter(Boolean))];
+      let lastErr = null;
+
+      for (const activeModel of tryModels) {
+        for (const transport of tryTransports) {
+          try {
+            const result = await callGeminiTransport({
+              apiKey,
+              model: activeModel,
+              transport,
+              input: compiledInput,
+              systemInstruction,
+              maxOutputTokens: 900,
+              timeoutMs: 11000
+            });
+            Object.assign(geminiHealth, {
+              checked: true,
+              configured: true,
+              working: true,
+              model: result.model,
+              transport: result.transport,
+              lastError: null,
+              checkedAt: Date.now()
+            });
+            return sendJson(res, 200, {
+              ok: true,
+              configured: true,
+              geminiWorking: true,
+              model: result.model,
+              transport: result.transport,
+              text: result.text
+            });
+          } catch (err) {
+            lastErr = err;
+            if (err?.status === 401 || err?.status === 403) break;
+          }
+        }
+        if (lastErr?.status === 401 || lastErr?.status === 403) break;
+      }
+
+      const errMsg = lastErr?.message || 'Gemini Interactions request failed';
+      Object.assign(geminiHealth, {
+        checked: true,
+        configured: true,
+        working: false,
+        lastError: errMsg,
+        checkedAt: Date.now()
+      });
+      return sendJson(res, 502, {
+        ok: false,
+        configured: true,
+        geminiWorking: false,
+        fallbackToLocal: true,
+        error: errMsg
+      });
+    }
+
+    // 0. POST /api/emergency-alert — Emergency ONLY: Patient + Receptionist + Doctor WhatsApp + Alexa Echo Dot
     if (reqPath === '/api/emergency-alert' && req.method === 'POST') {
       const body = await readJsonBody(req);
       const patientName = String(body.patientName || '').trim() || 'Unspecified Patient';
+      const ward = String(body.ward || body.wardNo || body.room || body.wardRoom || '').trim() || 'Emergency Ward';
+      const patientPhone = String(body.patientPhone || '').trim();
       const message = String(body.message || '').trim()
-        || 'URGENT: Emergency Ward attention requested. Please report to Emergency Reception immediately.';
+        || `URGENT: Emergency attention requested. Please visit Ward No: ${ward} as quickly as possible.`;
       const istTimestamp = formatIstTimestamp();
 
       const doctorPhone = (process.env.DOCTOR_PHONE || '').trim();
+      const doctorName = (process.env.DOCTOR_NAME || 'Duty Doctor').trim();
       const receptionistPhone = (process.env.RECEPTIONIST_PHONE || '').trim();
+      const receptionistName = (process.env.RECEPTIONIST_NAME || 'Receptionist').trim();
 
-      const doctorMsg = [
-        '🚨 *CODE BLUE — EMERGENCY WARD ALERT*',
-        `*Patient:* ${patientName}`,
+      const patientMsg = [
+        '🏥 *HealthSakhi AI — Emergency Ward Alert*',
+        `*Patient Name:* ${patientName}`,
+        `*Ward No / Bed:* ${ward}`,
         `*Time (IST):* ${istTimestamp}`,
-        `*Details:* ${message}`
+        '',
+        `Your emergency alert has been sent directly to *${receptionistName}* (Receptionist) and *${doctorName}*. Staff will visit *Ward No: ${ward}* as quickly as possible.`,
+        `*Alert Message:* ${message}`,
+        '',
+        '— *HealthSakhi AI*'
       ].join('\n');
 
       const receptionistMsg = [
-        '🏥 *EMERGENCY DESK — INTAKE ALERT*',
-        `*Patient:* ${patientName}`,
+        '🏥 *HealthSakhi AI — Reception Desk Emergency*',
+        `*Receptionist:* ${receptionistName}`,
+        `*Patient Name:* ${patientName}`,
+        `*Ward No / Bed:* ${ward}`,
         `*Time (IST):* ${istTimestamp}`,
-        '*Intake:* Prepare Emergency Reception immediately and coordinate doctor handover.',
-        `*Details:* ${message}`
+        '',
+        `*Urgent Action:* Please visit *Ward No: ${ward}* as quickly as possible and coordinate emergency intake immediately.`,
+        `*Alert Message:* ${message}`,
+        '',
+        '— *HealthSakhi AI*'
       ].join('\n');
 
-      const [doctorSettled, receptionistSettled, alexaSettled] = await Promise.allSettled([
-        sendWhatsAppToNumber(doctorPhone, doctorMsg),
+      const doctorMsg = [
+        '🚨 *HealthSakhi AI — Code Blue Emergency*',
+        `*Doctor:* ${doctorName}`,
+        `*Patient Name:* ${patientName}`,
+        `*Ward No / Bed:* ${ward}`,
+        `*Time (IST):* ${istTimestamp}`,
+        '',
+        `*Urgent Action:* Please visit *Ward No: ${ward}* as quickly as possible.`,
+        `*Alert Message:* ${message}`,
+        '',
+        '— *HealthSakhi AI*'
+      ].join('\n');
+
+      const patientTask = formatWhatsAppChatId(patientPhone)
+        ? sendWhatsAppToNumber(patientPhone, patientMsg)
+        : Promise.resolve({ ok: false, skipped: true, status: 'not_provided', error: 'No patient WhatsApp number on record' });
+
+      const doctorTask = doctorPhone
+        ? sendWhatsAppToNumber(doctorPhone, doctorMsg)
+        : Promise.resolve({ ok: false, skipped: true, status: 'not_configured', error: null });
+
+      const [patientSettled, receptionistSettled, doctorSettled, alexaSettled] = await Promise.allSettled([
+        patientTask,
         sendWhatsAppToNumber(receptionistPhone, receptionistMsg),
+        doctorTask,
         triggerAlexaAlert()
       ]);
 
       const results = {
-        doctor: formatSettledResult(doctorSettled, 'Doctor WhatsApp'),
+        patient: formatSettledResult(patientSettled, 'Patient WhatsApp'),
         receptionist: formatSettledResult(receptionistSettled, 'Receptionist WhatsApp'),
-        alexa: formatSettledResult(alexaSettled, 'Alexa Voice Monkey')
+        doctor: formatSettledResult(doctorSettled, 'Doctor WhatsApp'),
+        alexa: formatSettledResult(alexaSettled, 'Alexa Echo Dot')
       };
 
-      const anyOk = results.doctor.ok || results.receptionist.ok || results.alexa.ok;
+      const anyOk = results.patient.ok || results.receptionist.ok || results.doctor.ok || results.alexa.ok;
       return sendJson(res, anyOk ? 200 : 502, {
         ok: anyOk,
         timestamp: istTimestamp,
@@ -511,21 +917,11 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // Optional: standalone endpoint for a dedicated "Trigger Alexa" button
-    if (reqPath === '/api/alexa-alert' && req.method === 'POST') {
-      try {
-        const status = await triggerAlexaAlert();
-        return sendJson(res, 200, { ok: true, alexa: status });
-      } catch (err) {
-        return sendJson(res, 500, { ok: false, error: err?.message || 'Alexa alert failed.' });
-      }
-    }
-
-    // 1. POST /api/send-now — Immediate zero-click background WhatsApp + Alexa delivery
+    // 1. POST /api/send-now — Immediate zero-click background WhatsApp delivery (NO Alexa)
     if (reqPath === '/api/send-now' && req.method === 'POST') {
       const body = await readJsonBody(req);
       const patientName = String(body.patientName || '').trim();
-      const room = String(body.room || '').trim();
+      const room = String(body.ward || body.wardNo || body.room || body.wardRoom || '').trim();
       const phone = String(body.phone || '').trim();
       const subject = String(body.subject || 'HealthSakhi Urgent Care Alert').trim();
       const message = String(body.message || '').trim();
@@ -555,7 +951,7 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === '/api/schedule' && req.method === 'POST') {
       const body = await readJsonBody(req);
       const patientName = String(body.patientName || 'Patient').trim();
-      const room = String(body.room || 'OPD').trim();
+      const room = String(body.ward || body.wardNo || body.room || body.wardRoom || 'OPD').trim();
       const phone = String(body.phone || '').trim();
       const subject = String(body.subject || 'HealthSakhi Scheduled Reminder').trim();
       const message = String(body.message || '').trim();
@@ -653,6 +1049,13 @@ await restoreScheduledJobs();
 
 server.listen(PORT, () => {
   console.log(`HealthSakhi Background WhatsApp Notifier & Scheduler running at http://localhost:${PORT}`);
+  verifyGeminiConnection(true).then(h => {
+    if (h.working) {
+      console.log(`[AI] Gemini API verified and ready (${h.model}).`);
+    } else {
+      console.log(`[AI] Gemini API unavailable (${h.lastError || 'not configured'}) — auto-switched to Smart Local AI.`);
+    }
+  });
 });
 
 async function shutdown() {

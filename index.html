@@ -473,11 +473,7 @@
               </button>
               <button class="btn btn-outline btn-small" type="button" data-go="notifier">
                 <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span data-i18n="adminQuickNotify">1-Click Phone &amp; WhatsApp Notifier</span>
-              </button>
-              <button class="btn btn-outline btn-small" type="button" data-go="reception" data-alexa-focus="1">
-                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                <span data-i18n="adminQuickAlexa">Ask Alexa (Live Count)</span>
+                <span data-i18n="adminQuickNotify">1-Click WhatsApp Notifier</span>
               </button>
             </div>
           </div>
@@ -715,11 +711,10 @@
               <h1 data-i18n="assistantTitle">Ask <em>HealthSakhi.</em></h1>
               <p class="lead" data-i18n="assistantLead">Ask about everyday wellness topics in English, Hindi or Hinglish and get structured educational guidance.</p>
             </div>
-            <button class="online-pill online-pill-btn" id="aiEngineStatusBtn" type="button" title="Configure AI engine or API">
+            <div class="online-pill" id="aiEngineStatusBadge" aria-live="polite">
               <span class="online-dot" aria-hidden="true"></span>
               <span id="aiModeBadgeText">Smart Local AI</span>
-              <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-            </button>
+            </div>
           </div>
 
           <div class="assistant-layout">
@@ -741,9 +736,6 @@
                   </button>
                   <button class="chat-tool-btn" id="newChatBtn" type="button" title="Start new conversation" aria-label="Start new conversation">
                     <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                  </button>
-                  <button class="chat-tool-btn" id="openAiSettingsBtn" type="button" title="Connect Live AI API" aria-label="Configure AI API settings">
-                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                   </button>
                   <span class="chat-language" id="chatLanguageLabel">EN</span>
                 </div>
@@ -825,16 +817,12 @@
                   <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/></svg>
                 </div>
                 <span class="section-kicker" data-i18n="howItWorks">AI ENGINE</span>
-                <h3 data-i18n="simpleGuidance">Smart now, API-ready anytime.</h3>
-                <p id="aiEngineSummary" data-i18n="howItWorksText">HealthSakhi includes a built-in bilingual health-awareness engine covering 20+ topics with safety triage—and connects seamlessly when you add an OpenAI, Gemini or custom API key.</p>
+                <h3 data-i18n="simpleGuidance">Backend Gemini AI + Smart Local AI.</h3>
+                <p id="aiEngineSummary" data-i18n="howItWorksText">HealthSakhi connects directly to Google Gemini through your secure backend server (.env) and falls back seamlessly to the built-in 20+ topic Smart Local AI when offline.</p>
                 <div class="info-divider"></div>
                 <div class="info-point"><span>01</span><p data-i18n="howStep1">Ask naturally in English, Hindi or Hinglish.</p></div>
                 <div class="info-point"><span>02</span><p data-i18n="howStep2">Ask follow-ups like "what to avoid?" or "when to see a doctor?".</p></div>
-                <div class="info-point"><span>03</span><p data-i18n="howStep3">Connect your live AI API later via AI Settings.</p></div>
-                <button class="btn btn-outline btn-wide-sm" id="sideConfigureApiBtn" type="button">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-                  <span data-i18n="configureApi">Configure AI API</span>
-                </button>
+                <div class="info-point"><span>03</span><p data-i18n="howStep3">Red-flag emergency symptoms automatically trigger 112 safety triage.</p></div>
               </div>
 
               <div class="panel privacy-panel">
@@ -843,7 +831,7 @@
                 </span>
                 <div>
                   <strong data-i18n="privacyTitle">Your questions stay private</strong>
-                  <p data-i18n="privacyText">In Smart Local mode, chats stay inside your browser. If you add an external API key later, requests go only to your chosen provider.</p>
+                  <p data-i18n="privacyText">API keys stay securely on your backend server (.env) and are never entered or stored in the browser.</p>
                 </div>
               </div>
             </aside>
@@ -1224,16 +1212,25 @@
               </span>
             </div>
             <form id="emergencyInstantAlertForm" class="clinical-form">
-              <label for="emAlertPatient">Patient Name</label>
-              <input id="emAlertPatient" type="text" placeholder="Enter patient name" autocomplete="name" />
+              <div class="form-row">
+                <div>
+                  <label for="emAlertPatient">Patient Name</label>
+                  <input id="emAlertPatient" type="text" list="emAlertPatientList" required placeholder="Auto-filled or enter patient name" autocomplete="name" />
+                  <datalist id="emAlertPatientList"></datalist>
+                </div>
+                <div>
+                  <label for="emAlertRoom">Ward / Bed</label>
+                  <input id="emAlertRoom" type="text" required placeholder="Auto-filled ward / bed" />
+                </div>
+              </div>
               <label for="emAlertMessage">Emergency Ward Alert Message</label>
-              <textarea id="emAlertMessage" rows="3" required>URGENT: Emergency Ward attention requested. Please report to Emergency Reception immediately.</textarea>
+              <textarea id="emAlertMessage" rows="3" required>URGENT: Emergency attention requested. Please visit the ward as quickly as possible.</textarea>
               <div class="notifier-submit-row">
                 <button type="submit" class="btn btn-danger" id="emergencySendNowBtn">
                   <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                   <span>Send Emergency Alert</span>
                 </button>
-                <span class="form-hint" id="emergencySendStatusText" aria-live="polite">Alerts Doctor, Receptionist &amp; Alexa Echo Dot simultaneously.</span>
+                <span class="form-hint" id="emergencySendStatusText" aria-live="polite">Sends directly to Patient, Receptionist &amp; Duty Doctor + Alexa Echo Dot to visit the ward as quickly as possible.</span>
               </div>
             </form>
           </div>
@@ -1390,10 +1387,6 @@
                 <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.72 0-1.25.4-1.51 1Z"/></svg>
                 <span data-i18n="backendBtnLabel">Backend</span>
               </button>
-              <button class="btn btn-outline btn-small" id="openAlexaSetupBtn" type="button" title="Amazon Echo / Alexa Skill Setup">
-                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16a4 4 0 1 0-4-4"/><path d="M12 20v-4"/></svg>
-                <span data-i18n="alexaSetupBtnLabel">Alexa Setup</span>
-              </button>
               <button class="btn btn-primary btn-small" id="recOpenNotifierBtn" type="button" data-go="notifier">
                 <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                 <span data-i18n="openNotifierHub">Notifier Hub</span>
@@ -1417,50 +1410,6 @@
               <span class="wf-num">3</span>
               <span data-i18n="wfStep3">1-Click Notify (Phone &amp; WhatsApp)</span>
             </button>
-          </div>
-
-          <!-- Alexa Voice Desk (Built-in Voice Assistant + Amazon Alexa Skill Webhook Bridge) -->
-          <div class="panel alexa-voice-panel" id="alexaVoiceDeskPanel">
-            <div class="alexa-panel-head">
-              <div class="alexa-brand-wrap">
-                <span class="alexa-ring-dot" id="alexaRingDot" aria-hidden="true"></span>
-                <div>
-                  <span class="section-kicker" data-i18n="alexaDeskKicker">ALEXA VOICE DESK · LIVE PATIENT COUNT</span>
-                  <strong data-i18n="alexaDeskTitle">Ask Alexa: “Is time mere paas kitne patient hain?”</strong>
-                </div>
-              </div>
-              <div class="alexa-head-actions">
-                <button type="button" class="btn btn-primary btn-small" id="alexaSpeakNowBtn">
-                  <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                  <span id="alexaSpeakBtnLabel" data-i18n="alexaSpeakBtn">Talk to Alexa</span>
-                </button>
-                <button type="button" class="btn btn-outline btn-small" id="alexaWakeToggleBtn" aria-pressed="false">
-                  <span data-i18n="alexaWakeBtn">Wake Word “Alexa”: Off</span>
-                </button>
-                <button type="button" class="btn btn-outline btn-small" id="alexaSetupInlineBtn" data-i18n="alexaConnectEchoBtn">Connect Amazon Echo</button>
-              </div>
-            </div>
-
-            <form class="alexa-query-row" id="alexaAskForm">
-              <input id="alexaTextInput" type="text" placeholder="Bol kar ya likh kar poochein: Alexa is time mere paas kitne patient hain?" aria-label="Ask Alexa query" />
-              <button type="submit" class="btn btn-primary btn-small" data-i18n="alexaAskSubmitBtn">Ask</button>
-            </form>
-
-            <div class="alexa-chip-row">
-              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa is time mere paas kitne patient hain?">Is time mere paas kitne patient hain?</button>
-              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa how many patients do I have right now?">How many patients right now?</button>
-              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa kitne bed khali hain?">Kitne bed khali hain?</button>
-              <button type="button" class="auth-demo-chip" data-alexa-prompt="Alexa aaj kitne appointment aur nurse call hain?">Appointments &amp; Nurse calls?</button>
-            </div>
-
-            <div class="alexa-response-card" id="alexaResponseCard">
-              <div class="alexa-response-top">
-                <span class="status-badge status-confirmed" id="alexaIntentTag">Ready</span>
-                <span class="alexa-stat-pills" id="alexaStatPills"></span>
-                <button type="button" class="auth-link-btn" id="alexaReplayBtn" data-i18n="alexaReplayVoice">Speak Answer</button>
-              </div>
-              <p class="alexa-reply-text" id="alexaReplyText">Tap “Talk to Alexa” or click any prompt above to hear your live patient count.</p>
-            </div>
           </div>
 
           <div class="rec-subtabs" role="tablist" aria-label="Reception modules">
@@ -2127,64 +2076,6 @@
     </div>
   </div>
 
-  <!-- AI Engine & API Configuration Modal -->
-  <div class="modal-backdrop" id="aiSettingsModal" hidden>
-    <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
-      <button class="modal-close" id="closeAiSettingsModal" type="button" aria-label="Close">
-        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-      <span class="section-kicker" data-i18n="aiSettingsKicker">AI ENGINE &amp; API CONNECTOR</span>
-      <h2 id="aiSettingsTitle" data-i18n="aiSettingsHeading">Configure HealthSakhi AI</h2>
-      <p class="settings-intro" data-i18n="aiSettingsIntro">Use the built-in Smart Local AI offline, or connect your OpenAI, Google Gemini, or custom API endpoint when ready.</p>
-
-      <form id="aiSettingsForm" class="settings-form">
-        <label for="aiProviderSelect" data-i18n="aiProviderLabel">AI Provider Mode</label>
-        <select id="aiProviderSelect">
-          <option value="local">Smart Local AI (Built-in · No API required)</option>
-          <option value="openai">OpenAI-Compatible API (OpenAI / Groq / OpenRouter / Ollama)</option>
-          <option value="gemini">Google Gemini API</option>
-          <option value="custom">Custom Backend Proxy URL</option>
-        </select>
-
-        <div id="apiFieldsGroup" class="api-fields-group">
-          <label for="aiApiKeyInput" data-i18n="aiApiKeyLabel">API Key</label>
-          <div class="input-with-btn">
-            <input id="aiApiKeyInput" type="password" autocomplete="off" placeholder="Paste your API key here…" />
-            <button type="button" class="toggle-vis-btn" id="toggleKeyVisBtn" aria-label="Show or hide API key">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-
-          <div class="form-row">
-            <div>
-              <label for="aiModelInput" data-i18n="aiModelLabel">Model Name</label>
-              <input id="aiModelInput" type="text" placeholder="e.g. gpt-4o-mini / gemini-2.5-flash" />
-            </div>
-            <div>
-              <label for="aiEndpointInput" data-i18n="aiEndpointLabel">Endpoint URL</label>
-              <input id="aiEndpointInput" type="url" placeholder="Auto or custom URL" />
-            </div>
-          </div>
-
-          <label class="checkbox-row">
-            <input id="aiStreamCheck" type="checkbox" checked />
-            <span data-i18n="aiStreamLabel">Enable real-time streaming responses</span>
-          </label>
-        </div>
-
-        <div class="ai-test-status" id="aiTestStatus" hidden></div>
-
-        <div class="settings-actions">
-          <button type="button" class="btn btn-outline" id="testAiConnBtn" data-i18n="testConnection">Test connection</button>
-          <button type="button" class="btn btn-outline" id="resetAiBtn" data-i18n="useLocalAi">Use Local AI</button>
-          <button type="submit" class="btn btn-primary" data-i18n="saveAiSettings">Save settings</button>
-        </div>
-      </form>
-
-      <p class="modal-note" data-i18n="aiSecurityNote">Note: Keys entered here are stored in this browser's localStorage for convenience. For public websites, use a Custom Backend Proxy URL so secret keys remain on your server.</p>
-    </div>
-  </div>
-
   <!-- Quick 1-Click Notify Modal -->
   <div class="modal-backdrop" id="quickNotifyModal" hidden>
     <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="quickNotifyModalTitle">
@@ -2264,41 +2155,6 @@
           <button type="submit" class="btn btn-primary" data-i18n="saveAiSettings">Save settings</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Amazon Alexa Skill Setup Modal -->
-  <div class="modal-backdrop" id="alexaSetupModal" hidden>
-    <div class="topic-modal ai-settings-modal" role="dialog" aria-modal="true" aria-labelledby="alexaModalTitle">
-      <button class="modal-close" id="closeAlexaSetupModal" type="button" aria-label="Close">
-        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-      <span class="section-kicker" data-i18n="alexaModalKicker">AMAZON ECHO &amp; ALEXA APP SKILL</span>
-      <h2 id="alexaModalTitle" data-i18n="alexaModalHeading">Connect Real Alexa Device</h2>
-      <p class="settings-intro" data-i18n="alexaModalIntro">HealthSakhi already includes the built-in browser Alexa Voice Desk above, plus a ready-to-connect Amazon Alexa Skill webhook on your Node server.</p>
-
-      <div class="alexa-setup-steps">
-        <div class="alexa-step-item">
-          <strong>1. Start Node Server &amp; Expose HTTPS URL</strong>
-          <p>Run <code>node server/reception-backend.mjs</code>, then expose port <code>3001</code> via HTTPS (for example <code>ngrok http 3001</code> or Cloudflare Tunnel) and set Alexa Endpoint to:</p>
-          <div class="alexa-code-row">
-            <code id="alexaWebhookUrlCode">http://localhost:3001/api/alexa</code>
-            <button type="button" class="btn btn-outline btn-small" id="copyAlexaEndpointBtn">Copy URL</button>
-          </div>
-        </div>
-        <div class="alexa-step-item">
-          <strong>2. Create Skill in Alexa Developer Console</strong>
-          <p>In <code>developer.amazon.com/alexa/console/ask</code>, create a Custom Skill (English India <code>en-IN</code> &amp; Hindi <code>hi-IN</code>), paste the Interaction Model JSON below into JSON Editor, and save/build:</p>
-          <div class="alexa-copy-actions">
-            <button type="button" class="btn btn-primary btn-small" id="copyAlexaEnModelBtn">Copy English (en-IN) Skill JSON</button>
-            <button type="button" class="btn btn-outline btn-small" id="copyAlexaHiModelBtn">Copy Hindi (hi-IN) Skill JSON</button>
-          </div>
-        </div>
-        <div class="alexa-step-item">
-          <strong>3. Speak to your Echo or Alexa Phone App</strong>
-          <p>Say: <code>“Alexa, ask Health Sakhi is time mere paas kitne patient hain”</code> or <code>“Alexa, ask Health Sakhi how many patients do I have right now”</code>.</p>
-        </div>
-      </div>
     </div>
   </div>
 
